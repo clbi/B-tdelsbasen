@@ -102,7 +102,7 @@ export function Backup() {
           <p>Då sparar programmet en ny backup varje dag som det är igång och någon är inloggad. Du behöver inte göra något.</p>
           <p>
             Ha gärna två minnen och byt en gång i veckan. Göm det andra på ett annat ställe, så finns en kopia kvar även efter inbrott
-            eller brand. Den som hittar ett minne kan läsa priser, inköpspriser och namn på personalen.
+            eller brand. Den som hittar ett minne kan läsa priser, inköpspriser, namn på personalen och kunders namn, kontaktuppgifter och frågor.
           </p>
         </li>
       </ol>

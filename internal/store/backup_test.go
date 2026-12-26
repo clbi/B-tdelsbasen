@@ -89,6 +89,9 @@ func filled(t *testing.T) *Store {
 	s.mustExec(t, `insert into stock_movements (article_id, location_id, user_id, kind, delta, quantity_after) values (1, 1, 2, 'adjust', 5, 5)`)
 	s.mustExec(t, `insert into stock_movements (article_id, location_id, user_id, kind, delta, quantity_after, outcome, price_ore, purchase_price_ore)
 		values (1, 1, 2, 'adjust', -2, 3, 'sold', 34950, 12000)`)
+	s.mustExec(t, `insert into inquiries (article_number, article_name, name, contact, message, status, closed_at) values
+		('IMP-501', 'Impeller', 'Örjan Berg', '070-123 45 67', E'Passar den?\nHälsningar', 'new', null),
+		('NULL', 'Annat', 'Eva', 'eva@example.se', '', 'closed', now())`)
 	return s
 }
 
@@ -197,7 +200,7 @@ func TestReplace(t *testing.T) {
 		if err := s.Replace(ctx, archive); err != nil {
 			t.Fatal(err)
 		}
-		for _, table := range []string{"articles", "article_images", "locations", "stock"} {
+		for _, table := range []string{"articles", "article_images", "locations", "stock", "inquiries"} {
 			if want, got := before.rows(t, table), s.rows(t, table); !reflect.DeepEqual(got, want) {
 				t.Errorf("%s: got %q, want %q", table, got, want)
 			}
@@ -223,6 +226,10 @@ func TestReplace(t *testing.T) {
 		}
 	}
 	s.mustExec(t, `insert into articles (article_number, name) values ('NEW', 'Ny')`)
+	if err := s.CreateInquiry(ctx, 1, InquiryInput{Name: "A", Contact: "070"}); err != ErrNotFound { // hidden, but the table works
+		t.Errorf("got %v", err)
+	}
+	s.mustExec(t, `insert into inquiries (article_number, article_name, name, contact, message) values ('NEW', 'Ny', 'A', '070', '')`)
 	var schemas int
 	if err := s.pool.QueryRow(ctx, `select count(*) from pg_namespace where nspname like 'restore\_%'
 		and exists (select from pg_class c where c.relnamespace = pg_namespace.oid and c.relname = 'stock')`).Scan(&schemas); err != nil || schemas != 0 {
@@ -264,8 +271,12 @@ func TestBackupFromFirstSchema(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := open(t, emptySchema(t))
+	s.mustExec(t, `insert into inquiries (article_number, article_name, name, contact, message) values ('IMP-501', 'Impeller', 'Eva', '070', '')`)
 	if err := s.Replace(context.Background(), archive); err != nil {
 		t.Fatal(err)
+	}
+	if got := s.rows(t, "inquiries"); len(got) != 1 {
+		t.Errorf("a backup without inquiries left %q", got)
 	}
 	if _, err := s.UserByUsername(context.Background(), "anna"); err != nil {
 		t.Fatal(err)

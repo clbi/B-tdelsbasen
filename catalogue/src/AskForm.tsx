@@ -51,7 +51,7 @@ export function AskForm({ article }: { article: Article }) {
         <label hidden>Webbplats <input name="website" tabIndex={-1} autoComplete="off" /></label>
         {error && <p className="error" role="alert">{error}</p>}
         <button className="button" disabled={state === 'sending'}>{state === 'sending' ? 'Skickar' : 'Skicka förfrågan'}</button>
-        <p className="muted">Vi använder uppgifterna bara för att svara dig, och tar bort dem ur registret senast 90 dagar efter att ärendet är avslutat.</p>
+        <p className="muted">Vi använder uppgifterna bara för att svara dig, och tar bort dem ur registret senast 90 dagar efter att ärendet är avslutat. I våra säkerhetskopior kan de finnas kvar längre.</p>
       </form>
       <p>Hellre prata? <a href={firm.phoneLink}>Ring {firm.phone}</a>.</p>
     </section>
