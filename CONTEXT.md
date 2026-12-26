@@ -15,3 +15,5 @@ A spare parts register for a boat firm. Staff use a Windows client; customers se
 **Price** (pris): selling price in öre, including VAT.
 **Purchase price** (inköpspris): what the firm paid, in öre. For staff only.
 **Inquiry** (förfrågan): a customer's question about an article. It does not reserve stock, and nothing is paid online.
+**Invite** (engångslänk): a link that lets a member of staff add one passkey to their account. Works once.
+**Reset** (återställning): shuts out all of a person's passkeys, sessions and unused links, for example after a lost device.

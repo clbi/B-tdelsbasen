@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/clbi/B-tdelsbasen/internal/auth"
 	"github.com/clbi/B-tdelsbasen/internal/store"
 )
 
@@ -18,20 +19,43 @@ const (
 	maxLimit     = 200
 )
 
-type api struct{ store *store.Store }
+type api struct {
+	store *store.Store
+	auth  *auth.Auth
+}
 
 // userHandler handles a request from a logged in member of staff.
 type userHandler func(w http.ResponseWriter, r *http.Request, u store.User) error
 
-func New(s *store.Store) http.Handler {
-	a := &api{s}
+// openHandler handles a request from anyone.
+type openHandler func(w http.ResponseWriter, r *http.Request) error
+
+func New(s *store.Store, au *auth.Auth) http.Handler {
+	a := &api{s, au}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", a.health)
-	mux.HandleFunc("POST /api/login", a.login)
+
+	mux.HandleFunc("GET /login", servePage("login.html"))
+	mux.HandleFunc("GET /register", servePage("register.html"))
+	mux.HandleFunc("GET /auth.js", servePage("auth.js"))
+	mux.HandleFunc("GET /auth.css", servePage("auth.css"))
+
+	open := func(pattern string, h openHandler) { mux.HandleFunc(pattern, a.withoutUser(h)) }
+	open("POST /api/passkeys/register/begin", a.beginRegistration)
+	open("POST /api/passkeys/register/finish", a.finishRegistration)
+	open("POST /api/passkeys/login/begin", a.beginLogin)
+	open("POST /api/passkeys/login/finish", a.finishLogin)
+	open("POST /api/sessions", a.startSession)
+
 	staff := func(pattern string, h userHandler) { mux.HandleFunc(pattern, a.requireUser(h)) }
 
 	staff("POST /api/logout", a.logout)
 	staff("GET /api/me", a.me)
+
+	staff("GET /api/users", a.listUsers)
+	staff("POST /api/users", a.createUser)
+	staff("POST /api/users/{id}/invite", a.inviteUser)
+	staff("POST /api/users/{id}/reset", a.resetUser)
 
 	staff("GET /api/articles", a.searchArticles)
 	staff("POST /api/articles", a.createArticle)
@@ -77,36 +101,12 @@ func (a *api) requireUser(h userHandler) http.HandlerFunc {
 	}
 }
 
-func (a *api) login(w http.ResponseWriter, r *http.Request) {
-	var in struct {
-		Username string `json:"username"`
-		Password string `json:"password"`
+func (a *api) withoutUser(h openHandler) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if err := h(w, r); err != nil {
+			writeError(w, r, err)
+		}
 	}
-	if err := readJSON(w, r, &in); err != nil {
-		writeError(w, r, err)
-		return
-	}
-	token, u, err := a.store.Login(r.Context(), in.Username, in.Password)
-	if err != nil {
-		writeError(w, r, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, struct {
-		Token string     `json:"token"`
-		User  store.User `json:"user"`
-	}{token, u})
-}
-
-func (a *api) logout(w http.ResponseWriter, r *http.Request, _ store.User) error {
-	if err := a.store.Logout(r.Context(), bearerToken(r)); err != nil {
-		return err
-	}
-	w.WriteHeader(http.StatusNoContent)
-	return nil
-}
-
-func (a *api) me(w http.ResponseWriter, _ *http.Request, u store.User) error {
-	return writeJSON(w, http.StatusOK, u)
 }
 
 type badRequest struct{ message string }
@@ -136,8 +136,10 @@ func writeError(w http.ResponseWriter, r *http.Request, err error) {
 		status, code = http.StatusConflict, "duplicate"
 	case errors.Is(err, store.ErrNotFound):
 		status, code = http.StatusNotFound, "not_found"
-	case errors.Is(err, store.ErrBadCredentials):
-		status, code = http.StatusUnauthorized, "bad_credentials"
+	case errors.Is(err, auth.ErrLoginFailed):
+		status, code = http.StatusUnauthorized, "login_failed"
+	case errors.Is(err, auth.ErrInvalidInvite):
+		status, code = http.StatusNotFound, "invalid_invite"
 	}
 	message := err.Error()
 	if status == http.StatusInternalServerError {
