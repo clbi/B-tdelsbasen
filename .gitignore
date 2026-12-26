@@ -2,3 +2,7 @@
 .env
 *.xlsx
 *.xls
+node_modules/
+/client/frontend/dist/
+/client/build/
+/client/*.syso

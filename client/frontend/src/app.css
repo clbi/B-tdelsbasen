@@ -1,0 +1,76 @@
+.shell { height: 100vh; display: flex; flex-direction: column; }
+
+.top {
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+  padding: 0 24px;
+  background: var(--navy);
+  color: var(--on-navy);
+}
+.top .brand { align-self: center; text-transform: uppercase; letter-spacing: 0.02em; }
+.top nav { display: flex; flex: 1; }
+.top button { padding: 16px 16px 13px; border: 0; border-bottom: 3px solid transparent; background: none; cursor: pointer; }
+.top button:hover { background: rgb(242 242 242 / 0.08); }
+.top button:focus-visible { outline-offset: -3px; }
+.top button[aria-current] { border-bottom-color: var(--accent); font-weight: 600; }
+.top .me { align-self: center; color: rgb(242 242 242 / 0.75); }
+
+.split { flex: 1; min-height: 0; display: flex; }
+.list { flex: 1; min-width: 0; overflow: auto; padding: 24px; }
+.panel { width: 440px; flex: none; overflow: auto; padding: 24px; border-left: 1px solid var(--line); background: var(--surface-alt); }
+.page { flex: 1; overflow: auto; width: 100%; max-width: 960px; padding: 24px; }
+.page h1 { margin-bottom: 24px; }
+
+.toolbar { display: flex; gap: 16px; margin-bottom: 16px; }
+
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { padding: 8px 12px; border-bottom: 2px solid var(--ink); text-align: left; font-size: 13px; font-weight: 600; white-space: nowrap; }
+td { padding: 8px 12px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+th.number, td.number { text-align: right; white-space: nowrap; }
+.list tbody tr { cursor: pointer; }
+.list tbody tr:hover { background: var(--surface-alt); }
+.list tbody tr.selected { background: #e4edfd; }
+.list table + .button { margin-top: 16px; }
+
+.link { padding: 0; border: 0; background: none; color: var(--accent-dark); text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+td .link + .link { margin-left: 16px; }
+
+.panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.panel-head h2 { overflow-wrap: anywhere; }
+.section { display: grid; gap: 16px; margin-top: 24px; }
+.section + .section { padding-top: 24px; border-top: 1px solid var(--line); }
+.stock-form { display: grid; gap: 16px; padding: 16px; border: 1px solid var(--line); background: var(--surface); }
+.stock-form .button { justify-self: start; }
+
+.field { display: grid; gap: 4px; align-content: start; }
+.field label { font-size: 13px; font-weight: 600; }
+.hint { display: block; font-size: 13px; color: var(--muted); }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+.check { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.actions input { flex: 1; min-width: 200px; }
+.panel .actions .button { padding: 8px 14px; }
+.button[aria-pressed="true"] { border-color: var(--accent-dark); background: #e4edfd; }
+
+.stock, .history { list-style: none; margin: 0; padding: 0; }
+.stock li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.history li { display: grid; grid-template-columns: 56px 1fr; padding: 8px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+
+.inline-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
+.inline-form .field { flex: 1; min-width: 160px; }
+.inline-form .error { flex-basis: 100%; }
+
+.notice { display: grid; gap: 16px; margin-bottom: 24px; padding: 16px; border-left: 4px solid var(--highlight); background: var(--surface-alt); }
+.error { color: var(--danger); font-weight: 600; }
+.shell > .error { padding: 16px 24px 0; }
+.empty { padding: 48px 0; color: var(--muted); }
+
+.start { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--navy); color: var(--on-navy); }
+.start > * { display: grid; gap: 24px; width: 100%; max-width: 440px; padding: 32px; border: 1px solid rgb(242 242 242 / 0.15); }
+.start .button { min-height: 52px; background: var(--accent); border-color: var(--accent); }
+.start .button.quiet { background: transparent; color: var(--on-navy); border-color: rgb(242 242 242 / 0.4); }
+.start input { color: var(--ink); }
+.start .hint, .start .server { color: rgb(242 242 242 / 0.75); }
+.start .link { color: var(--on-navy); }
+.start .error { color: #ffb4ab; }

@@ -1,0 +1,55 @@
+// Command client is the Windows client for the register.
+package main
+
+import (
+	"log"
+	"os"
+	"path/filepath"
+
+	"github.com/wailsapp/wails/v3/pkg/application"
+
+	"github.com/clbi/B-tdelsbasen/client/desktop"
+)
+
+func main() {
+	config, err := os.UserConfigDir()
+	if err != nil {
+		log.Fatal(err)
+	}
+	dir := filepath.Join(config, "Batdelsbasen")
+
+	var app *application.App
+	ui, err := desktop.New(desktop.UserSettings{Dir: dir}, assets(), func(url string) error {
+		return app.Browser.OpenURL(url)
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	var window *application.WebviewWindow
+	app = application.New(application.Options{
+		Name:   "Båtdelsbasen",
+		Assets: application.AssetOptions{Handler: ui, DisableLogging: true},
+		Windows: application.WindowsOptions{
+			WebviewUserDataPath: filepath.Join(dir, "webview"),
+		},
+		SingleInstance: &application.SingleInstanceOptions{
+			UniqueID: "se.batdelsbasen.client",
+			OnSecondInstanceLaunch: func(application.SecondInstanceData) {
+				window.Restore()
+				window.Focus()
+			},
+		},
+	})
+	window = app.Window.NewWithOptions(application.WebviewWindowOptions{
+		Title:            "Båtdelsbasen",
+		Width:            1280,
+		Height:           800,
+		MinWidth:         900,
+		MinHeight:        600,
+		BackgroundColour: application.NewRGB(255, 255, 255),
+		URL:              "/",
+	})
+	if err := app.Run(); err != nil {
+		log.Fatal(err)
+	}
+}
