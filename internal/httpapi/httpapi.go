@@ -63,6 +63,9 @@ func New(s *store.Store, au *auth.Auth) http.Handler {
 	staff("POST /api/articles", a.createArticle)
 	staff("GET /api/articles/{id}", a.getArticle)
 	staff("PUT /api/articles/{id}", a.updateArticle)
+	staff("GET /api/articles/{id}/image", a.getImage)
+	staff("PUT /api/articles/{id}/image", a.setImage)
+	staff("POST /api/articles/{id}/image/delete", a.deleteImage)
 	staff("GET /api/articles/{id}/movements", a.movements)
 	staff("POST /api/articles/{id}/stock/adjust", a.adjustStock)
 	staff("POST /api/articles/{id}/stock/count", a.countStock)
@@ -76,6 +79,7 @@ func New(s *store.Store, au *auth.Auth) http.Handler {
 	staff("POST /api/restore", a.restore)
 	staff("GET /api/export", a.export)
 	a.addBrowserVersion(mux)
+	a.addCatalogue(mux)
 	return mux
 }
 

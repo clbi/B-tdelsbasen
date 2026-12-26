@@ -22,7 +22,8 @@ export type ArticleInput = {
   purchase_price_ore: number | null;
   visible_on_web: boolean;
 };
-export type Article = ArticleInput & { id: number; total_quantity: number };
+/** image_updated_at is missing without a picture, and from servers older than pictures. */
+export type Article = ArticleInput & { id: number; total_quantity: number; image_updated_at?: string | null };
 export type ArticleWithStock = Article & { stock: StockLevel[] };
 /** A USB drive that is plugged in. */
 export type Drive = { path: string; name: string; free: number; last_backup?: string };
@@ -58,12 +59,15 @@ async function send(path: string, init?: RequestInit): Promise<Response> {
 }
 
 async function request<T>(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
-  const res = await send(path, {
+  return answer(await send(path, {
     method,
     signal,
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  }));
+}
+
+async function answer<T>(res: Response): Promise<T> {
   if (!res.ok) throw await failure(res);
   return res.status === 204 ? (undefined as T) : res.json();
 }
@@ -90,6 +94,13 @@ export const get = <T>(path: string, signal?: AbortSignal) => request<T>('GET', 
 export const post = <T>(path: string, body?: unknown) => request<T>('POST', path, body ?? {});
 export const put = <T>(path: string, body: unknown) => request<T>('PUT', path, body);
 
+/** Sent as plain bytes. A Blob may not reach the Windows client, which answers its web view itself. */
+export const setImage = async (articleID: number, jpeg: Blob) =>
+  answer<ArticleWithStock>(await send(`/api/articles/${articleID}/image`, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: await jpeg.arrayBuffer() }));
+
+/** Where the picture is, or undefined if there is none. The address changes with the picture. */
+export const imageURL = (a: Article) => (a.image_updated_at ? `${base}/api/articles/${a.id}/image?v=${Date.parse(a.image_updated_at)}` : undefined);
+
 const messages: Record<string, string> = {
   unreachable: 'Servern går inte att nå. Kontrollera internetanslutningen och försök igen.',
   invalid_server: 'Adressen ska börja med https och bara innehålla ett servernamn.',
@@ -108,6 +119,7 @@ const messages: Record<string, string> = {
   drive_failed: 'Det gick inte att spara på USB-minnet. Se till att det sitter i ordentligt och inte är skrivskyddat, eller prova ett annat.',
   no_update: 'Det finns ingen ny version att installera.',
   update_failed: 'Den nya versionen gick inte att starta. Stäng programmet och öppna det igen.',
+  bad_picture: 'Bilden går inte att läsa. Prova en annan, helst i formatet JPG eller PNG.',
   price_required: 'Artikeln behöver ett pris för att synas på webben.',
   insufficient_stock: 'Det finns inte så många på platsen.',
   duplicate: 'Det finns redan en med samma nummer eller namn.',

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { get, post, put, type ArticleInput, type ArticleWithStock } from './api';
 import { priceToText, textToPrice } from './format';
 import { History } from './History';
+import { Picture } from './Picture';
 import { Stock } from './Stock';
 import { Help } from './Tip';
 import { ErrorText, Field, TextField, useAction } from './ui';
@@ -39,6 +40,7 @@ export function ArticlePanel({ id, onClose, onCreated, onChanged }: Props) {
       {(article || id === undefined) && (
         <ArticleForm article={article} onSaved={article ? changed : (created) => onCreated(created.id)} />
       )}
+      {article && <Picture article={article} onChanged={changed} />}
       {article && <History article={article} />}
     </aside>
   );
@@ -86,7 +88,7 @@ function ArticleForm({ article, onSaved }: { article?: ArticleWithStock; onSaved
       </div>
       <TextField label="Benämning" value={name} onChange={setName} help="Det ni kallar delen, till exempel Impeller 6-blad. Skriv ord som ni brukar söka på." required />
       <TextField label="Passar till" value={fits} onChange={setFits} help="Motorer eller båtar som delen passar till. Sökningen letar här också, så att du kan hitta delen på motorns namn." />
-      <Field label="Beskrivning" help="Annat som är bra att veta, till exempel mått eller vad som ingår. Sökningen letar här också.">
+      <Field label="Beskrivning" help="Annat som är bra att veta, till exempel mått eller vad som ingår. Kunderna ser texten om artikeln syns på webben. Sökningen letar här också.">
         {(id) => <textarea id={id} value={description} onChange={(e) => setDescription(e.target.value)} />}
       </Field>
       <div className="columns">
@@ -98,7 +100,7 @@ function ArticleForm({ article, onSaved }: { article?: ArticleWithStock; onSaved
           <input type="checkbox" checked={visible} onChange={(e) => setVisible(e.target.checked)} />
           Syns på webben
         </label>
-        <Help about="Syns på webben">Med kryss får kunder se artikeln på hemsidan. Den behöver ett pris först. Utan kryss ser bara personalen den.</Help>
+        <Help about="Syns på webben">Med kryss får kunder se artikeln på hemsidan: bild, benämning, nummer, märke, beskrivning, pris och om den finns i lager. De ser aldrig inköpspris, plats eller antal. Den behöver ett pris först. Utan kryss ser bara personalen den.</Help>
       </div>
       <ErrorText>{error}</ErrorText>
       <div className="actions">

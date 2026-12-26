@@ -17,12 +17,13 @@ const installed = mkdtempSync(join(tmpdir(), 'batdelar-'));
 const exe = join(installed, 'Batdelsbasen.exe');
 copyFileSync(built('1.0.0'), exe);
 let released = '1.0.0';
+let picture;
 const article = { id: 1, article_number: 'IMP-501', name: 'Impeller 6-blad', description: '', brand: 'Tohatsu', fits: '', price_ore: 34950, purchase_price_ore: null, visible_on_web: true, total_quantity: 5, stock: [] };
 const api = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
-  let body = '';
-  for await (const chunk of req) body += chunk;
-  console.log(req.method, url.pathname, body);
+  const bytes = Buffer.concat(await Array.fromAsync(req));
+  const body = bytes.toString();
+  console.log(req.method, url.pathname, bytes.length < 1000 ? body : `${bytes.length} bytes`);
   const json = (value) => res.setHeader('Content-Type', 'application/json').end(JSON.stringify(value));
   if (url.pathname === '/repos/clbi/B-tdelsbasen/releases/latest') {
     const assets = ['Batdelsbasen.exe', 'SHA256SUMS'].map((name) => ({ name, url: `http://127.0.0.1:8071/${name}` }));
@@ -43,6 +44,11 @@ const api = createServer(async (req, res) => {
   if (url.pathname === '/api/articles' && req.method === 'POST') return json({ ...article, ...JSON.parse(body), id: 2 });
   if (url.pathname === '/api/articles') return json([article]);
   if (url.pathname === '/api/export') return res.end('workbook');
+  if (url.pathname.endsWith('/image')) {
+    if (req.method === 'GET') return res.setHeader('Content-Type', 'image/jpeg').end(picture);
+    picture = bytes;
+    return json({ ...article, image_updated_at: '2026-12-26T12:00:00Z' });
+  }
   if (url.pathname.endsWith('/movements')) return json([]);
   return json(article);
 }).listen(8071, '127.0.0.1');
@@ -94,6 +100,11 @@ try {
   await page.getByLabel('Benämning', { exact: true }).fill('Tändstift');
   await page.getByRole('button', { name: 'Lägg upp artikel' }).click();
   await page.getByRole('heading', { name: 'Impeller 6-blad' }).waitFor();
+  // The bytes of a picture must survive the way through the program, both to and from the API.
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  await page.getByLabel('Välj bildfil').setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: png });
+  await page.getByText('Bilden är sparad.').waitFor();
+  await page.getByRole('img', { name: 'Impeller 6-blad' }).evaluate((image) => image.decode());
   await page.screenshot({ path: screenshot });
   const [exported] = await Promise.all([
     page.waitForEvent('download'),

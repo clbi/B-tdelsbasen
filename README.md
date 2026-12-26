@@ -53,7 +53,11 @@ Under **Historik** ser du vem som tog vad, när och varför. Anledningen är fri
 
 ### 5. Sätt pris och välj vad kunderna ska få se
 
-Kryssa i **Syns på webben** på de delar som ska visas på hemsidan. Delen måste ha ett pris först. Själva hemsidan är inte byggd än, men du kan kryssa i redan nu.
+Kryssa i **Syns på webben** på de delar som ska visas på hemsidan. Delen måste ha ett pris först. Lägg gärna till en bild med **Lägg till bild**, direkt från telefonens kamera om du vill.
+
+Kunden ser bild, namn, nummer, märke, beskrivning, pris och om delen finns i lager. Inköpspris, hylla och antal visas aldrig.
+
+<img src="docs/bilder/katalog-mobil.png" width="260" alt="Katalogen på en telefon, med sökruta och två delar.">
 
 <img src="docs/bilder/pris.png" width="430" alt="Pris, inköpspris och krysset Syns på webben.">
 
@@ -115,8 +119,9 @@ Nej, det sköter sig självt. En ny version hämtas i bakgrunden och installeras
 | Exportera till Excel | Byggt |
 | Programmet uppdaterar sig självt | Byggt |
 | Registret i webbläsaren, anpassat för mobil | Byggt |
-| Läsa in firmans gamla Excellista | Kommer |
-| Hemsida där kunder ser delar och skickar förfrågningar | Kommer |
+| Bilder på delarna | Byggt |
+| Katalog där kunder söker och ser delar | Byggt |
+| Kunder skickar förfrågningar från katalogen | Kommer |
 | Start på riktigt hos firman | Kommer |
 
 Kunderna kommer att kunna fråga om en del på hemsidan, men inte betala där.

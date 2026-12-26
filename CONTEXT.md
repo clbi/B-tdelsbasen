@@ -12,6 +12,8 @@ A spare parts register for a boat firm. Staff use a Windows client, or the same 
 **Count** (räkna / inventera): set stock to the quantity actually found.
 **Move** (flytta): take from one location and put at another, as one event.
 **Visible on web** (syns på webben): staff's mark that customers may see the article. Requires a price.
+**Web catalogue** (webbkatalogen): what customers see, under `/delar`: the articles that are visible on the web, with picture and price, and whether they are in stock. Never the purchase price, location or quantity.
+**Picture** (bild): one photo per article, made small before it is sent. Part of the backup.
 **Price** (pris): selling price in öre, including VAT.
 **Purchase price** (inköpspris): what the firm paid, in öre. For staff only.
 **Inquiry** (förfrågan): a customer's question about an article. It does not reserve stock, and nothing is paid online.

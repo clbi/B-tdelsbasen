@@ -1,5 +1,6 @@
 // Runs the browser version against a real API, as a phone with a simulated passkey.
-// Needs "npm run build:web" first and DATABASE_URL to point at an empty database.
+// Then looks at the catalogue as a customer. Needs "npm run build:web" and "npm run build" in catalogue first,
+// and DATABASE_URL to point at an empty database.
 // SCREENSHOTS is a folder to save pictures in.
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
@@ -41,12 +42,12 @@ try {
   const button = (name, scope = page) => scope.getByRole('button', { name, exact: true });
   const field = (name, scope = page) => scope.getByLabel(name, { exact: true });
   /** Takes a picture and checks that nothing is wider than the phone. */
-  const look = async (name) => {
-    const wide = await page.evaluate(() => [...document.querySelectorAll('body *')]
+  const look = async (name, shown = page) => {
+    const wide = await shown.evaluate(() => [...document.querySelectorAll('body *')]
       .filter((e) => e.checkVisibility() && e.getBoundingClientRect().right > innerWidth + 1)
       .map((e) => `${e.tagName}.${e.className}`));
     assert.deepEqual(wide, [], `${name} is too wide`);
-    if (process.env.SCREENSHOTS) await page.screenshot({ path: join(process.env.SCREENSHOTS, `web-${name}.png`) });
+    if (process.env.SCREENSHOTS) await shown.screenshot({ path: join(process.env.SCREENSHOTS, `web-${name}.png`) });
   };
 
   assert.match(invite, /\/stmarin\/register#/);
@@ -72,13 +73,14 @@ try {
   for (const [number, name, brand, price] of [
     ['IMP-501', 'Impeller 6-blad', 'Tohatsu', '349,50'],
     ['TST-0042-LÅNG', 'Tändstift med ett ganska långt namn för fyrtaktare', 'Yamaha', '89'],
+    ['DOLD-1', 'Impeller som bara personalen ser', 'Tohatsu', '10'],
   ]) {
     await button('Ny artikel').click();
     await field('Artikelnummer', panel).fill(number);
     await field('Benämning', panel).fill(name);
     await field('Märke', panel).fill(brand);
     await field('Pris inkl. moms, kr', panel).fill(price);
-    await field('Syns på webben', panel).check();
+    if (number !== 'DOLD-1') await field('Syns på webben', panel).check();
     await button('Lägg upp artikel').click();
     await panel.getByText('I lager: 0').waitFor();
     await button('Stäng', panel).click();
@@ -92,6 +94,25 @@ try {
   await panel.locator('form').getByRole('button', { name: 'Ta in' }).click();
   await panel.getByText('I lager: 5').waitFor();
   await look('article');
+
+  // A photo from the phone is made smaller before it is sent.
+  const photo = Buffer.from(await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = [3000, 2000];
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#dbe6f7';
+    context.fillRect(0, 0, 3000, 2000);
+    context.fillStyle = '#1f63d6';
+    context.arc(1500, 1000, 700, 0, 7);
+    context.fill();
+    return canvas.toDataURL('image/png').split(',')[1];
+  }), 'base64');
+  await panel.getByLabel('Välj bildfil').setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: photo });
+  await panel.getByText('Bilden är sparad.').waitFor();
+  const size = (image) => image.evaluate(async (e) => (await e.decode(), [e.naturalWidth, e.naturalHeight]));
+  assert.deepEqual(await size(panel.getByRole('img', { name: 'Impeller 6-blad' })), [1000, 667]);
+  await panel.getByText('Bilden är sparad.').scrollIntoViewIfNeeded();
+  await look('picture');
 
   // The phone's back button closes the article, and the address survives a reload.
   await page.goBack();
@@ -131,6 +152,35 @@ try {
     await page.getByRole('row', { name: /IMP-501/ }).waitFor();
     await look(name);
   }
+
+  // What customers see, without being logged in.
+  const visitor = await (await browser.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'sv-SE' })).newPage();
+  visitor.setDefaultTimeout(5000);
+  visitor.on('pageerror', (err) => problems.push(String(err)));
+  visitor.on('console', (message) => message.type() === 'error' && !/favicon/.test(message.location().url) && problems.push(message.text()));
+  await visitor.goto(origin);
+  assert.equal(visitor.url(), `${origin}/delar/`);
+  await visitor.getByRole('link', { name: /Tändstift.*89 kr.*Inte i lager just nu/ }).waitFor();
+  assert.equal(await visitor.getByRole('listitem').count(), 2, 'a hidden article is in the catalogue');
+  await look('catalogue', visitor);
+  await visitor.getByLabel('Sök reservdel').fill('tohatsu impeller');
+  await visitor.getByRole('link', { name: /Tändstift/ }).waitFor({ state: 'detached' });
+  await visitor.getByRole('link', { name: /Impeller 6-blad.*349,50 kr.*Finns i lager/ }).click();
+  await visitor.getByRole('heading', { name: 'Impeller 6-blad' }).waitFor();
+  assert.deepEqual(await size(visitor.getByRole('img', { name: 'Impeller 6-blad' })), [1000, 667]);
+  await look('catalogue-article', visitor);
+  await visitor.reload();
+  await visitor.getByRole('heading', { name: 'Impeller 6-blad' }).waitFor();
+  await visitor.goBack();
+  await visitor.getByRole('link', { name: /Impeller 6-blad/ }).waitFor();
+  assert.equal(await visitor.getByLabel('Sök reservdel').inputValue(), 'tohatsu impeller');
+  await visitor.getByRole('link', { name: /Stallarholmens Marin/ }).click();
+  await visitor.getByRole('link', { name: /Tändstift/ }).waitFor();
+  await visitor.setViewportSize({ width: 1280, height: 800 });
+  await look('catalogue-computer', visitor);
+  await visitor.getByRole('link', { name: /Impeller 6-blad/ }).click();
+  await visitor.getByRole('heading', { name: 'Impeller 6-blad' }).waitFor();
+  await look('catalogue-article-computer', visitor);
 
   await button('Logga ut').click();
   await button('Logga in').waitFor();

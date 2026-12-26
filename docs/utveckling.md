@@ -1,6 +1,6 @@
 # För utvecklare
 
-Båtdelsbasen har en Windowsklient, ett API i Go och en Postgres-databas. En webbkatalog är planerad. Etapperna finns som [ärenden](https://github.com/clbi/B-tdelsbasen/issues), och orden som används förklaras i [CONTEXT.md](../CONTEXT.md).
+Båtdelsbasen har en Windowsklient, ett API i Go, en Postgres-databas och en webbkatalog för kunderna. Etapperna finns som [ärenden](https://github.com/clbi/B-tdelsbasen/issues), och orden som används förklaras i [CONTEXT.md](../CONTEXT.md).
 
 ## Köra API:t
 
@@ -66,7 +66,8 @@ Samma gränssnitt körs i webbläsaren under `PUBLIC_URL/stmarin/`, anpassat fö
 
 ```sh
 cd client/frontend && npm ci && npm run build:web
-cd ../.. && go build -o bin/api ./cmd/api
+cd ../../catalogue && npm ci && npm run build
+cd .. && go build -o bin/api ./cmd/api
 ```
 
 Allt webbversionen behöver ligger under `/stmarin`, även API-anropen (`/stmarin/api/…`) och engångslänkarna. En proxy framför måste släppa igenom det. Windowsklienten använder dessutom `/login`, `/auth.js`, `/auth.css`, `/healthz` och `/api/`. Sökvägen står i `auth.WebPath` i Go, i `client/frontend/vite.config.ts` och i `internal/httpapi/web/register.html`.
@@ -74,6 +75,14 @@ Allt webbversionen behöver ligger under `/stmarin`, även API-anropen (`/stmari
 Inloggningen sker med passkey direkt på sidan. Sessionen ligger i en kaka som skript inte kan läsa och som bara skickas till `/stmarin`. Anrop som andra webbplatser startar nekas.
 
 I gränssnittets kod är `WEB` i `api.ts` sann i webbversionen. Regler för små skärmar ligger sist i `app.css`. `client/e2e/web.mjs` provar hela flödet i mobilstorlek mot en tom databas i `DATABASE_URL`.
+
+## Webbkatalogen
+
+Kunderna ser delarna under `PUBLIC_URL/delar/`, utan inloggning. Koden ligger i `catalogue/` och byggs in i API:t på samma sätt som webbversionen, se ovan. Adressen utan sökväg skickar vidare dit. En proxy framför måste släppa igenom `/` och `/delar/`.
+
+Katalogen har egna API-anrop under `/delar/api/`. De lämnar bara ut det som står i `CatalogueArticle` i `internal/store/catalogue.go`, och bara för artiklar som syns på webben. Telefon och mejl till firman står i `catalogue/src/firm.ts`.
+
+En artikel kan ha en bild. Gränssnittet gör den till en JPEG på högst 1000 pixlar innan den skickas, och API:t tar emot högst 500 kB. Bilderna ligger i databasen och följer med i backupen.
 
 ## Backup
 
