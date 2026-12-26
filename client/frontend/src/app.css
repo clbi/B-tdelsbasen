@@ -14,7 +14,8 @@
 .top button:hover { background: rgb(242 242 242 / 0.08); }
 .top button:focus-visible { outline-offset: -3px; }
 .top button[aria-current] { border-bottom-color: var(--accent); font-weight: 600; }
-.top .me { align-self: center; color: rgb(242 242 242 / 0.75); }
+.top .me { align-self: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgb(242 242 242 / 0.75); }
+.top button { flex: none; white-space: nowrap; }
 
 .split { flex: 1; min-height: 0; display: flex; }
 .list { flex: 1; min-width: 0; overflow: auto; padding: 24px; }
@@ -180,7 +181,7 @@ th .help { margin-left: 4px; }
 }
 
 /* Who is logged in moves to Inställningar when it no longer fits beside the menu. */
-@media (max-width: 1080px) {
+@media (max-width: 1000px) {
   .top .me, .top .logout { display: none; }
   .account { display: flex; }
 }
