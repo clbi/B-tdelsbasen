@@ -68,6 +68,9 @@ Lägg till personen under **Personal** och skicka länken du får. Den fungerar 
 **Vad händer om någon tappar bort sin dator eller telefon?**
 Tryck på **Tappad enhet** vid personens namn. Då loggas alla personens enheter ut, och du får en ny länk att skicka.
 
+**Vad händer om registret försvinner?**
+Då behövs en backup. Gå till **Backup**, sätt i ett USB-minne och tryck på **Spara backup**. Gör det en gång i veckan, för det är den enda kopian. Den som sköter servern kan läsa tillbaka den.
+
 **Behöver jag internet?**
 Ja. Alla delar samma register, och det ligger på en server.
 
@@ -81,6 +84,7 @@ En vanlig dator med Windows.
 | Söka, lägga upp och ändra delar | Byggt |
 | Lagerplatser, saldo och historik | Byggt |
 | Inloggning och konton för personalen | Byggt |
+| Backup till USB-minne | Byggt |
 | Läsa in firmans gamla Excellista | Kommer |
 | Hemsida där kunder ser delar och skickar förfrågningar | Kommer |
 | Start på riktigt hos firman | Kommer |

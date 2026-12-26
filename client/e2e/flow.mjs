@@ -139,7 +139,7 @@ try {
   mkdirSync(usb);
   await page.getByText('Hittade USB-minne').waitFor();
   await button('Spara backup').click();
-  await page.getByText('Backupen är klar.').waitFor();
+  await page.getByText('Backupen är klar.', { exact: true }).waitFor();
   await shot('backup');
   const [backup, ...others] = readdirSync(usb);
   assert.deepEqual(others, []);
