@@ -41,7 +41,10 @@ a.button.quiet { color: var(--accent-dark); }
 .article dd { margin: 0; overflow-wrap: anywhere; }
 .description { white-space: pre-line; overflow-wrap: anywhere; }
 .ask { display: grid; gap: 16px; margin-top: 24px; padding: 24px; border-left: 4px solid var(--highlight); background: var(--surface-alt); }
-.ways { display: flex; flex-wrap: wrap; gap: 8px; }
+.ask form { display: grid; gap: 16px; }
+.ask label:not([hidden]) { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+.ask input, .ask textarea { min-height: 48px; font-size: 16px; font-weight: 400; }
+.ask .button { justify-self: start; }
 
 .error { color: var(--danger); font-weight: 600; }
 .empty { padding: 32px 0; color: var(--muted); text-align: center; }

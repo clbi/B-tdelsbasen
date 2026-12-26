@@ -182,6 +182,30 @@ try {
   await visitor.getByRole('heading', { name: 'Impeller 6-blad' }).waitFor();
   await look('catalogue-article-computer', visitor);
 
+  await visitor.setViewportSize({ width: 360, height: 740 });
+  await visitor.getByLabel('Namn').fill('Örjan Berg');
+  await visitor.getByLabel('Telefon eller mejl').fill('ring mig');
+  await visitor.getByLabel('Meddelande').fill('Passar den en Tohatsu 9.8 från 2015?');
+  await button('Skicka förfrågan', visitor).click();
+  await visitor.getByText('Skriv ett telefonnummer eller en mejladress').waitFor();
+  await visitor.getByLabel('Telefon eller mejl').fill('070-123 45 67');
+  await look('ask', visitor);
+  await button('Skicka förfrågan', visitor).click();
+  await visitor.getByText('Tack, vi har fått din förfrågan').waitFor();
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.reload();
+  await button('Förfrågningar (1)').click();
+  await page.getByText('Passar den en Tohatsu 9.8 från 2015?').waitFor();
+  assert.equal(await page.getByRole('link', { name: '070-123 45 67' }).getAttribute('href'), 'tel:0701234567');
+  await look('inquiries');
+  await button('Markera besvarad').click();
+  await page.getByText('Besvarad', { exact: true }).waitFor();
+  await button('Förfrågningar').waitFor(); // without a number
+  await button('Impeller 6-blad').click();
+  await panel.getByText('I lager: 5').waitFor();
+  await button('Stäng', panel).click();
+
   await button('Logga ut').click();
   await button('Logga in').waitFor();
   await page.reload();

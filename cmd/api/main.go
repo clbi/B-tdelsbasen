@@ -18,6 +18,7 @@ import (
 
 	"github.com/clbi/B-tdelsbasen/internal/auth"
 	"github.com/clbi/B-tdelsbasen/internal/httpapi"
+	"github.com/clbi/B-tdelsbasen/internal/mail"
 	"github.com/clbi/B-tdelsbasen/internal/store"
 )
 
@@ -53,7 +54,7 @@ func run(ctx context.Context, args []string) error {
 	}
 	switch {
 	case len(args) == 0:
-		return serve(ctx, s, au)
+		return serve(ctx, s, au, publicURL)
 	case args[0] == "adduser":
 		return addUser(ctx, s, au, args[1:])
 	case args[0] == "invite":
@@ -62,7 +63,15 @@ func run(ctx context.Context, args []string) error {
 	return fmt.Errorf("unknown command %q", args[0])
 }
 
-func serve(ctx context.Context, s *store.Store, au *auth.Auth) error {
+func serve(ctx context.Context, s *store.Store, au *auth.Auth, publicURL string) error {
+	sender, err := mail.FromEnv(os.Getenv)
+	if err != nil {
+		return err
+	}
+	if sender == nil {
+		slog.Warn("SMTP_ADDR is not set, so inquiries are only shown in the register")
+	}
+	go tendInquiries(ctx, s, sender, publicURL+auth.WebPath+"/#inquiries")
 	addr := os.Getenv("LISTEN_ADDR")
 	if addr == "" {
 		addr = "127.0.0.1:8080"
@@ -86,6 +95,41 @@ func serve(ctx context.Context, s *store.Store, au *auth.Auth) error {
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	return srv.Shutdown(shutdownCtx)
+}
+
+// tendInquiries mails the firm about new inquiries and removes old ones, every minute.
+func tendInquiries(ctx context.Context, s *store.Store, sender *mail.Sender, link string) {
+	for {
+		if err := s.DeleteOldInquiries(ctx); err != nil && ctx.Err() == nil {
+			slog.Error("could not delete old inquiries", "error", err)
+		}
+		if sender != nil {
+			if err := mailInquiries(ctx, s, sender, link); err != nil && ctx.Err() == nil {
+				slog.Error("could not mail about inquiries, will try again", "error", err)
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(time.Minute):
+		}
+	}
+}
+
+func mailInquiries(ctx context.Context, s *store.Store, sender *mail.Sender, link string) error {
+	inquiries, err := s.UnmailedInquiries(ctx)
+	if err != nil {
+		return err
+	}
+	var failed error
+	for _, i := range inquiries {
+		err := sender.Send(ctx, i, link)
+		if err == nil {
+			err = s.InquiryMailed(ctx, i.ID)
+		}
+		failed = errors.Join(failed, err)
+	}
+	return failed
 }
 
 func addUser(ctx context.Context, s *store.Store, au *auth.Auth, args []string) error {

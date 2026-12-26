@@ -75,6 +75,11 @@ func New(s *store.Store, au *auth.Auth) http.Handler {
 	staff("POST /api/locations", a.createLocation)
 	staff("PUT /api/locations/{id}", a.updateLocation)
 
+	staff("GET /api/inquiries", a.listInquiries)
+	staff("GET /api/inquiries/count", a.countNewInquiries)
+	staff("PUT /api/inquiries/{id}", a.setInquiryStatus)
+	staff("POST /api/inquiries/{id}/delete", a.deleteInquiry)
+
 	staff("GET /api/backup", a.backup)
 	staff("POST /api/restore", a.restore)
 	staff("GET /api/export", a.export)
@@ -145,6 +150,8 @@ func writeError(w http.ResponseWriter, r *http.Request, err error) {
 		status, code = http.StatusUnprocessableEntity, "newer_backup"
 	case errors.Is(err, store.ErrPriceRequired):
 		status, code = http.StatusUnprocessableEntity, "price_required"
+	case errors.Is(err, store.ErrTooMany):
+		status, code = http.StatusTooManyRequests, "too_many"
 	case errors.Is(err, store.ErrInsufficientStock):
 		status, code = http.StatusConflict, "insufficient_stock"
 	case errors.Is(err, store.ErrDuplicate):

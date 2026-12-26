@@ -61,7 +61,15 @@ Kunden ser bild, namn, nummer, märke, beskrivning, pris och om delen finns i la
 
 <img src="docs/bilder/pris.png" width="430" alt="Pris, inköpspris och krysset Syns på webben.">
 
-### 6. Ta med listan till Excel
+### 6. Svara kunderna
+
+Kunden kan skicka en förfrågan om en del. Den hamnar under **Förfrågningar**, och siffran i menyn visar hur många som är nya. Ring eller mejla kunden och tryck på **Markera besvarad**, så vet kollegorna att det är gjort.
+
+<img src="docs/bilder/forfragningar.png" width="260" alt="En förfrågan om en impeller, med kundens fråga och telefonnummer.">
+
+Inget reserveras och kunden betalar inget på webben.
+
+### 7. Ta med listan till Excel
 
 Tryck på **Exportera till Excel** ovanför listan. Du får en fil med alla delar, deras platser, antal och priser. Den är bra när du ska skriva ut en inventeringslista eller skicka något till bokföringen. Inköpspriserna är med, så tänk på vem du skickar den till.
 
@@ -121,10 +129,10 @@ Nej, det sköter sig självt. En ny version hämtas i bakgrunden och installeras
 | Registret i webbläsaren, anpassat för mobil | Byggt |
 | Bilder på delarna | Byggt |
 | Katalog där kunder söker och ser delar | Byggt |
-| Kunder skickar förfrågningar från katalogen | Kommer |
+| Kunder skickar förfrågningar från katalogen | Byggt |
 | Start på riktigt hos firman | Kommer |
 
-Kunderna kommer att kunna fråga om en del på hemsidan, men inte betala där.
+Kunderna kan fråga om en del på webben, men inte betala där.
 
 Delarna, märkena och priserna på bilderna är påhittade.
 

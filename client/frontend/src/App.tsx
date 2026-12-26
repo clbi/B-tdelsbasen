@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { get, LOGGED_OUT, post, WEB, type ClientState, type User } from './api';
 import { Articles } from './Articles';
 import { Backup, BackupWarning } from './Backup';
+import { Inquiries } from './Inquiries';
 import { Locations } from './Locations';
 import { go, useRoute } from './route';
 import { Staff } from './Staff';
@@ -15,6 +16,7 @@ import { WebLogin } from './WebLogin';
 const pages = {
   articles: { label: 'Artiklar', tip: 'Sök delar, se var de ligger och ändra antal och pris.' },
   locations: { label: 'Lagerplatser', tip: 'Hyllor, lådor och andra ställen där delar ligger.' },
+  inquiries: { label: 'Förfrågningar', tip: 'Frågor från kunder på webben. Siffran visar hur många som är nya.' },
   staff: { label: 'Personal', tip: 'Vilka som kan logga in. Här lägger du till en kollega.' },
   backup: { label: 'Backup', tip: WEB ? 'Hämta en kopia av hela registret som en fil.' : 'Spara en kopia av hela registret på ett USB-minne.' },
 };
@@ -55,7 +57,18 @@ function Register({ version, onLoggedOut }: { version?: string; onLoggedOut: () 
   const [first = ''] = useRoute();
   const page = first in pages ? (first as Page) : 'articles';
   const [me, setMe] = useState<User>();
+  const [newInquiries, setNewInquiries] = useState(0);
   const { error, run } = useAction();
+
+  const countInquiries = useCallback(() => {
+    // Not worth an error message: the number is looked up again soon.
+    get<{ new: number }>('/api/inquiries/count').then((count) => setNewInquiries(count.new), () => {});
+  }, []);
+  useEffect(() => {
+    countInquiries();
+    const timer = setInterval(countInquiries, 60_000);
+    return () => clearInterval(timer);
+  }, [countInquiries]);
 
   useEffect(() => {
     void run(async () => setMe(await get<User>('/api/me')));
@@ -69,7 +82,7 @@ function Register({ version, onLoggedOut }: { version?: string; onLoggedOut: () 
         <nav aria-label="Huvudmeny">
           {(Object.keys(pages) as Page[]).map((key) => (
             <TipButton key={key} tip={pages[key].tip} aria-current={page === key ? 'page' : undefined} onClick={() => go(key)}>
-              {pages[key].label}
+              {pages[key].label}{key === 'inquiries' && newInquiries > 0 && ` (${newInquiries})`}
             </TipButton>
           ))}
         </nav>
@@ -89,6 +102,7 @@ function Register({ version, onLoggedOut }: { version?: string; onLoggedOut: () 
       {!WEB && <BackupWarning onOpen={() => go('backup')} />}
       {page === 'articles' && <Articles />}
       {page === 'locations' && <Locations />}
+      {page === 'inquiries' && <Inquiries onChanged={countInquiries} />}
       {page === 'staff' && <Staff />}
       {page === 'backup' && (WEB ? <WebBackup /> : <Backup />)}
     </div>
