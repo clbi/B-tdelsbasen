@@ -78,7 +78,24 @@ try {
   await web.getByRole('heading', { name: 'Du är inloggad' }).waitFor();
   await page.getByText('Anna Ek').waitFor();
 
+  // The question mark opens with a mouse, a key and a tap, and closes again.
+  const help = page.getByRole('button', { name: 'Förklaring: Kod' });
+  const tip = page.getByRole('tooltip');
   await button('Lagerplatser').click();
+  await help.hover();
+  await tip.getByText('till exempel A1').waitFor();
+  await field('Kod').hover();
+  await tip.waitFor({ state: 'detached' });
+  await help.focus();
+  await page.keyboard.press('Enter');
+  await tip.waitFor();
+  await page.keyboard.press('Escape');
+  await tip.waitFor({ state: 'detached' });
+  await help.dispatchEvent('pointerenter', { pointerType: 'touch' });
+  await help.dispatchEvent('click');
+  await tip.waitFor();
+  await page.getByRole('heading', { name: 'Lagerplatser' }).click();
+  await tip.waitFor({ state: 'detached' });
   for (const [code, name] of [['A1', 'Hylla vid dörren'], ['B2', 'Källaren']]) {
     await field('Kod').fill(code);
     await field('Namn, frivilligt').fill(name);
@@ -107,8 +124,13 @@ try {
   await field('Anledning', panel).fill('Inleverans');
   await panel.locator('form').getByRole('button', { name: 'Ta in' }).click();
   await panel.getByText('I lager: 5').waitFor();
+  await panel.getByText('Klart. 5 intagna på A1.').waitFor();
 
+  await button('Flytta', panel).hover();
+  await tip.getByText('Totalen ändras inte.').waitFor();
+  await shot('tooltip');
   await button('Flytta', panel).click();
+  await tip.waitFor({ state: 'detached' });
   await shot('move');
   await field('Till', panel).selectOption({ label: 'B2, Källaren' });
   await field('Antal', panel).fill('9');

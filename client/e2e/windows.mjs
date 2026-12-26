@@ -57,8 +57,8 @@ try {
   await page.getByText('Anna Ek').waitFor();
   await page.getByRole('cell', { name: 'Impeller 6-blad' }).waitFor();
   await page.getByRole('button', { name: 'Ny artikel' }).click();
-  await page.getByLabel('Artikelnummer').fill('ÅÄÖ-1');
-  await page.getByLabel('Benämning').fill('Tändstift');
+  await page.getByLabel('Artikelnummer', { exact: true }).fill('ÅÄÖ-1');
+  await page.getByLabel('Benämning', { exact: true }).fill('Tändstift');
   await page.getByRole('button', { name: 'Lägg upp artikel' }).click();
   await page.getByRole('heading', { name: 'Impeller 6-blad' }).waitFor();
   await page.screenshot({ path: screenshot });

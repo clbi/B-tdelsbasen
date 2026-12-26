@@ -57,6 +57,12 @@ Kryssa i **Syns på webben** på de delar som ska visas på hemsidan. Delen mås
 
 <img src="docs/bilder/pris.png" width="430" alt="Pris, inköpspris och krysset Syns på webben.">
 
+### Osäker? Tryck på frågetecknet
+
+Bredvid det som kan vara oklart sitter ett **?**. Håll musen över det eller tryck på det, så får du en kort förklaring. Håller du musen över en knapp ser du vad den gör.
+
+<img src="docs/bilder/tooltip.png" width="430" alt="Förklaring till knappen Flytta: när delar byter plats, till exempel från hyllan till bussen.">
+
 ## Vanliga frågor
 
 **Måste jag komma ihåg ett lösenord?**
