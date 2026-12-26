@@ -92,10 +92,12 @@ API:t mejlar också firman om varje ny förfrågan, om det här är inställt. M
 
 | Variabel | Exempel |
 | --- | --- |
-| `SMTP_ADDR` | `smtp.example.se:587` (STARTTLS) eller port 465 (TLS) |
+| `SMTP_ADDR` | `smtp.example.se:587` (STARTTLS), eller port 465 eller 2465 (TLS från början) |
 | `SMTP_USERNAME`, `SMTP_PASSWORD` | Kontot som skickar. Lösenordet skickas aldrig okrypterat. |
 | `MAIL_FROM` | `Båtdelsbasen <register@example.se>` |
 | `MAIL_TO` | Firmans adress |
+
+Med [Resend](https://resend.com/docs/send-with-smtp) är `SMTP_ADDR` `smtp.resend.com:465` och `SMTP_USERNAME` `resend`. Lösenordet är en API-nyckel som bara behöver få skicka. Adressen i `MAIL_FROM` måste höra till en domän som är verifierad hos Resend. Är port 465 stängd på vägen ut finns även 587, 2465 och 2587.
 
 ## Backup
 

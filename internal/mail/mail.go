@@ -91,7 +91,7 @@ func (s *Sender) Send(ctx context.Context, i store.Inquiry, link string) error {
 }
 
 func (s *Sender) dial(ctx context.Context) (net.Conn, error) {
-	if _, port, _ := net.SplitHostPort(s.addr); port == "465" { // encrypted from the start
+	if _, port, _ := net.SplitHostPort(s.addr); port == "465" || port == "2465" { // encrypted from the start
 		return (&tls.Dialer{}).DialContext(ctx, "tcp", s.addr)
 	}
 	return (&net.Dialer{}).DialContext(ctx, "tcp", s.addr)
@@ -109,6 +109,8 @@ func (s *Sender) message(i store.Inquiry, link string) []byte {
 	header("Subject", mime.QEncoding.Encode("utf-8", fmt.Sprintf("Förfrågan om %s (%s)", i.ArticleName, i.ArticleNumber)))
 	header("Date", i.CreatedAt.Format(time.RFC1123Z))
 	header("Message-ID", fmt.Sprintf("<inquiry-%d-%d@%s>", i.ID, i.CreatedAt.Unix(), s.host))
+	// Resend sends only once per key, also if this program could not note that the mail went away.
+	header("Resend-Idempotency-Key", fmt.Sprintf("inquiry-%d-%d", i.ID, i.CreatedAt.UnixMicro()))
 	header("MIME-Version", "1.0")
 	header("Content-Type", "text/plain; charset=utf-8")
 	header("Content-Transfer-Encoding", "quoted-printable")
