@@ -22,7 +22,9 @@
 .page { flex: 1; overflow: auto; width: 100%; max-width: 960px; padding: 24px; }
 .page h1 { margin-bottom: 24px; }
 
-.toolbar { display: flex; gap: 16px; margin-bottom: 16px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
+.toolbar input { flex: 1; min-width: 240px; }
+.toolbar p { flex-basis: 100%; margin: 0; }
 
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th { padding: 8px 12px; border-bottom: 2px solid var(--ink); text-align: left; font-size: 13px; font-weight: 600; white-space: nowrap; }
@@ -115,9 +117,9 @@ td .link + .link { margin-left: 16px; }
   .top button { padding: 12px 4px 9px; }
 
   .list, .page, .panel { padding: 16px; }
-  .toolbar { flex-wrap: wrap; gap: 12px; }
+  .toolbar { gap: 12px; }
   .toolbar input { flex: 1 1 320px; }
-  .toolbar .button { flex: 1 1 auto; }
+  .toolbar .button { flex: 1 1 auto; padding: 8px 12px; }
   .page h1 { margin-bottom: 16px; font-size: 24px; }
 
   /* An open article covers the list, which keeps its place underneath. */

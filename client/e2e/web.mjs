@@ -98,6 +98,12 @@ try {
   await panel.waitFor({ state: 'detached' });
   await page.getByRole('row', { name: /IMP-501/ }).getByText('5', { exact: true }).waitFor();
   await look('articles');
+  const exporting = page.waitForEvent('download');
+  await button('Exportera till Excel').click();
+  const workbook = await exporting;
+  assert.match(workbook.suggestedFilename(), /^Batdelsbasen \d{4}-\d\d-\d\d\.xlsx$/);
+  assert.equal(readFileSync(await workbook.path()).subarray(0, 2).toString(), 'PK');
+  await page.getByText('Hela registret är sparat').waitFor();
   await page.goForward();
   await page.reload();
   await panel.getByText('I lager: 5').waitFor();

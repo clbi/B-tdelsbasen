@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { explain, get, type Article } from './api';
 import { ArticlePanel } from './ArticlePanel';
+import { ExportButton } from './Export';
 import { formatPrice } from './format';
 import { go, goInstead, useRoute } from './route';
 import { ErrorText, hasMouse } from './ui';
@@ -57,6 +58,7 @@ export function Articles() {
             onChange={(e) => setQuery(e.target.value)}
           />
           <button type="button" className="button" onClick={() => go('articles/new')}>Ny artikel</button>
+          <ExportButton />
         </div>
         <ErrorText>{error}</ErrorText>
         {articles?.length === 0 && (

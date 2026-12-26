@@ -61,28 +61,26 @@ async function request<T>(method: string, path: string, body?: unknown, signal?:
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (res.status === 204) return undefined as T;
   if (!res.ok) throw await failure(res);
-  return res.json();
+  return res.status === 204 ? (undefined as T) : res.json();
 }
 
 async function failure(res: Response): Promise<ApiError> {
-  const data = await res.json().catch(() => ({ code: 'internal', message: res.statusText }));
-  if (data.code === 'not_logged_in') window.dispatchEvent(new Event(LOGGED_OUT));
-  return new ApiError(data.code, data.message);
+  const { code, message } = await res.json().catch(() => ({ code: 'internal', message: res.statusText }));
+  if (code === 'not_logged_in') window.dispatchEvent(new Event(LOGGED_OUT));
+  return new ApiError(code, message);
 }
 
-/** Fetches a file and hands it to the browser to save. */
+/** Fetches a file and lets the browser save it under the given name. */
 export async function download(path: string, name: string): Promise<void> {
   const res = await send(path);
   if (!res.ok) throw await failure(res);
-  const url = URL.createObjectURL(await res.blob());
   const link = document.createElement('a');
-  link.href = url;
+  link.href = URL.createObjectURL(await res.blob());
   link.download = name;
   link.click();
-  // The browser may still be reading it.
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  // Some browsers read the file only after the click has returned.
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
 }
 
 export const get = <T>(path: string, signal?: AbortSignal) => request<T>('GET', path, undefined, signal);

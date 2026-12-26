@@ -2,6 +2,7 @@
 // The program must be built with -tags e2e.
 // Usage: node windows.mjs path\to\Batdelsbasen.exe screenshot.png
 import { spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { chromium } from 'playwright';
@@ -24,6 +25,7 @@ const api = createServer(async (req, res) => {
   if (url.pathname === '/api/me') return json({ id: 1, username: 'anna', name: 'Anna Ek', passkeys: 1 });
   if (url.pathname === '/api/articles' && req.method === 'POST') return json({ ...article, ...JSON.parse(body), id: 2 });
   if (url.pathname === '/api/articles') return json([article]);
+  if (url.pathname === '/api/export') return res.end('workbook');
   if (url.pathname.endsWith('/movements')) return json([]);
   return json(article);
 }).listen(8071, '127.0.0.1');
@@ -62,6 +64,12 @@ try {
   await page.getByRole('button', { name: 'Lägg upp artikel' }).click();
   await page.getByRole('heading', { name: 'Impeller 6-blad' }).waitFor();
   await page.screenshot({ path: screenshot });
+  const [exported] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Exportera till Excel' }).click(),
+  ]);
+  if (readFileSync(await exported.path(), 'utf8') !== 'workbook') throw new Error('the exported file differs from what the API sent');
+  await page.getByText('Hela registret är sparat').waitFor();
   // Asks Windows for USB drives. The test computer has none.
   await page.getByRole('button', { name: 'Backup', exact: true }).click();
   await page.getByText('Inget USB-minne hittat än.').waitFor();

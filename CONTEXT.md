@@ -18,5 +18,6 @@ A spare parts register for a boat firm. Staff use a Windows client, or the same 
 **Browser version** (webbversionen): the staff's app in a browser, under `/stmarin`. Not the web catalogue, which is for customers.
 **Backup**: a copy of the register on a USB drive, made by the Windows client, by hand or daily by itself. The browser version can download the same file. The only copy there is. Holds no passkeys, sessions or links.
 **Restore** (läsa tillbaka): fill a new, empty database from a backup.
+**Export** (exportera): the whole register as an Excel workbook, for people to read. It can't be restored from, so it is not a backup.
 **Invite** (engångslänk): a link that lets a member of staff add one passkey to their account. Works once.
 **Reset** (återställning): shuts out all of a person's passkeys, sessions and unused links, for example after a lost device.
