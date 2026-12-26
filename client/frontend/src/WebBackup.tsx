@@ -17,7 +17,7 @@ export function WebBackup() {
         <h2>Hämta en kopia hit</h2>
         <p>
           Behöver du en kopia nu kan du hämta den som en fil. Spara den på en dator eller ett USB-minne som bara firman kommer åt.
-          Den som har filen kan läsa priser, inköpspriser och namn på personalen.
+          Den som har filen kan läsa priser, inköpspriser, namn på personalen och kunders namn, kontaktuppgifter och frågor.
         </p>
         <div className="actions">
           <button type="button" className="button" disabled={busy} onClick={() => run(async () => {

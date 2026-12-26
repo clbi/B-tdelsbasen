@@ -6,7 +6,8 @@ import (
 
 func TestInquiriesAreMailedOnceAndDeletedWhenOld(t *testing.T) {
 	ctx := t.Context()
-	s := filled(t)
+	s := open(t, emptySchema(t))
+	s.mustExec(t, `insert into articles (article_number, name) values ('IMP-501', 'Impeller')`)
 	s.mustExec(t, `insert into inquiries (article_number, article_name, name, contact, message, status, created_at, closed_at) values
 		('IMP-501', 'Impeller', 'ny', '070', '', 'new', now(), null),
 		('GONE', 'Borta', 'gammal', '070', '', 'new', now() - interval '1 year', null),
@@ -25,10 +26,6 @@ func TestInquiriesAreMailedOnceAndDeletedWhenOld(t *testing.T) {
 	}
 
 	if err := s.DeleteOldInquiries(ctx); err != nil {
-		t.Fatal(err)
-	}
-	// A restored backup leaves inquiries as they are.
-	if err := s.Replace(ctx, backup(t, s)); err != nil {
 		t.Fatal(err)
 	}
 	left, err := s.Inquiries(ctx, 10, 0)

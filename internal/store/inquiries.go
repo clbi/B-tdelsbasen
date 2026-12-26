@@ -99,7 +99,7 @@ func (s *Store) DeleteInquiry(ctx context.Context, id int64) error {
 }
 
 // DeleteOldInquiries removes customers' personal data 90 days after their inquiry
-// was closed. The catalogue promises this to customers.
+// was closed. The catalogue promises this to customers. Backups keep them longer.
 func (s *Store) DeleteOldInquiries(ctx context.Context) error {
 	_, err := s.pool.Exec(ctx, `delete from inquiries where closed_at < now() - interval '90 days'`)
 	return err

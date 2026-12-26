@@ -20,13 +20,11 @@ import (
 // which version of the schema they come from.
 
 // backupTables are listed so that a table comes after those it refers to.
-var backupTables = []string{"users", "articles", "article_images", "locations", "stock", "stock_movements"}
+var backupTables = []string{"users", "articles", "article_images", "locations", "stock", "stock_movements", "inquiries"}
 
-// notInBackup holds mostly what lets people in. A lost backup must not contain it, and
+// notInBackup holds what lets people in. A lost backup must not contain it, and
 // restoring an old backup must not let in a device that was shut out since.
-// Inquiries are left out since they hold customers' personal data, which must not
-// stay on USB drives after it is deleted here.
-var notInBackup = []string{"inquiries", "passkeys", "sessions", "one_time_tokens", "schema_migrations"}
+var notInBackup = []string{"passkeys", "sessions", "one_time_tokens", "schema_migrations"}
 
 var (
 	ErrBadBackup   = errors.New("not a complete backup of the register")
@@ -146,7 +144,7 @@ func (s *Store) Replace(ctx context.Context, backup *zip.Reader) error {
 		if err := load(ctx, tx, backup, m); err != nil {
 			return err
 		}
-		if err := copyTables(ctx, tx, loaded, pgx.Identifier{live}.Sanitize()); err != nil {
+		if err := copyTables(ctx, tx, loaded, pgx.Identifier{live}.Sanitize(), m); err != nil {
 			return err
 		}
 		_, err := tx.Exec(ctx, `drop schema `+loaded+` cascade`)
@@ -155,12 +153,17 @@ func (s *Store) Replace(ctx context.Context, backup *zip.Reader) error {
 }
 
 // copyTables replaces the register in the schema live with the one in loaded.
-func copyTables(ctx context.Context, tx pgx.Tx, loaded, live string) error {
+func copyTables(ctx context.Context, tx pgx.Tx, loaded, live string, m manifest) error {
+	tables := slices.Clone(backupTables)
+	if _, ok := m.Rows["inquiries"]; !ok {
+		// The first backups were made without them. They must not erase customers' questions.
+		tables = slices.DeleteFunc(tables, func(table string) bool { return table == "inquiries" })
+	}
 	// Others can read the old register until this is done, but not change it.
-	if _, err := tx.Exec(ctx, `lock table `+live+`.`+strings.Join(backupTables, `, `+live+`.`)+` in exclusive mode`); err != nil {
+	if _, err := tx.Exec(ctx, `lock table `+live+`.`+strings.Join(tables, `, `+live+`.`)+` in exclusive mode`); err != nil {
 		return err
 	}
-	for _, table := range slices.Backward(backupTables) {
+	for _, table := range slices.Backward(tables) {
 		if table == "users" {
 			continue
 		}
@@ -168,7 +171,7 @@ func copyTables(ctx context.Context, tx pgx.Tx, loaded, live string) error {
 			return err
 		}
 	}
-	for _, table := range backupTables {
+	for _, table := range tables {
 		if err := copyTable(ctx, tx, loaded, live, table); err != nil {
 			return fmt.Errorf("%s: %w", table, err)
 		}

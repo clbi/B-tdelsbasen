@@ -45,7 +45,7 @@ export function Inquiries({ onChanged }: { onChanged: () => void }) {
         Frågor från kunder på webben. Svara kunden på telefon eller mejl, och markera sedan förfrågan som besvarad så att kollegorna ser det.{' '}
         <Help about="Förfrågningar">
           En förfrågan reserverar inget i lagret. När affären är klar väljer du Avsluta. Avslutade förfrågningar tas bort av sig själva efter 90 dagar.
-          De följer inte med i backupen.
+          De finns kvar i de backuper som redan är sparade.
         </Help>
       </p>
       <ErrorText>{error}</ErrorText>
