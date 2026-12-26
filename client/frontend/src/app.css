@@ -22,7 +22,9 @@
 .page { flex: 1; overflow: auto; width: 100%; max-width: 960px; padding: 24px; }
 .page h1 { margin-bottom: 24px; }
 
-.toolbar { display: flex; gap: 16px; margin-bottom: 16px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
+.toolbar input { flex: 1; min-width: 240px; }
+.toolbar p { flex-basis: 100%; margin: 0; }
 
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th { padding: 8px 12px; border-bottom: 2px solid var(--ink); text-align: left; font-size: 13px; font-weight: 600; white-space: nowrap; }
