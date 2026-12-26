@@ -9,6 +9,8 @@ A spare parts register for a boat firm. Staff use a Windows client, or the same 
 **Stock** (saldo): the quantity of one article at one location. Never negative.
 **Stock movement** (lagerhändelse): a record of one change to stock: who, when, how much and why.
 **Adjust** (lägg till / minska antal): change stock by a difference.
+**Removal** (såld / slängd): an adjustment that takes out parts, marked as sold or scrapped. Parts used in a job for a customer are sold. Keeps the price of that moment. Adjustments from older clients have no mark and are not in the statistics.
+**Stock value** (lagervärde): quantity times the article's price today, once at purchase price and once at price. Leaves out articles without one.
 **Count** (räkna / inventera): set stock to the quantity actually found.
 **Move** (flytta): take from one location and put at another, as one event.
 **Visible on web** (syns på webben): staff's mark that customers may see the article. Requires a price.

@@ -2,12 +2,17 @@ export type User = { id: number; username: string; name: string; passkeys: numbe
 export type Invited = { user: User; invite_url: string };
 export type Location = { id: number; code: string; name: string };
 export type StockLevel = { location_id: number; location_code: string; location_name: string; quantity: number };
+export type Outcome = 'sold' | 'scrapped';
 export type Movement = {
   id: number;
   kind: 'adjust' | 'count' | 'move';
   location_code: string;
   delta: number;
   quantity_after: number;
+  /** What happened to parts that were taken out. Missing from servers older than sales. */
+  outcome?: Outcome | null;
+  /** What one part was sold for. */
+  price_ore?: number | null;
   reason: string;
   user_name: string;
   created_at: string;
@@ -35,6 +40,32 @@ export type Inquiry = {
   article_name: string;
   article_id: number | null;
   status: 'new' | 'answered' | 'closed';
+  created_at: string;
+};
+/** Sums in öre. Articles in stock without a price are counted instead. */
+export type StockValue = { quantity: number; price_ore: number; purchase_price_ore: number; without_price: number; without_purchase_price: number };
+/** month is like 2026-12. The sums leave out parts without a price. scrapped_ore is what they were bought for. */
+export type MonthlySales = {
+  month: string;
+  sold: number;
+  sold_ore: number;
+  sold_without_price: number;
+  scrapped: number;
+  scrapped_ore: number;
+  scrapped_without_purchase_price: number;
+};
+export type Statistics = { stock: StockValue; months: MonthlySales[] };
+/** One time that parts were sold or scrapped. The prices are for one part. */
+export type Removal = {
+  id: number;
+  article_id: number;
+  article_number: string;
+  article_name: string;
+  outcome: Outcome;
+  quantity: number;
+  price_ore: number | null;
+  purchase_price_ore: number | null;
+  user_name: string;
   created_at: string;
 };
 /** A USB drive that is plugged in. */
@@ -85,7 +116,9 @@ async function answer<T>(res: Response): Promise<T> {
 }
 
 async function failure(res: Response): Promise<ApiError> {
-  const { code, message } = await res.json().catch(() => ({ code: 'internal', message: res.statusText }));
+  // A path that the server doesn't know gets no JSON. The Windows client can be updated before the server is.
+  const unknown = res.status === 404 || res.status === 405 ? 'old_server' : 'internal';
+  const { code, message } = await res.json().catch(() => ({ code: unknown, message: res.statusText }));
   if (code === 'not_logged_in') window.dispatchEvent(new Event(LOGGED_OUT));
   return new ApiError(code, message);
 }
@@ -115,6 +148,7 @@ export const imageURL = (a: Article) => (a.image_updated_at ? `${base}/api/artic
 
 const messages: Record<string, string> = {
   unreachable: 'Servern går inte att nå. Kontrollera internetanslutningen och försök igen.',
+  old_server: 'Servern behöver uppdateras innan det här fungerar.',
   invalid_server: 'Adressen ska börja med https och bara innehålla ett servernamn.',
   wrong_server: 'Adressen svarar, men det är inte Båtdelsbasen.',
   login_failed: 'Inloggningen godkändes inte. Försök igen.',

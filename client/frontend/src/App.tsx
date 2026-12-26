@@ -7,6 +7,7 @@ import { Locations } from './Locations';
 import { go, useRoute } from './route';
 import { Staff } from './Staff';
 import { ChooseServer, Login } from './Start';
+import { Statistics } from './Statistics';
 import { TipButton } from './Tip';
 import { ErrorText, useAction } from './ui';
 import { UpdateNotice } from './Update';
@@ -17,6 +18,7 @@ const pages = {
   articles: { label: 'Artiklar', tip: 'Sök delar, se var de ligger och ändra antal och pris.' },
   locations: { label: 'Lagerplatser', tip: 'Hyllor, lådor och andra ställen där delar ligger.' },
   inquiries: { label: 'Förfrågningar', tip: 'Frågor från kunder på webben. Siffran visar hur många som är nya.' },
+  statistics: { label: 'Statistik', tip: 'Vad lagret är värt och vad ni har sålt för.' },
   staff: { label: 'Personal', tip: 'Vilka som kan logga in. Här lägger du till en kollega.' },
   backup: { label: 'Backup', tip: WEB ? 'Hämta en kopia av hela registret som en fil.' : 'Spara en kopia av hela registret på ett USB-minne.' },
 };
@@ -103,6 +105,7 @@ function Register({ version, onLoggedOut }: { version?: string; onLoggedOut: () 
       {page === 'articles' && <Articles />}
       {page === 'locations' && <Locations />}
       {page === 'inquiries' && <Inquiries onChanged={countInquiries} />}
+      {page === 'statistics' && <Statistics />}
       {page === 'staff' && <Staff />}
       {page === 'backup' && (WEB ? <WebBackup /> : <Backup />)}
     </div>

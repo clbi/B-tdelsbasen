@@ -86,7 +86,9 @@ func filled(t *testing.T) *Store {
 	s.mustExec(t, `insert into article_images (article_id, jpeg) values (1, '\xffd8000a22')`)
 	s.mustExec(t, `insert into locations (code, name) values ('A1', ''), ('=B2', 'Källaren')`)
 	s.mustExec(t, `insert into stock values (1, 1, 3), (1, 2, 5)`)
-	s.mustExec(t, `insert into stock_movements (article_id, location_id, user_id, kind, delta, quantity_after) values (1, 1, 2, 'adjust', 3, 3)`)
+	s.mustExec(t, `insert into stock_movements (article_id, location_id, user_id, kind, delta, quantity_after) values (1, 1, 2, 'adjust', 5, 5)`)
+	s.mustExec(t, `insert into stock_movements (article_id, location_id, user_id, kind, delta, quantity_after, outcome, price_ore, purchase_price_ore)
+		values (1, 1, 2, 'adjust', -2, 3, 'sold', 34950, 12000)`)
 	return s
 }
 
@@ -215,8 +217,9 @@ func TestReplace(t *testing.T) {
 			t.Errorf("got users %q, want %q", names, want)
 		}
 		var by string
-		if err := s.pool.QueryRow(ctx, `select u.username from stock_movements m join users u on u.id = m.user_id`).Scan(&by); err != nil || by != "bo" {
-			t.Errorf("the movement was made by %q, %v", by, err)
+		if err := s.pool.QueryRow(ctx, `select u.username from stock_movements m join users u on u.id = m.user_id
+			where m.outcome = 'sold' and m.price_ore = 34950 and m.purchase_price_ore = 12000`).Scan(&by); err != nil || by != "bo" {
+			t.Errorf("the sale was made by %q, %v", by, err)
 		}
 	}
 	s.mustExec(t, `insert into articles (article_number, name) values ('NEW', 'Ny')`)

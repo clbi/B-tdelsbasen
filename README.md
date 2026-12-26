@@ -37,11 +37,13 @@ Klicka på delen och välj en av fyra knappar:
 | Knapp | När du använder den |
 | --- | --- |
 | **Lägg till** | Det har kommit en leverans. |
-| **Minska antal** | Du har använt eller sålt en del. |
+| **Minska antal** | En del är såld eller slängd. |
 | **Flytta** | Delen byter plats, till exempel från hyllan till bussen. |
 | **Räkna** | Du har räknat på hyllan och vill rätta antalet. |
 
-<img src="docs/bilder/minska-antal.png" width="430" alt="Minska antalet impellrar i servicebussen, med anledningen Service, kundbåt.">
+<img src="docs/bilder/minska-antal.png" width="430" alt="Minska antalet impellrar i servicebussen. Såld är valt och priset är ifyllt.">
+
+När du minskar antalet väljer du **Såld** eller **Slängd**. Priset fylls i av sig självt, och du kan ändra det om kunden fick rabatt. Har du använt delen i ett jobb åt en kund väljer du Såld.
 
 Du kan inte minska med fler än det finns. Då säger programmet till.
 
@@ -74,6 +76,14 @@ Inget reserveras och kunden betalar inget på webben.
 Tryck på **Exportera till Excel** ovanför listan. Du får en fil med alla delar, deras platser, antal och priser. Den är bra när du ska skriva ut en inventeringslista eller skicka något till bokföringen. Inköpspriserna är med, så tänk på vem du skickar den till.
 
 Det du ändrar i filen ändras inte i registret.
+
+### 8. Se vad ni har sålt för
+
+Under **Statistik** ser du vad lagret är värt och vad ni har sålt för, månad för månad. Du ser också vad som har slängts. Delar utan pris kan inte räknas med i summorna, så sidan talar om hur många de är.
+
+![Statistik med lagervärde, försäljning per månad och de senaste försäljningarna.](docs/bilder/statistik.png)
+
+Försäljningarna räknas från det att funktionen kom. Äldre uttag är inte med.
 
 ### Osäker? Tryck på frågetecknet
 
@@ -130,6 +140,7 @@ Nej, det sköter sig självt. En ny version hämtas i bakgrunden och installeras
 | Bilder på delarna | Byggt |
 | Katalog där kunder söker och ser delar | Byggt |
 | Kunder skickar förfrågningar från katalogen | Byggt |
+| Lagervärde och försäljning | Byggt |
 | Start på riktigt hos firman | Kommer |
 
 Kunderna kan fråga om en del på webben, men inte betala där.

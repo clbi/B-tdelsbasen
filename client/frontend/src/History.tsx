@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react';
 import { explain, get, type ArticleWithStock, type Movement } from './api';
-import { formatTime } from './format';
+import { formatPrice, formatTime } from './format';
 import { Help } from './Tip';
 import { ErrorText } from './ui';
 
 const LIMIT = 50;
 const kinds = { adjust: '', count: 'Räknat', move: 'Flytt' };
+
+function describe(m: Movement): string {
+  if (m.outcome === 'sold') return m.price_ore == null ? 'Sålt utan pris' : `Sålt för ${formatPrice(m.price_ore)} styck`;
+  if (m.outcome === 'scrapped') return 'Slängt';
+  return kinds[m.kind] || (m.delta > 0 ? 'Tillagt' : 'Minskat');
+}
 
 /** Shows the latest changes, and loads them again whenever the article changes. */
 export function History({ article }: { article: ArticleWithStock }) {
@@ -40,7 +46,7 @@ export function History({ article }: { article: ArticleWithStock }) {
             <span>
               {m.location_code}, nu {m.quantity_after}
               <span className="hint">
-                {[kinds[m.kind] || (m.delta > 0 ? 'Tillagt' : 'Minskat'), m.reason, m.user_name, formatTime(m.created_at)].filter(Boolean).join(' · ')}
+                {[describe(m), m.reason, m.user_name, formatTime(m.created_at)].filter(Boolean).join(' · ')}
               </span>
             </span>
           </li>

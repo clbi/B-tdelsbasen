@@ -4,6 +4,11 @@ const dateTime = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeStyl
 export const formatPrice = (ore: number | null) => (ore === null ? '' : kronor.format(ore / 100));
 export const formatTime = (iso: string) => dateTime.format(new Date(iso));
 
+const monthName = new Intl.DateTimeFormat('sv-SE', { month: 'long', year: 'numeric' });
+
+/** Reads 2026-12 as december 2026. */
+export const formatMonth = (month: string) => monthName.format(new Date(`${month}-01T00:00`));
+
 /** The day where the user is, as 2026-12-26. */
 export const formatDay = (day: Date) => day.toLocaleDateString('sv-SE');
 

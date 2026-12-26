@@ -74,6 +74,8 @@ type Movement struct {
 	LocationCode  string    `json:"location_code" db:"location_code"`
 	Delta         int32     `json:"delta" db:"delta"`
 	QuantityAfter int32     `json:"quantity_after" db:"quantity_after"`
+	Outcome       *string   `json:"outcome" db:"outcome"`     // Sold or Scrapped, or nil for other changes
+	PriceOre      *int64    `json:"price_ore" db:"price_ore"` // what one part was sold for
 	Reason        string    `json:"reason" db:"reason"`
 	UserName      string    `json:"user_name" db:"user_name"`
 	CreatedAt     time.Time `json:"created_at" db:"created_at"`
@@ -82,7 +84,7 @@ type Movement struct {
 // Movements returns the article's stock history, newest first.
 func (s *Store) Movements(ctx context.Context, articleID int64, limit, offset int) ([]Movement, error) {
 	rows, err := s.pool.Query(ctx, `
-		select m.id, m.kind, l.code as location_code, m.delta, m.quantity_after, m.reason, u.name as user_name, m.created_at
+		select m.id, m.kind, l.code as location_code, m.delta, m.quantity_after, m.outcome, m.price_ore, m.reason, u.name as user_name, m.created_at
 		from stock_movements m
 		join locations l on l.id = m.location_id
 		join users u on u.id = m.user_id
@@ -99,7 +101,7 @@ func (s *Store) AdjustStock(ctx context.Context, userID, articleID, locationID i
 		return ErrInvalid
 	}
 	return s.changeStock(ctx, articleID, func(tx pgx.Tx) error {
-		return applyDelta(ctx, tx, "adjust", userID, articleID, locationID, delta, reason)
+		return applyDelta(ctx, tx, userID, articleID, locationID, delta, change{kind: "adjust", reason: reason})
 	})
 }
 
@@ -114,7 +116,7 @@ func (s *Store) CountStock(ctx context.Context, userID, articleID, locationID in
 		if err != nil {
 			return err
 		}
-		return applyDelta(ctx, tx, "count", userID, articleID, locationID, quantity-current, reason)
+		return applyDelta(ctx, tx, userID, articleID, locationID, quantity-current, change{kind: "count", reason: reason})
 	})
 }
 
@@ -123,10 +125,10 @@ func (s *Store) MoveStock(ctx context.Context, userID, articleID, fromID, toID i
 		return ErrInvalid
 	}
 	return s.changeStock(ctx, articleID, func(tx pgx.Tx) error {
-		if err := applyDelta(ctx, tx, "move", userID, articleID, fromID, -quantity, reason); err != nil {
+		if err := applyDelta(ctx, tx, userID, articleID, fromID, -quantity, change{kind: "move", reason: reason}); err != nil {
 			return err
 		}
-		return applyDelta(ctx, tx, "move", userID, articleID, toID, quantity, reason)
+		return applyDelta(ctx, tx, userID, articleID, toID, quantity, change{kind: "move", reason: reason})
 	})
 }
 
@@ -151,7 +153,14 @@ func quantityAt(ctx context.Context, tx pgx.Tx, articleID, locationID int64) (in
 	return quantity, err
 }
 
-func applyDelta(ctx context.Context, tx pgx.Tx, kind string, userID, articleID, locationID int64, delta int32, reason string) error {
+// change says why the stock changes. The rest is only for parts that were sold or scrapped.
+type change struct {
+	kind, reason         string
+	outcome              *string
+	price, purchasePrice *int64
+}
+
+func applyDelta(ctx context.Context, tx pgx.Tx, userID, articleID, locationID int64, delta int32, c change) error {
 	current, err := quantityAt(ctx, tx, articleID, locationID)
 	if err != nil {
 		return err
@@ -170,8 +179,8 @@ func applyDelta(ctx context.Context, tx pgx.Tx, kind string, userID, articleID, 
 		return err
 	}
 	_, err = tx.Exec(ctx, `
-		insert into stock_movements (kind, user_id, article_id, location_id, delta, quantity_after, reason)
-		values ($1, $2, $3, $4, $5, $6, $7)`,
-		kind, userID, articleID, locationID, delta, after, strings.TrimSpace(reason))
+		insert into stock_movements (kind, user_id, article_id, location_id, delta, quantity_after, reason, outcome, price_ore, purchase_price_ore)
+		values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+		c.kind, userID, articleID, locationID, delta, after, strings.TrimSpace(c.reason), c.outcome, c.price, c.purchasePrice)
 	return err
 }

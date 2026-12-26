@@ -68,6 +68,7 @@ func New(s *store.Store, au *auth.Auth) http.Handler {
 	staff("POST /api/articles/{id}/image/delete", a.deleteImage)
 	staff("GET /api/articles/{id}/movements", a.movements)
 	staff("POST /api/articles/{id}/stock/adjust", a.adjustStock)
+	staff("POST /api/articles/{id}/stock/remove", a.removeStock)
 	staff("POST /api/articles/{id}/stock/count", a.countStock)
 	staff("POST /api/articles/{id}/stock/move", a.moveStock)
 
@@ -79,6 +80,9 @@ func New(s *store.Store, au *auth.Auth) http.Handler {
 	staff("GET /api/inquiries/count", a.countNewInquiries)
 	staff("PUT /api/inquiries/{id}", a.setInquiryStatus)
 	staff("POST /api/inquiries/{id}/delete", a.deleteInquiry)
+
+	staff("GET /api/statistics", a.statistics)
+	staff("GET /api/removals", a.listRemovals)
 
 	staff("GET /api/backup", a.backup)
 	staff("POST /api/restore", a.restore)
