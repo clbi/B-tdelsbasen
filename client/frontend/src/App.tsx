@@ -8,6 +8,7 @@ import { Staff } from './Staff';
 import { ChooseServer, Login } from './Start';
 import { TipButton } from './Tip';
 import { ErrorText, useAction } from './ui';
+import { UpdateNotice } from './Update';
 import { WebBackup } from './WebBackup';
 import { WebLogin } from './WebLogin';
 
@@ -46,11 +47,11 @@ export function App() {
       />
     );
   }
-  if (!state.logged_in) return <Login server={state.server} onDone={setState} onChangeServer={() => setChangingServer(true)} />;
-  return <Register onLoggedOut={refresh} />;
+  if (!state.logged_in) return <Login server={state.server} version={state.version} onDone={setState} onChangeServer={() => setChangingServer(true)} />;
+  return <Register version={state.version} onLoggedOut={refresh} />;
 }
 
-function Register({ onLoggedOut }: { onLoggedOut: () => void }) {
+function Register({ version, onLoggedOut }: { version?: string; onLoggedOut: () => void }) {
   const [first = ''] = useRoute();
   const page = first in pages ? (first as Page) : 'articles';
   const [me, setMe] = useState<User>();
@@ -64,7 +65,7 @@ function Register({ onLoggedOut }: { onLoggedOut: () => void }) {
   return (
     <div className="shell">
       <header className="top">
-        <strong className="brand">Båtdelsbasen</strong>
+        <strong className="brand" title={version && `Version ${version}`}>Båtdelsbasen</strong>
         <nav aria-label="Huvudmeny">
           {(Object.keys(pages) as Page[]).map((key) => (
             <TipButton key={key} tip={pages[key].tip} aria-current={page === key ? 'page' : undefined} onClick={() => go(key)}>
@@ -84,6 +85,7 @@ function Register({ onLoggedOut }: { onLoggedOut: () => void }) {
         </TipButton>
       </header>
       <ErrorText>{error}</ErrorText>
+      {!WEB && <UpdateNotice />}
       {!WEB && <BackupWarning onOpen={() => go('backup')} />}
       {page === 'articles' && <Articles />}
       {page === 'locations' && <Locations />}

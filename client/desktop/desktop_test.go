@@ -1,6 +1,7 @@
 package desktop
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
@@ -228,5 +229,32 @@ func TestUserSettings(t *testing.T) {
 	s.SaveToken("")
 	if _, token, _ := s.Load(); token != "" {
 		t.Fatal(token)
+	}
+}
+
+type updates struct {
+	ready     string
+	restarted bool
+}
+
+func (u *updates) Ready() string                 { return u.ready }
+func (u *updates) Restart(context.Context) error { u.restarted = true; return nil }
+
+func TestUpdate(t *testing.T) {
+	a := newApp(t, &memory{}, nil)
+	if w := do(a, "GET", "/client/update", ""); w.Code != 200 || strings.TrimSpace(w.Body.String()) != `{"ready":""}` {
+		t.Fatalf("got %d %s", w.Code, w.Body)
+	}
+	u := &updates{}
+	a.Updates = u
+	if w := do(a, "POST", "/client/update", ""); w.Code != 409 || u.restarted {
+		t.Fatalf("got %d", w.Code)
+	}
+	u.ready = "1.2.10"
+	if w := do(a, "GET", "/client/update", ""); !strings.Contains(w.Body.String(), "1.2.10") {
+		t.Fatalf("got %s", w.Body)
+	}
+	if w := do(a, "POST", "/client/update", ""); w.Code != 204 || !u.restarted {
+		t.Fatalf("got %d", w.Code)
 	}
 }

@@ -30,6 +30,10 @@ type Settings interface {
 }
 
 type App struct {
+	// Set these before the first request. Updates is nil if the program can't update itself.
+	Version string
+	Updates Updates
+
 	settings    Settings
 	openBrowser func(url string) error
 	drives      func() ([]Drive, error)
@@ -107,6 +111,10 @@ func (a *App) serveClient(w http.ResponseWriter, r *http.Request) {
 		a.writeBackupStatus(w)
 	case "POST /client/backup":
 		a.backup(w, r)
+	case "GET /client/update":
+		a.writeUpdateStatus(w)
+	case "POST /client/update":
+		a.restartToUpdate(w)
 	default:
 		http.NotFound(w, r)
 	}
@@ -123,7 +131,8 @@ func (a *App) writeState(w http.ResponseWriter) {
 	state := struct {
 		Server   string `json:"server"`
 		LoggedIn bool   `json:"logged_in"`
-	}{LoggedIn: token != ""}
+		Version  string `json:"version,omitempty"`
+	}{LoggedIn: token != "", Version: a.Version}
 	if server != nil {
 		state.Server = server.String()
 	}

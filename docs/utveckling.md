@@ -41,7 +41,15 @@ Utan `TEST_DATABASE_URL` hoppas databastesterna över.
 
 Klienten ligger i `client/` och är byggd med Wails 3, Go och React. Färger, typsnitt och knappar i `ui/theme.css` delas med webbkatalogen.
 
-GitHub bygger installationsprogrammet vid varje pull request och merge. Det finns under **Actions**, **Client**, som filen `windows`.
+GitHub bygger installationsprogrammet vid varje pull request och merge. Det finns under **Actions**, **Client**, som filen `windows`. [Installation](installation.md) är anvisningen för personalen.
+
+### Nya versioner
+
+En merge till `main` som ändrar `client/` eller `ui/` blir en [release](https://github.com/clbi/B-tdelsbasen/releases) när testerna har gått igenom. Installerade klienter hämtar den inom en timme och byter till den när de stängs. API:t måste därför klara både den nya klienten och den förra.
+
+- Klienterna läser releaserna utan inloggning. Görs repot privat slutar uppdateringarna att fungera.
+- Klienten kontrollerar filen mot `SHA256SUMS` i samma release. Det skyddar mot trasiga filer, men inte mot någon som kan skriva till repot.
+- Drar du tillbaka en trasig version räcker det inte att ta bort releasen. Merga en rättning, så att det blir en högre version.
 
 Så här utvecklar du klienten på vilken dator som helst. Den visas då i webbläsaren, och inloggningslänken skrivs ut i terminalen.
 

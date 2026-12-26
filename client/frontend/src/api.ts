@@ -28,7 +28,9 @@ export type ArticleWithStock = Article & { stock: StockLevel[] };
 export type Drive = { path: string; name: string; free: number; last_backup?: string };
 /** The last backup this computer saved, and why the latest automatic one failed. */
 export type BackupStatus = { last_backup?: string; failure?: string };
-export type ClientState = { server: string; logged_in: boolean };
+export type ClientState = { server: string; logged_in: boolean; version?: string };
+/** The version that is downloaded and waits to be installed, or an empty string. */
+export type UpdateStatus = { ready: string };
 
 export class ApiError extends Error {
   constructor(readonly code: string, message: string) {
@@ -98,6 +100,8 @@ const messages: Record<string, string> = {
   drive_missing: 'USB-minnet sitter inte i längre. Sätt i det och försök igen.',
   drive_full: 'USB-minnet är fullt. Ta bort något från det eller använd ett annat.',
   drive_failed: 'Det gick inte att spara på USB-minnet. Se till att det sitter i ordentligt och inte är skrivskyddat, eller prova ett annat.',
+  no_update: 'Det finns ingen ny version att installera.',
+  update_failed: 'Den nya versionen gick inte att starta. Stäng programmet och öppna det igen.',
   price_required: 'Artikeln behöver ett pris för att synas på webben.',
   insufficient_stock: 'Det finns inte så många på platsen.',
   duplicate: 'Det finns redan en med samma nummer eller namn.',

@@ -121,6 +121,8 @@ th .help { margin-left: 4px; }
 .notice { display: grid; gap: 16px; margin-bottom: 24px; padding: 16px; border-left: 4px solid var(--highlight); background: var(--surface-alt); }
 .backup-warning { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 12px 24px; background: var(--highlight); }
 .backup-warning .link { color: var(--ink); }
+.update-notice { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 12px 24px; border-bottom: 1px solid var(--line); background: #e4edfd; }
+.update-notice .error { flex-basis: 100%; }
 .error { color: var(--danger); font-weight: 600; }
 .shell > .error { padding: 16px 24px 0; }
 .empty { padding: 48px 0; color: var(--muted); }
