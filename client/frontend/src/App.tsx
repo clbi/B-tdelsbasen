@@ -5,9 +5,15 @@ import { Backup, BackupWarning } from './Backup';
 import { Locations } from './Locations';
 import { Staff } from './Staff';
 import { ChooseServer, Login } from './Start';
+import { TipButton } from './Tip';
 import { ErrorText, useAction } from './ui';
 
-const pages = { articles: 'Artiklar', locations: 'Lagerplatser', staff: 'Personal', backup: 'Backup' };
+const pages = {
+  articles: { label: 'Artiklar', tip: 'Sök delar, se var de ligger och ändra antal och pris.' },
+  locations: { label: 'Lagerplatser', tip: 'Hyllor, lådor och andra ställen där delar ligger.' },
+  staff: { label: 'Personal', tip: 'Vilka som kan logga in. Här lägger du till en kollega.' },
+  backup: { label: 'Backup', tip: 'Spara en kopia av hela registret på ett USB-minne.' },
+};
 type Page = keyof typeof pages;
 
 export function App() {
@@ -56,21 +62,21 @@ function Register({ onLoggedOut }: { onLoggedOut: () => void }) {
         <strong className="brand">Båtdelsbasen</strong>
         <nav aria-label="Huvudmeny">
           {(Object.keys(pages) as Page[]).map((key) => (
-            <button key={key} type="button" aria-current={page === key ? 'page' : undefined} onClick={() => setPage(key)}>
-              {pages[key]}
-            </button>
+            <TipButton key={key} tip={pages[key].tip} aria-current={page === key ? 'page' : undefined} onClick={() => setPage(key)}>
+              {pages[key].label}
+            </TipButton>
           ))}
         </nav>
         <span className="me">{me?.name}</span>
-        <button
-          type="button"
+        <TipButton
+          tip="Loggar ut dig från den här datorn. Inget i registret ändras."
           onClick={() => run(async () => {
             await post('/client/logout');
             onLoggedOut();
           })}
         >
           Logga ut
-        </button>
+        </TipButton>
       </header>
       <ErrorText>{error}</ErrorText>
       <BackupWarning onOpen={() => setPage('backup')} />

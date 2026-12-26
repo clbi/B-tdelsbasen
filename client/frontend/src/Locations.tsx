@@ -13,6 +13,7 @@ export function Locations() {
   return (
     <main className="page">
       <h1>Lagerplatser</h1>
+      <p className="lead">En lagerplats är ett ställe där delar ligger: en hylla, en låda eller servicebussen. Skriv samma kod på en lapp på platsen.</p>
       <LocationForm
         key={editing?.id ?? 'new'}
         location={editing}
@@ -57,8 +58,9 @@ function LocationForm({ location, onDone }: { location?: Location; onDone: () =>
   }
   return (
     <form className="inline-form" onSubmit={submit(save)}>
-      <TextField label="Kod" value={code} onChange={setCode} required autoFocus />
-      <TextField label="Namn, frivilligt" value={name} onChange={setName} />
+      <h2>{location ? `Ändra ${location.code}` : 'Ny lagerplats'}</h2>
+      <TextField label="Kod" value={code} onChange={setCode} help="Kort och lätt att läsa på en lapp, till exempel A1. Varje kod kan bara finnas en gång." required autoFocus />
+      <TextField label="Namn, frivilligt" value={name} onChange={setName} help="Beskriv var platsen är, till exempel Hylla vid dörren." />
       <button className="button" disabled={busy}>{location ? 'Spara' : 'Lägg till'}</button>
       {location && <button type="button" className="button quiet" onClick={onDone}>Avbryt</button>}
       <ErrorText>{error}</ErrorText>
