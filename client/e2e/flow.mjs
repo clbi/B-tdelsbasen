@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { on } from 'node:events';
-import { mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -147,6 +147,13 @@ try {
   await page.getByText('Ingen artikel matchar sökningen.').waitFor();
   await page.getByRole('searchbox').fill('tohatsu impeller');
   await row.waitFor();
+
+  const [exported] = await Promise.all([page.waitForEvent('download'), button('Exportera till Excel').click()]);
+  assert.match(exported.suggestedFilename(), /^Batdelsbasen \d{4}-\d\d-\d\d\.xlsx$/);
+  assert.equal(readFileSync(await exported.path()).subarray(0, 2).toString(), 'PK');
+  await page.getByText('Hela registret är sparat').waitFor();
+  await shot('export');
+  if (process.env.SCREENSHOTS) await exported.saveAs(join(process.env.SCREENSHOTS, 'export.xlsx'));
 
   await button('Personal').click();
   await field('Namn').fill('Bo Alm');

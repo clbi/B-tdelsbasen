@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { explain, get, type Article } from './api';
 import { ArticlePanel } from './ArticlePanel';
+import { ExportButton } from './Export';
 import { formatPrice } from './format';
 import { Help, TipButton } from './Tip';
 import { ErrorText } from './ui';
@@ -56,6 +57,7 @@ export function Articles() {
             onChange={(e) => setQuery(e.target.value)}
           />
           <TipButton tip="Lägg upp en del som inte finns i registret." className="button" onClick={() => setSelected('new')}>Ny artikel</TipButton>
+          <ExportButton />
         </div>
         <ErrorText>{error}</ErrorText>
         {articles?.length === 0 && (

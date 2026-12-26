@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -111,6 +112,25 @@ func (c *client) do(method, path string, body any, wantStatus int, out any) {
 			c.t.Fatal(err)
 		}
 	}
+}
+
+func (c *client) download(path string) []byte {
+	c.t.Helper()
+	req, err := http.NewRequest("GET", c.url+path, nil)
+	if err != nil {
+		c.t.Fatal(err)
+	}
+	req.Header.Set("Authorization", "Bearer "+c.token)
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		c.t.Fatal(err)
+	}
+	defer res.Body.Close()
+	b, err := io.ReadAll(res.Body)
+	if err != nil || res.StatusCode != 200 {
+		c.t.Fatalf("GET %s: got %s, %v", path, res.Status, err)
+	}
+	return b
 }
 
 func (c *client) fails(method, path string, body any, wantStatus int, wantCode string) {
