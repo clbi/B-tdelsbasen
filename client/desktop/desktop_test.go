@@ -16,11 +16,17 @@ import (
 	"github.com/zalando/go-keyring"
 )
 
-type memory struct{ server, token string }
+type memory struct {
+	server, token string
+	lastBackup    time.Time
+}
 
 func (m *memory) Load() (string, string, error) { return m.server, m.token, nil }
 func (m *memory) SaveServer(s string) error     { m.server = s; return nil }
 func (m *memory) SaveToken(t string) error      { m.token = t; return nil }
+
+func (m *memory) LastBackup() (time.Time, error)   { return m.lastBackup, nil }
+func (m *memory) SaveLastBackup(t time.Time) error { m.lastBackup = t; return nil }
 
 // fakeAPI answers like the API and remembers what it was sent.
 type fakeAPI struct {
@@ -209,7 +215,12 @@ func TestUserSettings(t *testing.T) {
 	if err := s.SaveToken(""); err != nil {
 		t.Fatal(err)
 	}
+	when := time.Date(2026, 12, 26, 14, 5, 0, 0, time.UTC)
+	s.SaveLastBackup(when)
 	s.SaveServer("https://a.example.se")
+	if got, err := s.LastBackup(); !got.Equal(when) || err != nil {
+		t.Fatal(got, err)
+	}
 	s.SaveToken("secret")
 	if server, token, err := s.Load(); server != "https://a.example.se" || token != "secret" || err != nil {
 		t.Fatal(server, token, err)

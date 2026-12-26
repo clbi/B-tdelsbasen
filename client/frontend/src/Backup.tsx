@@ -1,9 +1,32 @@
 import { useEffect, useState } from 'react';
-import { get, post, type Drive } from './api';
-import { formatSize } from './format';
+import { ApiError, explain, get, post, type BackupStatus, type Drive } from './api';
+import { daysSince, formatSize, formatTime } from './format';
 import { ErrorText, useAction } from './ui';
 
 const driveName = (d: Drive) => `${d.name || 'USB-minne'} (${d.path.replace(/\\$/, '')})`;
+
+/** Speaks up when the automatic backup needs help. Computers that never save backups are left alone. */
+export function BackupWarning({ onOpen }: { onOpen: () => void }) {
+  const [status, setStatus] = useState<BackupStatus>({});
+  useEffect(() => {
+    const load = () => void get<BackupStatus>('/client/backup').then(setStatus, () => {});
+    load();
+    const timer = window.setInterval(load, 10_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const days = status.last_backup ? daysSince(status.last_backup) : 0;
+  let text = '';
+  if (status.failure) text = `Den automatiska backupen misslyckades. ${explain(new ApiError(status.failure, ''))}`;
+  else if (days >= 7) text = `Den här datorn har inte sparat någon backup på ${days} dagar. Sätt i USB-minnet, så sparas en ny.`;
+  if (!text) return null;
+  return (
+    <div className="backup-warning" role="alert">
+      <span>{text}</span>
+      <button type="button" className="link" onClick={onOpen}>Visa backup</button>
+    </div>
+  );
+}
 
 export function Backup() {
   const [drives, setDrives] = useState<Drive[]>();
@@ -40,7 +63,7 @@ export function Backup() {
     <main className="page">
       <h1>Backup</h1>
       <p className="lead">
-        En backup är en kopia av hela registret. Det här är den enda kopian som finns, så gör en i veckan och efter varje inventering.
+        En backup är en kopia av hela registret. Det finns ingen annan kopia, så ha alltid en på ett USB-minne.
       </p>
       <ol className="steps">
         <li>
@@ -57,6 +80,7 @@ export function Backup() {
           ) : (
             <p role="status">{drives ? 'Inget USB-minne hittat än. Det syns här några sekunder efter att du har satt i det.' : 'Letar efter USB-minne.'}</p>
           )}
+          {drive?.last_backup && <p>Senaste backup på minnet: {formatTime(drive.last_backup)}.</p>}
           <p className="hint">Det som redan finns på minnet ligger kvar.</p>
         </li>
         <li>
@@ -73,8 +97,12 @@ export function Backup() {
           )}
         </li>
         <li>
-          <h2>Ta ut minnet och göm det</h2>
-          <p>Lägg det på ett annat ställe än datorn, gärna inlåst. Den som hittar minnet kan läsa priser, inköpspriser och namn på personalen.</p>
+          <h2>Låt minnet sitta i</h2>
+          <p>Då sparar programmet en ny backup varje dag som det är igång och någon är inloggad. Du behöver inte göra något.</p>
+          <p>
+            Ha gärna två minnen och byt en gång i veckan. Göm det andra på ett annat ställe, så finns en kopia kvar även efter inbrott
+            eller brand. Den som hittar ett minne kan läsa priser, inköpspriser och namn på personalen.
+          </p>
         </li>
       </ol>
       <section className="section">

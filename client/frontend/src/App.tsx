@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { get, LOGGED_OUT, post, type ClientState, type User } from './api';
 import { Articles } from './Articles';
-import { Backup } from './Backup';
+import { Backup, BackupWarning } from './Backup';
 import { Locations } from './Locations';
 import { Staff } from './Staff';
 import { ChooseServer, Login } from './Start';
@@ -73,6 +73,7 @@ function Register({ onLoggedOut }: { onLoggedOut: () => void }) {
         </button>
       </header>
       <ErrorText>{error}</ErrorText>
+      <BackupWarning onOpen={() => setPage('backup')} />
       {page === 'articles' && <Articles />}
       {page === 'locations' && <Locations />}
       {page === 'staff' && <Staff />}

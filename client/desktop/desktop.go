@@ -14,6 +14,7 @@ import (
 	"net/url"
 	"strings"
 	"sync"
+	"time"
 )
 
 // Settings keeps what the client remembers between runs.
@@ -23,6 +24,9 @@ type Settings interface {
 	SaveServer(server string) error
 	// SaveToken forgets the token when it is empty.
 	SaveToken(token string) error
+	// LastBackup is when this computer last saved a backup, or zero.
+	LastBackup() (time.Time, error)
+	SaveLastBackup(t time.Time) error
 }
 
 type App struct {
@@ -36,6 +40,9 @@ type App struct {
 	server      *url.URL // nil until chosen
 	token       string
 	cancelLogin context.CancelFunc
+	autoFailure string // code of the latest automatic backup, if it failed
+
+	backupMu sync.Mutex // held while a backup is saved
 }
 
 // New takes drives to find the USB drives that are plugged in. See Drives.
@@ -96,6 +103,8 @@ func (a *App) serveClient(w http.ResponseWriter, r *http.Request) {
 		a.logout(w, r)
 	case "GET /client/drives":
 		a.listDrives(w)
+	case "GET /client/backup":
+		a.writeBackupStatus(w)
 	case "POST /client/backup":
 		a.backup(w, r)
 	default:

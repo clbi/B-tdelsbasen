@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -23,6 +24,9 @@ type Drive struct {
 	Free uint64 `json:"free"` // bytes
 }
 
+// backupName is the layout of a backup's file name, in local time.
+const backupName = "Batdelsbasen 2006-01-02 15.04.05.zip"
+
 var backupClient = &http.Client{Timeout: 10 * time.Minute}
 
 func (a *App) listDrives(w http.ResponseWriter) {
@@ -31,14 +35,17 @@ func (a *App) listDrives(w http.ResponseWriter) {
 		internalError(w, err)
 		return
 	}
-	if drives == nil {
-		drives = []Drive{}
+	type listed struct {
+		Drive
+		LastBackup time.Time `json:"last_backup,omitzero"`
 	}
-	writeJSON(w, http.StatusOK, drives)
+	all := []listed{}
+	for _, d := range drives {
+		all = append(all, listed{d, latest(backupsOn(d.Path))})
+	}
+	writeJSON(w, http.StatusOK, all)
 }
 
-// backup saves a copy of the register on the drive and answers only when the
-// copy has been read back.
 func (a *App) backup(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		Path string `json:"path"`
@@ -47,64 +54,90 @@ func (a *App) backup(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "bad_request", err.Error())
 		return
 	}
-	server, token := a.connection()
-	if server == nil {
-		writeError(w, http.StatusServiceUnavailable, "no_server", "choose a server first")
+	name, err := a.saveBackup(r.Context(), in.Path)
+	if err != nil {
+		slog.Error("backup failed", "error", err)
+		f := failure{http.StatusInternalServerError, "internal", err}
+		errors.As(err, &f)
+		writeError(w, f.status, f.code, f.err.Error())
 		return
 	}
-	req, err := http.NewRequestWithContext(r.Context(), "GET", server.String()+"/api/backup", nil)
+	writeJSON(w, http.StatusOK, map[string]string{"file": name})
+}
+
+// failure is an error with a code that the user interface can explain.
+type failure struct {
+	status int
+	code   string
+	err    error
+}
+
+func (f failure) Error() string { return f.code + ": " + f.err.Error() }
+
+// saveBackup saves a copy of the register on the drive. When it returns, the
+// copy has been read back.
+func (a *App) saveBackup(ctx context.Context, path string) (name string, err error) {
+	a.backupMu.Lock()
+	defer a.backupMu.Unlock()
+	content, err := a.fetchBackup(ctx)
 	if err != nil {
-		internalError(w, err)
-		return
+		return "", err
+	}
+	// Looked up now, since the drive may have been unplugged during the download.
+	drives, err := a.drives()
+	if err != nil {
+		return "", err
+	}
+	i := slices.IndexFunc(drives, func(d Drive) bool { return d.Path == path })
+	if i < 0 {
+		return "", failure{http.StatusConflict, "drive_missing", errors.New("the drive is not plugged in")}
+	}
+	if drives[i].Free < uint64(len(content)) {
+		return "", failure{http.StatusConflict, "drive_full", errors.New("there is not enough room on the drive")}
+	}
+	now := time.Now()
+	name = now.Format(backupName)
+	if err := saveVerified(ctx, filepath.Join(path, name), content); err != nil {
+		return "", failure{http.StatusConflict, "drive_failed", err}
+	}
+	a.mu.Lock()
+	a.autoFailure = ""
+	a.mu.Unlock()
+	if err := a.settings.SaveLastBackup(now); err != nil {
+		slog.Warn("could not remember the time of the backup", "error", err)
+	}
+	return name, nil
+}
+
+func (a *App) fetchBackup(ctx context.Context) ([]byte, error) {
+	server, token := a.connection()
+	if server == nil {
+		return nil, failure{http.StatusServiceUnavailable, "no_server", errors.New("choose a server first")}
+	}
+	req, err := http.NewRequestWithContext(ctx, "GET", server.String()+"/api/backup", nil)
+	if err != nil {
+		return nil, err
 	}
 	req.Header.Set("Authorization", "Bearer "+token)
 	res, err := backupClient.Do(req)
 	if err != nil {
-		unreachable(w, r, err)
-		return
+		return nil, failure{http.StatusBadGateway, "unreachable", err}
 	}
 	defer res.Body.Close()
 	content, err := io.ReadAll(res.Body)
 	if err != nil {
-		unreachable(w, r, err)
-		return
+		return nil, failure{http.StatusBadGateway, "unreachable", err}
 	}
 	if res.StatusCode == http.StatusUnauthorized {
-		writeError(w, res.StatusCode, "not_logged_in", "log in first")
-		return
+		return nil, failure{res.StatusCode, "not_logged_in", errors.New("log in first")}
 	}
 	if res.StatusCode != http.StatusOK {
-		writeError(w, http.StatusBadGateway, "backup_failed", "the server answered "+res.Status)
-		return
+		return nil, failure{http.StatusBadGateway, "backup_failed", errors.New("the server answered " + res.Status)}
 	}
 	if err := checkArchive(content); err != nil {
-		slog.Error("the server sent a damaged backup", "error", err)
-		writeError(w, http.StatusBadGateway, "backup_failed", "the server sent a damaged backup")
-		return
+		return nil, failure{http.StatusBadGateway, "backup_failed", err}
 	}
-
-	// Looked up now, since the drive may have been unplugged during the download.
-	drives, err := a.drives()
-	if err != nil {
-		internalError(w, err)
-		return
-	}
-	i := slices.IndexFunc(drives, func(d Drive) bool { return d.Path == in.Path })
-	if i < 0 {
-		writeError(w, http.StatusConflict, "drive_missing", "the drive is not plugged in")
-		return
-	}
-	if drives[i].Free < uint64(len(content)) {
-		writeError(w, http.StatusConflict, "drive_full", "there is not enough room on the drive")
-		return
-	}
-	name := "Batdelsbasen " + time.Now().Format("2006-01-02 15.04.05") + ".zip"
-	if err := saveVerified(r.Context(), filepath.Join(in.Path, name), content); err != nil {
-		slog.Error("could not save the backup", "error", err)
-		writeError(w, http.StatusConflict, "drive_failed", "the backup could not be saved on the drive")
-		return
-	}
-	writeJSON(w, http.StatusOK, map[string]string{"file": name})
+	return content, nil
 }
 
 // checkArchive reads every file in the archive, which compares their checksums.
@@ -133,7 +166,8 @@ func checkArchive(content []byte) error {
 // saveVerified leaves either a complete file or none. The content is on the
 // drive when it returns, so the drive can be unplugged.
 func saveVerified(ctx context.Context, path string, content []byte) (err error) {
-	partial := path + ".part"
+	removePartials(filepath.Dir(path))
+	partial := path + partialSuffix
 	defer func() {
 		if err != nil {
 			os.Remove(partial)
@@ -168,4 +202,17 @@ func writeAndSync(path string, content []byte) error {
 		return err
 	}
 	return file.Close()
+}
+
+const partialSuffix = ".part"
+
+// removePartials removes what is left of backups that were interrupted.
+func removePartials(dir string) {
+	entries, _ := os.ReadDir(dir) // if it can't be read, saving fails too
+	for _, e := range entries {
+		name, partial := strings.CutSuffix(e.Name(), partialSuffix)
+		if _, err := time.Parse(backupName, name); partial && err == nil {
+			os.Remove(filepath.Join(dir, e.Name()))
+		}
+	}
 }

@@ -2,9 +2,11 @@
 package main
 
 import (
+	"context"
 	"log"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
@@ -50,6 +52,7 @@ func main() {
 		BackgroundColour: application.NewRGB(255, 255, 255),
 		URL:              "/",
 	})
+	go ui.AutoBackup(context.Background(), time.Minute)
 	if err := app.Run(); err != nil {
 		log.Fatal(err)
 	}
