@@ -25,7 +25,9 @@ export type ArticleInput = {
 export type Article = ArticleInput & { id: number; total_quantity: number };
 export type ArticleWithStock = Article & { stock: StockLevel[] };
 /** A USB drive that is plugged in. */
-export type Drive = { path: string; name: string; free: number };
+export type Drive = { path: string; name: string; free: number; last_backup?: string };
+/** The last backup this computer saved, and why the latest automatic one failed. */
+export type BackupStatus = { last_backup?: string; failure?: string };
 export type ClientState = { server: string; logged_in: boolean };
 
 export class ApiError extends Error {

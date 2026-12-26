@@ -3,10 +3,11 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { on } from 'node:events';
-import { mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { chromium } from 'playwright';
 
 const root = join(import.meta.dirname, '../..');
@@ -144,6 +145,12 @@ try {
   const [backup, ...others] = readdirSync(usb);
   assert.deepEqual(others, []);
   restoreElsewhere(join(usb, backup));
+  // A new day: the program saves by itself on a drive that has an old backup.
+  renameSync(join(usb, backup), join(usb, 'Batdelsbasen 2020-01-02 10.00.00.zip'));
+  for (let tries = 0; readdirSync(usb).filter((name) => name.endsWith('.zip')).length < 2; tries++) {
+    assert.ok(tries < 50, 'no automatic backup');
+    await sleep(200);
+  }
   rmSync(usb, { recursive: true });
   await page.getByText('Inget USB-minne hittat än.').waitFor();
 

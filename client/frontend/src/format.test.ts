@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { formatSize, priceToText, textToPrice, textToQuantity } from './format';
+import { daysSince, formatSize, priceToText, textToPrice, textToQuantity } from './format';
 
 test.each([
   ['349', 34900],
@@ -26,3 +26,9 @@ test.each([['3', 3], [' 12 ', 12], ['0', 0], ['', undefined], ['1,5', undefined]
 );
 
 test.each([[512_000, '0,5 MB'], [15_640_000_000, '15,6 GB']])('shows %d bytes', (bytes, text) => expect(formatSize(bytes)).toBe(text));
+
+test('counts whole days', () => {
+  const now = Date.parse('2026-12-26T12:00:00Z');
+  expect(daysSince('2026-12-19T12:00:00Z', now)).toBe(7);
+  expect(daysSince('2026-12-19T12:00:01Z', now)).toBe(6);
+});
