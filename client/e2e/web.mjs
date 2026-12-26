@@ -107,12 +107,19 @@ try {
     context.fill();
     return canvas.toDataURL('image/png').split(',')[1];
   }), 'base64');
-  await panel.getByLabel('Välj bildfil').setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: photo });
+  const choosing = page.waitForEvent('filechooser');
+  await button('Ta foto', panel).click();
+  const camera = await choosing;
+  assert.equal(await camera.element().getAttribute('capture'), 'environment', 'the button does not open the camera');
+  await camera.setFiles({ name: 'foto.png', mimeType: 'image/png', buffer: photo });
   await panel.getByText('Bilden är sparad.').waitFor();
   const size = (image) => image.evaluate(async (e) => (await e.decode(), [e.naturalWidth, e.naturalHeight]));
   assert.deepEqual(await size(panel.getByRole('img', { name: 'Impeller 6-blad' })), [1000, 667]);
   await panel.getByText('Bilden är sparad.').scrollIntoViewIfNeeded();
   await look('picture');
+  const choosingSaved = page.waitForEvent('filechooser');
+  await button('Välj bild', panel).click();
+  assert.equal(await (await choosingSaved).element().getAttribute('capture'), null, 'the button does not show saved pictures');
 
   // The phone's back button closes the article, and the address survives a reload.
   await page.goBack();
