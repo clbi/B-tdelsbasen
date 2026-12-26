@@ -2,7 +2,6 @@ package store
 
 import (
 	"archive/zip"
-	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/csv"
@@ -21,7 +20,7 @@ import (
 // which version of the schema they come from.
 
 // backupTables are listed so that a table comes after those it refers to.
-var backupTables = []string{"users", "articles", "locations", "stock", "stock_movements"}
+var backupTables = []string{"users", "articles", "article_images", "locations", "stock", "stock_movements"}
 
 // notInBackup holds what lets people in. A lost backup must not contain it, and
 // restoring an old backup must not let in a device that was shut out since.
@@ -249,12 +248,17 @@ func readEntry(backup *zip.Reader, name string) ([]byte, error) {
 	return io.ReadAll(file) // fails if the checksum is wrong
 }
 
-func restoreTable(ctx context.Context, tx pgx.Tx, backup *zip.Reader, table string, rows int64) error {
-	b, err := readEntry(backup, table+".csv")
+func readColumns(backup *zip.Reader, name string) ([]string, error) {
+	file, err := backup.Open(name)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	columns, err := csv.NewReader(bytes.NewReader(b)).Read()
+	defer file.Close()
+	return csv.NewReader(file).Read()
+}
+
+func restoreTable(ctx context.Context, tx pgx.Tx, backup *zip.Reader, table string, rows int64) error {
+	columns, err := readColumns(backup, table+".csv")
 	if err != nil {
 		return err
 	}
@@ -263,7 +267,13 @@ func restoreTable(ctx context.Context, tx pgx.Tx, backup *zip.Reader, table stri
 		hasID = hasID || column == "id"
 		columns[i] = pgx.Identifier{column}.Sanitize()
 	}
-	tag, err := tx.Conn().PgConn().CopyFrom(ctx, bytes.NewReader(b),
+	// Not read into memory first, since the pictures can be large together.
+	file, err := backup.Open(table + ".csv")
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	tag, err := tx.Conn().PgConn().CopyFrom(ctx, file, // fails if the checksum is wrong
 		`copy `+table+` (`+strings.Join(columns, ", ")+`) from stdin with (format csv, header)`)
 	if err != nil {
 		return err

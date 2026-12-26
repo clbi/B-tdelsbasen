@@ -1,0 +1,38 @@
+/** What the API tells customers. It never sends the purchase price, the shelf or the quantity. */
+export type Article = {
+  id: number;
+  article_number: string;
+  name: string;
+  description: string;
+  brand: string;
+  fits: string;
+  price_ore: number;
+  in_stock: boolean;
+  image_updated_at: string | null;
+};
+
+const base = `${import.meta.env.BASE_URL}api`;
+
+export class ApiError extends Error {
+  constructor(readonly code: string) {
+    super(code);
+  }
+}
+
+async function get<T>(path: string, signal: AbortSignal): Promise<T> {
+  const res = await fetch(base + path, { signal });
+  if (!res.ok) throw new ApiError((await res.json().catch(() => ({}))).code ?? 'internal');
+  return res.json();
+}
+
+export const PAGE_SIZE = 48;
+
+export const searchArticles = (query: string, offset: number, signal: AbortSignal) =>
+  get<Article[]>(`/articles?${new URLSearchParams({ q: query, limit: String(PAGE_SIZE), offset: String(offset) })}`, signal);
+
+export const getArticle = (id: number, signal: AbortSignal) => get<Article>(`/articles/${id}`, signal);
+
+export const imageURL = (a: Article) => a.image_updated_at && `${base}/articles/${a.id}/image?v=${Date.parse(a.image_updated_at)}`;
+
+const kronor = new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK', trailingZeroDisplay: 'stripIfInteger' });
+export const formatPrice = (ore: number) => kronor.format(ore / 100);
