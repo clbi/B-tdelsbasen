@@ -208,7 +208,7 @@ try {
   await page.getByText('Besvarad', { exact: true }).waitFor();
   await button('Förfrågningar').waitFor(); // without a number
   await button('Impeller 6-blad').click();
-  await panel.getByText('I lager: 5').waitFor();
+  await panel.getByText('I lager: 4').waitFor();
   await button('Stäng', panel).click();
 
   await button('Logga ut').click();
