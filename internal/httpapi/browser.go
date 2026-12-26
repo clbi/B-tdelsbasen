@@ -28,6 +28,8 @@ func (a *api) addBrowserVersion(mux *http.ServeMux) {
 	// Cookies are sent by themselves, so requests that other sites start must be refused.
 	protected := http.NewCrossOriginProtection().Handler(local)
 	mux.Handle(auth.WebPath+"/", http.StripPrefix(auth.WebPath, protected))
+	// Otherwise the catalogue would take it for one of its own addresses.
+	mux.Handle("GET "+auth.WebPath, http.RedirectHandler(auth.WebPath+"/", http.StatusMovedPermanently))
 }
 
 func (a *api) cookieName() string {
