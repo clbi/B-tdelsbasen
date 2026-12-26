@@ -8,7 +8,7 @@ A spare parts register for a boat firm. Staff use a Windows client, or the same 
 **Location** (lagerplats): a place where parts are kept, identified by a code. An article can be kept at several.
 **Stock** (saldo): the quantity of one article at one location. Never negative.
 **Stock movement** (lagerhändelse): a record of one change to stock: who, when, how much and why.
-**Adjust** (ta in / ta ut): change stock by a difference.
+**Adjust** (lägg till / minska antal): change stock by a difference.
 **Count** (räkna / inventera): set stock to the quantity actually found.
 **Move** (flytta): take from one location and put at another, as one event.
 **Visible on web** (syns på webben): staff's mark that customers may see the article. Requires a price.

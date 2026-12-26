@@ -74,12 +74,12 @@ export function Articles() {
               <ol>
                 <li>Lägg upp hyllor och lådor under Lagerplatser.</li>
                 <li>Tryck på Ny artikel här och fyll i nummer och benämning.</li>
-                <li>Tryck på Ta in på artikeln och skriv hur många som ligger på hyllan.</li>
+                <li>Tryck på Lägg till på artikeln och skriv hur många som ligger på hyllan.</li>
               </ol>
             </div>
           )
         )}
-        {!!articles?.length && <p className="list-hint">Välj en artikel för att se var den ligger och för att ta in eller ta ut.</p>}
+        {!!articles?.length && <p className="list-hint">Välj en artikel för att se var den ligger och för att ändra antalet.</p>}
         {!!articles?.length && (
           <table className="cards articles">
             <thead>
