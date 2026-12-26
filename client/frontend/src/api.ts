@@ -39,8 +39,23 @@ export class ApiError extends Error {
 /** Dispatched on window when the server no longer accepts the session. */
 export const LOGGED_OUT = 'logged-out';
 
+/** True in the browser version, which the API serves. False in the Windows client. */
+export const WEB = import.meta.env.MODE === 'web';
+
+/** Where the browser version is, without the last slash. Empty in the Windows client. */
+const base = import.meta.env.BASE_URL.slice(0, -1);
+
+async function send(path: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(base + path, init);
+  } catch (err) {
+    if (init?.signal?.aborted) throw err;
+    throw new ApiError('unreachable', String(err));
+  }
+}
+
 async function request<T>(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
-  const res = await fetch(path, {
+  const res = await send(path, {
     method,
     signal,
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
@@ -58,7 +73,7 @@ async function failure(res: Response): Promise<ApiError> {
 
 /** Fetches a file and lets the browser save it under the given name. */
 export async function download(path: string, name: string): Promise<void> {
-  const res = await fetch(path);
+  const res = await send(path);
   if (!res.ok) throw await failure(res);
   const link = document.createElement('a');
   link.href = URL.createObjectURL(await res.blob());
@@ -91,5 +106,6 @@ const messages: Record<string, string> = {
 };
 
 export function explain(err: unknown): string {
-  return (err instanceof ApiError && messages[err.code]) || 'Något gick fel. Försök igen.';
+  const code = err instanceof DOMException && err.name === 'NotAllowedError' ? 'login_cancelled' : err instanceof ApiError && err.code;
+  return (code && messages[code]) || 'Något gick fel. Försök igen.';
 }

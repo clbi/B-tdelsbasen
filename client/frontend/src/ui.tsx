@@ -2,6 +2,9 @@ import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { explain } from './api';
 import { Help } from './Tip';
 
+/** Without a mouse, focus on a field brings up a keyboard that hides half the page. */
+export const hasMouse = matchMedia('(pointer: fine)').matches;
+
 /** hint is always shown. help is a longer explanation behind a question mark. */
 export function Field({ label, hint, help, children }: { label: string; hint?: string; help?: string; children: (id: string) => ReactNode }) {
   const id = useId();

@@ -52,14 +52,14 @@ export function Staff() {
         </div>
       )}
       {!!users?.length && (
-        <table>
+        <table className="cards">
           <thead><tr><th>Namn</th><th>Kortnamn</th><th>Passkeys <Help about="Passkeys">En passkey är inloggningen med ansikte, fingeravtryck eller PIN-kod. Siffran visar hur många personen har skapat. ”Ingen än” betyder att länken inte har använts.</Help></th><th /></tr></thead>
           <tbody>
             {users.map((u) => (
               <tr key={u.id}>
                 <td>{u.name}</td>
-                <td>{u.username}</td>
-                <td>{u.passkeys || 'Ingen än'}</td>
+                <td data-label="Kortnamn">{u.username}</td>
+                <td data-label="Passkeys">{u.passkeys || 'Ingen än'}</td>
                 <td className="number">
                   <TipButton tip="Ger en länk så att personen kan logga in från en dator eller telefon till. De gamla fortsätter att fungera." className="link" disabled={busy} onClick={() => run(invite(`/api/users/${u.id}/invite`))}>Länk till ny enhet</TipButton>{' '}
                   <TipButton tip="Spärrar personens alla enheter och ger en ny länk. Du får bekräfta först." className="link" disabled={busy} onClick={() => setResetting(u)}>Tappad enhet</TipButton>

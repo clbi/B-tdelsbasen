@@ -6,3 +6,5 @@ node_modules/
 /client/frontend/dist/
 /client/build/
 /client/*.syso
+/internal/webapp/dist/*
+!/internal/webapp/dist/.gitkeep

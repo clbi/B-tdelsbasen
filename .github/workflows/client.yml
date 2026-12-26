@@ -26,7 +26,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: "**/package-lock.json"
-      - run: npm ci && npm test && npm run build
+      - run: npm ci && npm test && npm run build && npm run build:web
         working-directory: client/frontend
       - run: go vet ./... && go test -race ./...
         working-directory: client
@@ -35,6 +35,9 @@ jobs:
       - run: node client/e2e/flow.mjs
         env:
           DATABASE_URL: postgres://postgres:test@localhost:5432/postgres
+      - run: psql postgres://postgres:test@localhost:5432/postgres -c 'create database web' && node client/e2e/web.mjs
+        env:
+          DATABASE_URL: postgres://postgres:test@localhost:5432/web
 
   windows:
     runs-on: windows-latest
