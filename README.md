@@ -57,6 +57,10 @@ Kryssa i **Syns på webben** på de delar som ska visas på hemsidan. Delen mås
 
 <img src="docs/bilder/pris.png" width="430" alt="Pris, inköpspris och krysset Syns på webben.">
 
+## Kom igång
+
+Följ [installationsanvisningen](docs/installation.md), steg för steg med bilder. Det tar ungefär fem minuter per dator.
+
 ## Vanliga frågor
 
 **Måste jag komma ihåg ett lösenord?**
@@ -75,7 +79,10 @@ Då behövs en backup. Gå till **Backup**, sätt i ett USB-minne och tryck på 
 Ja. Alla delar samma register, och det ligger på en server.
 
 **Vad behöver jag för dator?**
-En vanlig dator med Windows.
+En vanlig dator med Windows 10 eller 11.
+
+**Måste jag uppdatera programmet?**
+Nej, det sköter sig självt. En ny version hämtas i bakgrunden och installeras när du stänger programmet.
 
 ## Vad är klart?
 
@@ -85,6 +92,7 @@ En vanlig dator med Windows.
 | Lagerplatser, saldo och historik | Byggt |
 | Inloggning och konton för personalen | Byggt |
 | Backup till USB-minne | Byggt |
+| Programmet uppdaterar sig självt | Byggt |
 | Läsa in firmans gamla Excellista | Kommer |
 | Hemsida där kunder ser delar och skickar förfrågningar | Kommer |
 | Start på riktigt hos firman | Kommer |
