@@ -46,8 +46,9 @@ function Bubble(props: {
   id: string;
   anchor: RefObject<HTMLButtonElement | null>;
   bubble: RefObject<HTMLSpanElement | null>;
-  onEnter: () => void;
-  onLeave: () => void;
+  /** Left out, the pointer goes through the text to what it covers. */
+  onEnter?: () => void;
+  onLeave?: () => void;
   children: ReactNode;
 }) {
   const { anchor, bubble } = props;
@@ -71,7 +72,7 @@ function Bubble(props: {
   }, [anchor, bubble]);
 
   return createPortal(
-    <span ref={bubble} id={props.id} role="tooltip" className="tip" onPointerEnter={props.onEnter} onPointerLeave={props.onLeave}>
+    <span ref={bubble} id={props.id} role="tooltip" className={props.onEnter ? 'tip' : 'tip passive'} onPointerEnter={props.onEnter} onPointerLeave={props.onLeave}>
       {props.children}
     </span>,
     document.body,
@@ -126,7 +127,7 @@ export function TipButton({ tip, onClick, ...button }: ButtonHTMLAttributes<HTML
         ref={anchor}
         aria-describedby={open ? id : undefined}
         onPointerEnter={(e) => e.pointerType === 'mouse' && set(true, SHOW_DELAY)}
-        onPointerLeave={() => set(false, HIDE_DELAY)}
+        onPointerLeave={() => set(false)}
         onFocus={(e) => e.currentTarget.matches(':focus-visible') && set(true)}
         onBlur={() => set(false)}
         onClick={(e) => {
@@ -134,7 +135,7 @@ export function TipButton({ tip, onClick, ...button }: ButtonHTMLAttributes<HTML
           onClick?.(e);
         }}
       />
-      {open && <Bubble id={id} anchor={anchor} bubble={bubble} onEnter={() => set(true)} onLeave={() => set(false, HIDE_DELAY)}>{tip}</Bubble>}
+      {open && <Bubble id={id} anchor={anchor} bubble={bubble}>{tip}</Bubble>}
     </>
   );
 }

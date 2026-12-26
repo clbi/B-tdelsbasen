@@ -81,11 +81,13 @@ th .help { margin-left: 4px; }
   color: var(--on-navy);
   font-size: 14px;
 }
+.tip.passive { pointer-events: none; }
 .field label { font-size: 13px; font-weight: 600; }
 .hint { display: block; font-size: 13px; color: var(--muted); }
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
 .check { display: flex; align-items: center; gap: 12px; cursor: pointer; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.stock-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .actions input { flex: 1; min-width: 200px; }
 .panel .actions .button { padding: 8px 14px; }
 .button[aria-pressed="true"] { border-color: var(--accent-dark); background: #e4edfd; }
@@ -166,8 +168,7 @@ th .help { margin-left: 4px; }
   .split:has(> .panel) > .list { visibility: hidden; }
   .panel { position: fixed; inset: 0; z-index: 1; width: auto; border: 0; }
   .panel-head { position: sticky; top: -16px; z-index: 1; margin: -16px -16px 0; padding: 16px; background: var(--surface-alt); border-bottom: 1px solid var(--line); }
-  /* The four stock buttons make two rows of two. */
-  .panel .section > .actions .button { flex: 1 1 40%; }
+  .panel .section > .actions .button { flex: 1; }
   .stock-form .button { justify-self: stretch; }
 
   /* Every row becomes a block with the name first. */

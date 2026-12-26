@@ -6,7 +6,7 @@ import { ErrorText, Field, TextField, useAction } from './ui';
 
 const actions = {
   in: { label: 'Lägg till', quantity: 'Antal', explanation: 'När det har kommit en leverans. Antalet läggs till det som redan finns på platsen.' },
-  out: { label: 'Ta bort', quantity: 'Antal', explanation: 'När du har använt eller sålt en del. Antalet dras från lagerplatsen. Artikeln finns kvar i registret.' },
+  out: { label: 'Minska antal', quantity: 'Antal', explanation: 'När du har använt eller sålt en del. Antalet på lagerplatsen blir så många färre.' },
   move: { label: 'Flytta', quantity: 'Antal', explanation: 'När delar byter plats, till exempel från hyllan till bussen. Totalen ändras inte.' },
   count: { label: 'Räkna', quantity: 'Antal som finns på platsen', explanation: 'När du har räknat på hyllan. Det du skriver ersätter det gamla antalet på platsen.' },
 };
@@ -32,7 +32,7 @@ export function Stock({ article, onChanged }: { article: ArticleWithStock; onCha
           ))}
         </ul>
       )}
-      <div className="actions">
+      <div className="stock-actions">
         {(Object.keys(actions) as Action[]).map((key) => (
           <TipButton
             key={key}
@@ -97,7 +97,7 @@ function StockForm({ action, article, onDone }: { action: Action; article: Artic
     } else {
       onDone(
         await post(`${path}/adjust`, { location_id, delta: action === 'in' ? n : -n, reason }),
-        action === 'in' ? `Klart. ${n} tillagda på ${code(from)}.` : `Klart. ${n} borttagna från ${code(from)}.`,
+        action === 'in' ? `Klart. ${n} tillagda på ${code(from)}.` : `Klart. Antalet på ${code(from)} minskades med ${n}.`,
       );
     }
   }

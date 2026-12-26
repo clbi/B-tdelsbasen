@@ -91,12 +91,17 @@ try {
   await look('take-in');
   await panel.locator('form').getByRole('button', { name: 'Lägg till' }).click();
   await panel.getByText('I lager: 5').waitFor();
+  await button('Minska antal', panel).click();
+  await field('Antal', panel).fill('1');
+  await panel.locator('form').getByRole('button', { name: 'Minska antal' }).click();
+  await panel.getByText('Klart. Antalet på A1 minskades med 1.').waitFor();
+  await panel.getByText('I lager: 4').waitFor();
   await look('article');
 
   // The phone's back button closes the article, and the address survives a reload.
   await page.goBack();
   await panel.waitFor({ state: 'detached' });
-  await page.getByRole('row', { name: /IMP-501/ }).getByText('5', { exact: true }).waitFor();
+  await page.getByRole('row', { name: /IMP-501/ }).getByText('4', { exact: true }).waitFor();
   await look('articles');
   const exporting = page.waitForEvent('download');
   await button('Exportera till Excel').click();
@@ -106,7 +111,7 @@ try {
   await page.getByText('Hela registret är sparat').waitFor();
   await page.goForward();
   await page.reload();
-  await panel.getByText('I lager: 5').waitFor();
+  await panel.getByText('I lager: 4').waitFor();
   await button('Stäng', panel).click();
 
   await button('Personal').click();

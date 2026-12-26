@@ -10,7 +10,7 @@ Kunden står på bryggan och undrar om du har en impeller hemma. Med Båtdelsbas
 
 - **Du hittar delen.** Sök på nummer, namn, märke eller vad den passar till.
 - **Du vet var den ligger.** Hyllan, källaren eller servicebussen. Samma del kan ligga på flera ställen.
-- **Du vet hur många som finns.** Saldot ändras när någon lägger till eller tar bort.
+- **Du vet hur många som finns.** Saldot ändras när någon lägger till eller minskar.
 - **Du ser vad som har hänt.** Varje ändring sparas med namn och tid.
 - **Alla har samma lista.** Verkstaden och kontoret tittar i samma register.
 
@@ -37,19 +37,19 @@ Klicka på delen och välj en av fyra knappar:
 | Knapp | När du använder den |
 | --- | --- |
 | **Lägg till** | Det har kommit en leverans. |
-| **Ta bort** | Du har använt eller sålt en del. Bara antalet på platsen minskar, artikeln finns kvar i registret. |
+| **Minska antal** | Du har använt eller sålt en del. |
 | **Flytta** | Delen byter plats, till exempel från hyllan till bussen. |
 | **Räkna** | Du har räknat på hyllan och vill rätta antalet. |
 
-<img src="docs/bilder/ta-bort.png" width="430" alt="Ta bort en impeller från servicebussen, med anledningen Service, kundbåt.">
+<img src="docs/bilder/minska-antal.png" width="430" alt="Minska antalet impellrar i servicebussen, med anledningen Service, kundbåt.">
 
-Du kan inte ta bort fler än det finns. Då säger programmet till.
+Du kan inte minska med fler än det finns. Då säger programmet till.
 
 ### 4. Se vart delarna tog vägen
 
 Under **Historik** ser du vem som tog vad, när och varför. Anledningen är frivillig att skriva.
 
-<img src="docs/bilder/historik.png" width="430" alt="Historik för en impeller där antal har lagts till, tagits bort och flyttats.">
+<img src="docs/bilder/historik.png" width="430" alt="Historik för en impeller där antal har lagts till, minskats och flyttats.">
 
 ### 5. Sätt pris och välj vad kunderna ska få se
 
@@ -67,7 +67,7 @@ Det du ändrar i filen ändras inte i registret.
 
 Bredvid det som kan vara oklart sitter ett **?**. Håll musen över det eller tryck på det, så får du en kort förklaring. Håller du musen över en knapp ser du vad den gör.
 
-<img src="docs/bilder/tooltip.png" width="430" alt="Förklaring till knappen Flytta: när delar byter plats, till exempel från hyllan till bussen.">
+<img src="docs/bilder/tooltip.png" width="430" alt="Förklaring till knappen Räkna: det du skriver ersätter det gamla antalet på platsen.">
 
 ## Ta med det i fickan
 
