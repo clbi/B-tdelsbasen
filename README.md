@@ -93,7 +93,7 @@ Lägg till personen under **Personal** och skicka länken du får. Den fungerar 
 Tryck på **Tappad enhet** vid personens namn. Då loggas alla personens enheter ut, och du får en ny länk att skicka.
 
 **Vad händer om registret försvinner?**
-Då behövs en backup. Gå till **Backup**, sätt i ett USB-minne och tryck på **Spara backup**. Låt minnet sitta i, så sparar programmet sedan en ny backup varje dag som det är igång. Det är den enda kopian, så byt gärna mellan två minnen och förvara det ena någon annanstans. Den som sköter servern kan läsa tillbaka den.
+Då behövs en backup. Gå till **Backup**, sätt i ett USB-minne och tryck på **Spara backup**. Låt minnet sitta i, så sparar programmet sedan en ny backup varje dag som det är igång. Det är den enda kopian, så byt gärna mellan två minnen och förvara det ena någon annanstans. Under **Läs tillbaka en backup** får du registret som det var när kopian gjordes. Det går att ångra.
 
 **Behöver jag internet?**
 Ja. Alla delar samma register, och det ligger på en server.

@@ -111,6 +111,10 @@ func (a *App) serveClient(w http.ResponseWriter, r *http.Request) {
 		a.writeBackupStatus(w)
 	case "POST /client/backup":
 		a.backup(w, r)
+	case "GET /client/backups":
+		a.listBackups(w, r)
+	case "POST /client/restore":
+		a.restore(w, r)
 	case "GET /client/update":
 		a.writeUpdateStatus(w)
 	case "POST /client/update":
