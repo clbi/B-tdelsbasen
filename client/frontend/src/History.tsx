@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { explain, get, type ArticleWithStock, type Movement } from './api';
 import { formatTime } from './format';
+import { Help } from './Tip';
 import { ErrorText } from './ui';
 
 const LIMIT = 50;
@@ -26,7 +27,10 @@ export function History({ article }: { article: ArticleWithStock }) {
 
   return (
     <section className="section" aria-label="Historik">
-      <h3>Historik</h3>
+      <div className="with-help">
+        <h3>Historik</h3>
+        <Help about="Historik">Allt som har tagits in, tagits ut, flyttats eller räknats, med det senaste först. +5 betyder att fem kom till, -2 att två försvann. Efter ”nu” står hur många som blev kvar på platsen.</Help>
+      </div>
       <ErrorText>{error}</ErrorText>
       {movements.length === 0 && !error && <p className="hint">Saldot har inte ändrats än.</p>}
       <ol className="history">
