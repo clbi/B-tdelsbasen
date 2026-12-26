@@ -32,9 +32,11 @@ func (a *api) addCatalogue(mux *http.ServeMux) {
 	})
 
 	// Where the catalogue was at first.
-	mux.HandleFunc("GET /delar/{$}", func(w http.ResponseWriter, r *http.Request) {
+	toRoot := func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, (&url.URL{Path: "/", RawQuery: r.URL.RawQuery}).String(), http.StatusMovedPermanently)
-	})
+	}
+	mux.HandleFunc("GET /delar", toRoot)
+	mux.HandleFunc("GET /delar/{$}", toRoot)
 	mux.HandleFunc("GET /delar/{id}", func(w http.ResponseWriter, r *http.Request) {
 		if !isID(r.PathValue("id")) {
 			http.NotFound(w, r)

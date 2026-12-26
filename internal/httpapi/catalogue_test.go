@@ -140,6 +140,7 @@ func TestCatalogueAddresses(t *testing.T) {
 	c := newClient(t)
 	direct := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	for path, want := range map[string]string{
+		"/delar":             "/",
 		"/delar/":            "/",
 		"/delar/?q=impeller": "/?q=impeller",
 		"/delar/12":          "/12",
