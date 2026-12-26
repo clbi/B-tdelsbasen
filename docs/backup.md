@@ -15,6 +15,8 @@ Klienten hittar minnen som Windows räknar som flyttbara. Externa hårddiskar vi
 
 En ny tabell i databasen måste skrivas in i `internal/store/backup.go`, antingen som en del av backupen eller som undantagen. Annars går testerna inte igenom.
 
+Webbversionen kan inte se USB-minnen eller spara av sig själv. Där finns i stället **Hämta backup**, som laddar ner samma fil. Den påverkar inte klientens påminnelser.
+
 ## Läsa tillbaka
 
 Personalen läser tillbaka en kopia i Windowsklienten under **Backup**, **Välj en backup**. Klienten sparar först registret som det är på samma minne, så att det går att ångra. Sedan skickar den kopian till `POST /api/restore`, som byter ut allt eller inget.

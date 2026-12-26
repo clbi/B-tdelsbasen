@@ -159,7 +159,7 @@ try {
   await field('Namn').fill('Bo Alm');
   await field('Kortnamn').fill('bo');
   await button('Lägg till').click();
-  assert.match(await field('Engångslänk').inputValue(), /^http:\/\/localhost:8071\/register#/);
+  assert.match(await field('Engångslänk').inputValue(), /^http:\/\/localhost:8071\/stmarin\/register#/);
   await shot('staff');
 
   await button('Backup').click();

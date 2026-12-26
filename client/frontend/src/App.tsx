@@ -1,18 +1,22 @@
 import { useCallback, useEffect, useState } from 'react';
-import { get, LOGGED_OUT, post, type ClientState, type User } from './api';
+import { get, LOGGED_OUT, post, WEB, type ClientState, type User } from './api';
 import { Articles } from './Articles';
 import { Backup, BackupWarning } from './Backup';
 import { Locations } from './Locations';
+import { go, useRoute } from './route';
 import { Staff } from './Staff';
 import { ChooseServer, Login } from './Start';
 import { TipButton } from './Tip';
 import { ErrorText, useAction } from './ui';
+import { UpdateNotice } from './Update';
+import { WebBackup } from './WebBackup';
+import { WebLogin } from './WebLogin';
 
 const pages = {
   articles: { label: 'Artiklar', tip: 'Sök delar, se var de ligger och ändra antal och pris.' },
   locations: { label: 'Lagerplatser', tip: 'Hyllor, lådor och andra ställen där delar ligger.' },
   staff: { label: 'Personal', tip: 'Vilka som kan logga in. Här lägger du till en kollega.' },
-  backup: { label: 'Backup', tip: 'Spara en kopia av hela registret på ett USB-minne.' },
+  backup: { label: 'Backup', tip: WEB ? 'Hämta en kopia av hela registret som en fil.' : 'Spara en kopia av hela registret på ett USB-minne.' },
 };
 type Page = keyof typeof pages;
 
@@ -31,6 +35,7 @@ export function App() {
   }, []);
 
   if (!state) return null;
+  if (WEB) return state.logged_in ? <Register onLoggedOut={refresh} /> : <WebLogin onDone={refresh} />;
   if (!state.server || changingServer) {
     return (
       <ChooseServer
@@ -42,12 +47,13 @@ export function App() {
       />
     );
   }
-  if (!state.logged_in) return <Login server={state.server} onDone={setState} onChangeServer={() => setChangingServer(true)} />;
-  return <Register onLoggedOut={refresh} />;
+  if (!state.logged_in) return <Login server={state.server} version={state.version} onDone={setState} onChangeServer={() => setChangingServer(true)} />;
+  return <Register version={state.version} onLoggedOut={refresh} />;
 }
 
-function Register({ onLoggedOut }: { onLoggedOut: () => void }) {
-  const [page, setPage] = useState<Page>('articles');
+function Register({ version, onLoggedOut }: { version?: string; onLoggedOut: () => void }) {
+  const [first = ''] = useRoute();
+  const page = first in pages ? (first as Page) : 'articles';
   const [me, setMe] = useState<User>();
   const { error, run } = useAction();
 
@@ -59,10 +65,10 @@ function Register({ onLoggedOut }: { onLoggedOut: () => void }) {
   return (
     <div className="shell">
       <header className="top">
-        <strong className="brand">Båtdelsbasen</strong>
+        <strong className="brand" title={version && `Version ${version}`}>Båtdelsbasen</strong>
         <nav aria-label="Huvudmeny">
           {(Object.keys(pages) as Page[]).map((key) => (
-            <TipButton key={key} tip={pages[key].tip} aria-current={page === key ? 'page' : undefined} onClick={() => setPage(key)}>
+            <TipButton key={key} tip={pages[key].tip} aria-current={page === key ? 'page' : undefined} onClick={() => go(key)}>
               {pages[key].label}
             </TipButton>
           ))}
@@ -79,11 +85,12 @@ function Register({ onLoggedOut }: { onLoggedOut: () => void }) {
         </TipButton>
       </header>
       <ErrorText>{error}</ErrorText>
-      <BackupWarning onOpen={() => setPage('backup')} />
+      {!WEB && <UpdateNotice />}
+      {!WEB && <BackupWarning onOpen={() => go('backup')} />}
       {page === 'articles' && <Articles />}
       {page === 'locations' && <Locations />}
       {page === 'staff' && <Staff />}
-      {page === 'backup' && <Backup />}
+      {page === 'backup' && (WEB ? <WebBackup /> : <Backup />)}
     </div>
   );
 }

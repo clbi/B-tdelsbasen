@@ -29,7 +29,9 @@ export type Drive = { path: string; name: string; free: number; last_backup?: st
 export type SavedBackup = { file: string; saved_at: string };
 /** The last backup this computer saved, and why the latest automatic one failed. */
 export type BackupStatus = { last_backup?: string; failure?: string };
-export type ClientState = { server: string; logged_in: boolean };
+export type ClientState = { server: string; logged_in: boolean; version?: string };
+/** The version that is downloaded and waits to be installed, or an empty string. */
+export type UpdateStatus = { ready: string };
 
 export class ApiError extends Error {
   constructor(readonly code: string, message: string) {
@@ -40,8 +42,23 @@ export class ApiError extends Error {
 /** Dispatched on window when the server no longer accepts the session. */
 export const LOGGED_OUT = 'logged-out';
 
+/** True in the browser version, which the API serves. False in the Windows client. */
+export const WEB = import.meta.env.MODE === 'web';
+
+/** Where the browser version is, without the last slash. Empty in the Windows client. */
+const base = import.meta.env.BASE_URL.slice(0, -1);
+
+async function send(path: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(base + path, init);
+  } catch (err) {
+    if (init?.signal?.aborted) throw err;
+    throw new ApiError('unreachable', String(err));
+  }
+}
+
 async function request<T>(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
-  const res = await fetch(path, {
+  const res = await send(path, {
     method,
     signal,
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
@@ -59,7 +76,7 @@ async function failure(res: Response): Promise<ApiError> {
 
 /** Fetches a file and lets the browser save it under the given name. */
 export async function download(path: string, name: string): Promise<void> {
-  const res = await fetch(path);
+  const res = await send(path);
   if (!res.ok) throw await failure(res);
   const link = document.createElement('a');
   link.href = URL.createObjectURL(await res.blob());
@@ -89,6 +106,8 @@ const messages: Record<string, string> = {
   drive_missing: 'USB-minnet sitter inte i längre. Sätt i det och försök igen.',
   drive_full: 'USB-minnet är fullt. Ta bort något från det eller använd ett annat.',
   drive_failed: 'Det gick inte att spara på USB-minnet. Se till att det sitter i ordentligt och inte är skrivskyddat, eller prova ett annat.',
+  no_update: 'Det finns ingen ny version att installera.',
+  update_failed: 'Den nya versionen gick inte att starta. Stäng programmet och öppna det igen.',
   price_required: 'Artikeln behöver ett pris för att synas på webben.',
   insufficient_stock: 'Det finns inte så många på platsen.',
   duplicate: 'Det finns redan en med samma nummer eller namn.',
@@ -97,5 +116,6 @@ const messages: Record<string, string> = {
 };
 
 export function explain(err: unknown): string {
-  return (err instanceof ApiError && messages[err.code]) || 'Något gick fel. Försök igen.';
+  const code = err instanceof DOMException && err.name === 'NotAllowedError' ? 'login_cancelled' : err instanceof ApiError && err.code;
+  return (code && messages[code]) || 'Något gick fel. Försök igen.';
 }

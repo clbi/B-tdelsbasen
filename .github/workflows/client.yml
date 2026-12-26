@@ -5,6 +5,12 @@ on:
     branches: [main]
 permissions:
   contents: read
+# Releases come out in order, since two merges are never built at the same time.
+concurrency:
+  group: client-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  VERSION: 0.1.${{ github.run_number }}
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -26,7 +32,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: "**/package-lock.json"
-      - run: npm ci && npm test && npm run build
+      - run: npm ci && npm test && npm run build && npm run build:web
         working-directory: client/frontend
       - run: go vet ./... && go test -race ./...
         working-directory: client
@@ -35,6 +41,9 @@ jobs:
       - run: node client/e2e/flow.mjs
         env:
           DATABASE_URL: postgres://postgres:test@localhost:5432/postgres
+      - run: psql postgres://postgres:test@localhost:5432/postgres -c 'create database web' && node client/e2e/web.mjs
+        env:
+          DATABASE_URL: postgres://postgres:test@localhost:5432/web
 
   windows:
     runs-on: windows-latest
@@ -62,8 +71,11 @@ jobs:
           go run github.com/tc-hib/go-winres@v0.3.3 make --in packaging/winres/winres.json --arch amd64
           go vet ./...
           go test ./...
-          go build -trimpath -ldflags '-s -w -H windowsgui' -o build/Batdelsbasen.exe .
-          go build -tags e2e -trimpath -ldflags '-s -w -H windowsgui' -o build/e2e.exe .
+          $flags = '-s -w -H windowsgui -X main.version='
+          go build -trimpath -ldflags "$flags$env:VERSION" -o build/Batdelsbasen.exe .
+          foreach ($version in '1.0.0', '1.0.1', '1.0.2') {
+            go build -tags e2e -trimpath -ldflags "$flags$version" -o "build/e2e/$version.exe" .
+          }
       - name: Installer
         working-directory: client/packaging
         run: |
@@ -75,7 +87,7 @@ jobs:
           if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') { throw 'WebView2 is not signed by Microsoft' }
           $makensis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
           if (-not (Test-Path $makensis)) { choco install nsis --no-progress -y }
-          & $makensis /INPUTCHARSET UTF8 "/DVERSION=0.1.${{ github.run_number }}" "/DWEBVIEW2=$webview" installer.nsi
+          & $makensis /INPUTCHARSET UTF8 "/DWEBVIEW2=$webview" installer.nsi
       - name: Install, start and uninstall
         working-directory: client/build
         timeout-minutes: 3
@@ -103,11 +115,42 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           npm ci
-          node windows.mjs ..\build\e2e.exe "$env:RUNNER_TEMP\windows.png"
+          node windows.mjs ..\build\e2e "$env:RUNNER_TEMP\windows.png"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: windows
           path: |
             client/build/Batdelsbasen-installation.exe
-            ${{ runner.temp }}/windows.png
+            client/build/Batdelsbasen.exe
+            ${{ runner.temp }}/windows*.png
+
+  # Installed clients update themselves to the latest release. See client/update.
+  release:
+    if: github.event_name == 'push'
+    needs: [test, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: windows
+      - name: Release if the client has changed
+        run: |
+          latest=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[].tagName')
+          if [ -n "$latest" ] && git diff --quiet "$latest" HEAD -- client ui ':!client/e2e'; then
+            echo "Nothing new since $latest"
+            exit
+          fi
+          cd "$(dirname "$(find "$PWD/windows" -name Batdelsbasen.exe)")"
+          sha256sum Batdelsbasen.exe Batdelsbasen-installation.exe > SHA256SUMS
+          gh release create "v$VERSION" Batdelsbasen.exe Batdelsbasen-installation.exe SHA256SUMS \
+            --target "$GITHUB_SHA" --title "Båtdelsbasen $VERSION" \
+            --notes 'Så installerar du programmet: https://github.com/clbi/B-tdelsbasen/blob/main/docs/installation.md. Har du det redan uppdaterar det sig själv.'

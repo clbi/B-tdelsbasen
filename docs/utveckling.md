@@ -41,7 +41,15 @@ Utan `TEST_DATABASE_URL` hoppas databastesterna över.
 
 Klienten ligger i `client/` och är byggd med Wails 3, Go och React. Färger, typsnitt och knappar i `ui/theme.css` delas med webbkatalogen.
 
-GitHub bygger installationsprogrammet vid varje pull request och merge. Det finns under **Actions**, **Client**, som filen `windows`.
+GitHub bygger installationsprogrammet vid varje pull request och merge. Det finns under **Actions**, **Client**, som filen `windows`. [Installation](installation.md) är anvisningen för personalen.
+
+### Nya versioner
+
+En merge till `main` som ändrar `client/` eller `ui/` blir en [release](https://github.com/clbi/B-tdelsbasen/releases) när testerna har gått igenom. Installerade klienter hämtar den inom en timme och byter till den när de stängs. API:t måste därför klara både den nya klienten och den förra.
+
+- Klienterna läser releaserna utan inloggning. Görs repot privat slutar uppdateringarna att fungera.
+- Klienten kontrollerar filen mot `SHA256SUMS` i samma release. Det skyddar mot trasiga filer, men inte mot någon som kan skriva till repot.
+- Drar du tillbaka en trasig version räcker det inte att ta bort releasen. Merga en rättning, så att det blir en högre version.
 
 Så här utvecklar du klienten på vilken dator som helst. Den visas då i webbläsaren, och inloggningslänken skrivs ut i terminalen.
 
@@ -51,6 +59,21 @@ cd .. && API_URL=http://localhost:8080 go run .
 ```
 
 `client/e2e/flow.mjs` provar hela flödet mot ett riktigt API och en tom databas i `DATABASE_URL`. `client/e2e/windows.mjs` provar programmet på Windows.
+
+## Webbversionen
+
+Samma gränssnitt körs i webbläsaren under `PUBLIC_URL/stmarin/`, anpassat för mobil. API:t serverar det, så inget mer behöver startas. Filerna byggs in i programmet, så bygg gränssnittet före API:t:
+
+```sh
+cd client/frontend && npm ci && npm run build:web
+cd ../.. && go build -o bin/api ./cmd/api
+```
+
+Allt webbversionen behöver ligger under `/stmarin`, även API-anropen (`/stmarin/api/…`) och engångslänkarna. En proxy framför måste släppa igenom det. Windowsklienten använder dessutom `/login`, `/auth.js`, `/auth.css`, `/healthz` och `/api/`. Sökvägen står i `auth.WebPath` i Go, i `client/frontend/vite.config.ts` och i `internal/httpapi/web/register.html`.
+
+Inloggningen sker med passkey direkt på sidan. Sessionen ligger i en kaka som skript inte kan läsa och som bara skickas till `/stmarin`. Anrop som andra webbplatser startar nekas.
+
+I gränssnittets kod är `WEB` i `api.ts` sann i webbversionen. Regler för små skärmar ligger sist i `app.css`. `client/e2e/web.mjs` provar hela flödet i mobilstorlek mot en tom databas i `DATABASE_URL`.
 
 ## Backup
 

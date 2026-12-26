@@ -34,3 +34,5 @@ button:focus-visible { outline: 3px solid #fbbf24; outline-offset: 3px; }
 button:disabled { opacity: 0.6; cursor: default; }
 #status { margin: 24px 0 0; color: #f2f2f2; }
 #status:empty { display: none; }
+#open { margin: 16px 0 0; }
+a { color: #f2f2f2; font-weight: 700; }

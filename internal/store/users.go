@@ -12,7 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
-const sessionLifetime = 30 * 24 * time.Hour
+const SessionLifetime = 30 * 24 * time.Hour
 
 type User struct {
 	ID       int64    `json:"id"`
@@ -222,7 +222,7 @@ func (s *Store) StartSession(ctx context.Context, code string, codeData any, che
 		}
 		token = rand.Text()
 		if _, err := tx.Exec(ctx, `insert into sessions (token_hash, user_id, expires_at) values ($1, $2, $3)`,
-			hashToken(token), userID, time.Now().Add(sessionLifetime)); err != nil {
+			hashToken(token), userID, time.Now().Add(SessionLifetime)); err != nil {
 			return err
 		}
 		u, err = oneUser(ctx, tx, `where u.id = $1`, userID)

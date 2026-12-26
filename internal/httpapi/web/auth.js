@@ -27,21 +27,22 @@ function explain(err) {
 
 async function register() {
   const invite = location.hash.slice(1);
-  const { id, options } = await post('/api/passkeys/register/begin', { invite });
+  const { id, options } = await post('api/passkeys/register/begin', { invite });
   const credential = await navigator.credentials.create({
     publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(options),
   });
-  await post('/api/passkeys/register/finish', { invite, ceremony_id: id, credential: credential.toJSON() });
+  await post('api/passkeys/register/finish', { invite, ceremony_id: id, credential: credential.toJSON() });
   button.hidden = true;
-  status.textContent = 'Klart. Nu kan du logga in från programmet på din dator.';
+  status.textContent = 'Klart. Nu kan du logga in på den här enheten, både här på webben och i Windowsprogrammet.';
+  document.getElementById('open').hidden = false;
 }
 
 async function login({ port, state, challenge }) {
-  const { id, options } = await post('/api/passkeys/login/begin', {});
+  const { id, options } = await post('api/passkeys/login/begin', {});
   const credential = await navigator.credentials.get({
     publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(options),
   });
-  const { code } = await post('/api/passkeys/login/finish', {
+  const { code } = await post('api/passkeys/login/finish', {
     ceremony_id: id,
     credential: credential.toJSON(),
     code_challenge: challenge,

@@ -3,3 +3,5 @@
 package main
 
 var browserArgs []string
+
+const releasesURL = "" // GitHub's own
