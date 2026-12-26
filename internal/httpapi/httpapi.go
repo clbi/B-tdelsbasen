@@ -2,12 +2,14 @@
 package httpapi
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/clbi/B-tdelsbasen/internal/auth"
 	"github.com/clbi/B-tdelsbasen/internal/store"
@@ -71,6 +73,7 @@ func New(s *store.Store, au *auth.Auth) http.Handler {
 	staff("PUT /api/locations/{id}", a.updateLocation)
 
 	staff("GET /api/backup", a.backup)
+	staff("GET /api/export", a.export)
 	return mux
 }
 
@@ -156,6 +159,20 @@ func writeJSON(w http.ResponseWriter, status int, v any) error {
 	w.WriteHeader(status)
 	// The status is already sent, so a failed write can only mean that the caller has gone.
 	_ = json.NewEncoder(w).Encode(v)
+	return nil
+}
+
+// writeFile sends a whole file that only the caller may keep.
+func writeFile(w http.ResponseWriter, contentType string, b *bytes.Buffer) error {
+	// A slow connection may need longer than the server gives other answers.
+	if err := http.NewResponseController(w).SetWriteDeadline(time.Now().Add(10 * time.Minute)); err != nil {
+		return err
+	}
+	h := w.Header()
+	h.Set("Content-Type", contentType)
+	h.Set("Content-Length", strconv.Itoa(b.Len()))
+	h.Set("Cache-Control", "no-store")
+	_, _ = b.WriteTo(w) // can only fail if the caller has gone
 	return nil
 }
 

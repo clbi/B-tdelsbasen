@@ -57,6 +57,18 @@ Kryssa i **Syns på webben** på de delar som ska visas på hemsidan. Delen mås
 
 <img src="docs/bilder/pris.png" width="430" alt="Pris, inköpspris och krysset Syns på webben.">
 
+### 6. Ta med listan till Excel
+
+Tryck på **Exportera till Excel** ovanför listan. Du får en fil med alla delar, deras platser, antal och priser. Den är bra när du ska skriva ut en inventeringslista eller skicka något till bokföringen. Inköpspriserna är med, så tänk på vem du skickar den till.
+
+Det du ändrar i filen ändras inte i registret.
+
+### Osäker? Tryck på frågetecknet
+
+Bredvid det som kan vara oklart sitter ett **?**. Håll musen över det eller tryck på det, så får du en kort förklaring. Håller du musen över en knapp ser du vad den gör.
+
+<img src="docs/bilder/tooltip.png" width="430" alt="Förklaring till knappen Flytta: när delar byter plats, till exempel från hyllan till bussen.">
+
 ## Kom igång
 
 Följ [installationsanvisningen](docs/installation.md), steg för steg med bilder. Det tar ungefär fem minuter per dator.
@@ -92,6 +104,7 @@ Nej, det sköter sig självt. En ny version hämtas i bakgrunden och installeras
 | Lagerplatser, saldo och historik | Byggt |
 | Inloggning och konton för personalen | Byggt |
 | Backup till USB-minne | Byggt |
+| Exportera till Excel | Byggt |
 | Programmet uppdaterar sig självt | Byggt |
 | Läsa in firmans gamla Excellista | Kommer |
 | Hemsida där kunder ser delar och skickar förfrågningar | Kommer |

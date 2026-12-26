@@ -1,21 +1,27 @@
 import { useEffect, useState } from 'react';
 import { get, post, type ArticleWithStock, type Location } from './api';
 import { textToQuantity } from './format';
+import { Help, TipButton } from './Tip';
 import { ErrorText, Field, TextField, useAction } from './ui';
 
 const actions = {
-  in: { label: 'Ta in', quantity: 'Antal' },
-  out: { label: 'Ta ut', quantity: 'Antal' },
-  move: { label: 'Flytta', quantity: 'Antal' },
-  count: { label: 'Räkna', quantity: 'Antal som finns på platsen' },
+  in: { label: 'Ta in', quantity: 'Antal', explanation: 'När det har kommit en leverans. Antalet läggs till det som redan finns på platsen.' },
+  out: { label: 'Ta ut', quantity: 'Antal', explanation: 'När du har använt eller sålt en del. Antalet dras från platsen.' },
+  move: { label: 'Flytta', quantity: 'Antal', explanation: 'När delar byter plats, till exempel från hyllan till bussen. Totalen ändras inte.' },
+  count: { label: 'Räkna', quantity: 'Antal som finns på platsen', explanation: 'När du har räknat på hyllan. Det du skriver ersätter det gamla antalet på platsen.' },
 };
 type Action = keyof typeof actions;
 
 export function Stock({ article, onChanged }: { article: ArticleWithStock; onChanged: (article: ArticleWithStock) => void }) {
   const [action, setAction] = useState<Action>();
+  const [done, setDone] = useState('');
   return (
     <section className="section" aria-label="Lagersaldo">
-      <h3>I lager: {article.total_quantity}</h3>
+      <div className="with-help">
+        <h3>I lager: {article.total_quantity}</h3>
+        <Help about="I lager">Antalet på alla lagerplatser tillsammans. Listan visar hur många som ligger på varje plats.</Help>
+      </div>
+      {article.stock.length === 0 && <p>Inga i lager än. Tryck på Ta in när du lägger delar på en hylla.</p>}
       {article.stock.length > 0 && (
         <ul className="stock">
           {article.stock.map((s) => (
@@ -28,16 +34,19 @@ export function Stock({ article, onChanged }: { article: ArticleWithStock; onCha
       )}
       <div className="actions">
         {(Object.keys(actions) as Action[]).map((key) => (
-          <button
+          <TipButton
             key={key}
-            type="button"
+            tip={actions[key].explanation}
             className="button quiet"
             aria-pressed={action === key}
             disabled={(key === 'out' || key === 'move') && article.stock.length === 0}
-            onClick={() => setAction(action === key ? undefined : key)}
+            onClick={() => {
+              setDone('');
+              setAction(action === key ? undefined : key);
+            }}
           >
             {actions[key].label}
-          </button>
+          </TipButton>
         ))}
       </div>
       {action && (
@@ -45,17 +54,19 @@ export function Stock({ article, onChanged }: { article: ArticleWithStock; onCha
           key={action}
           action={action}
           article={article}
-          onDone={(next) => {
+          onDone={(next, message) => {
             onChanged(next);
+            setDone(message);
             setAction(undefined);
           }}
         />
       )}
+      <p role="status" className="done">{done}</p>
     </section>
   );
 }
 
-function StockForm({ action, article, onDone }: { action: Action; article: ArticleWithStock; onDone: (article: ArticleWithStock) => void }) {
+function StockForm({ action, article, onDone }: { action: Action; article: ArticleWithStock; onDone: (article: ArticleWithStock, message: string) => void }) {
   const [locations, setLocations] = useState<Location[]>();
   const [from, setFrom] = useState(String(article.stock[0]?.location_id ?? ''));
   const [to, setTo] = useState('');
@@ -78,12 +89,16 @@ function StockForm({ action, article, onDone }: { action: Action; article: Artic
     }
     const path = `/api/articles/${article.id}/stock`;
     const location_id = Number(from);
+    const code = (id: string) => locations?.find((l) => String(l.id) === id)?.code;
     if (action === 'move') {
-      onDone(await post(`${path}/move`, { from_location_id: location_id, to_location_id: Number(to), quantity: n, reason }));
+      onDone(await post(`${path}/move`, { from_location_id: location_id, to_location_id: Number(to), quantity: n, reason }), `Klart. ${n} flyttade från ${code(from)} till ${code(to)}.`);
     } else if (action === 'count') {
-      onDone(await post(`${path}/count`, { location_id, quantity: n, reason }));
+      onDone(await post(`${path}/count`, { location_id, quantity: n, reason }), `Klart. Antalet på ${code(from)} är nu ${n}.`);
     } else {
-      onDone(await post(`${path}/adjust`, { location_id, delta: action === 'in' ? n : -n, reason }));
+      onDone(
+        await post(`${path}/adjust`, { location_id, delta: action === 'in' ? n : -n, reason }),
+        action === 'in' ? `Klart. ${n} intagna på ${code(from)}.` : `Klart. ${n} uttagna från ${code(from)}.`,
+      );
     }
   }
 
@@ -91,6 +106,7 @@ function StockForm({ action, article, onDone }: { action: Action; article: Artic
   if (locations.length === 0) return <p>Lägg först upp en lagerplats under Lagerplatser.</p>;
   return (
     <form className="stock-form" onSubmit={submit(save)}>
+      <p>{actions[action].explanation}</p>
       <div className="columns">
         <LocationSelect
           label={action === 'move' ? 'Från' : 'Lagerplats'}
@@ -103,7 +119,7 @@ function StockForm({ action, article, onDone }: { action: Action; article: Artic
         )}
         <TextField label={actions[action].quantity} value={quantity} onChange={setQuantity} inputMode="numeric" required />
       </div>
-      <TextField label="Anledning" value={reason} onChange={setReason} hint="Frivilligt. Syns i historiken." />
+      <TextField label="Anledning" value={reason} onChange={setReason} hint="Frivilligt, till exempel Service. Syns i historiken." />
       <ErrorText>{error}</ErrorText>
       <button className="button" disabled={busy}>{actions[action].label}</button>
     </form>

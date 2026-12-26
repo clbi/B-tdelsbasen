@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { post, put, type ClientState } from './api';
+import { Help } from './Tip';
 import { ErrorText, TextField, useAction } from './ui';
 
 export function ChooseServer({ current, onDone }: { current: string; onDone: (state: ClientState) => void }) {
@@ -24,7 +25,13 @@ export function Login(props: { server: string; version?: string; onDone: (state:
     <main className="start">
       <div>
         <h1>Båtdelsbasen</h1>
-        <p>{busy ? 'Fortsätt i webbläsaren och kom sedan tillbaka hit.' : 'Du loggar in med din passkey i webbläsaren.'}</p>
+        <p>
+          {busy ? 'Fortsätt i webbläsaren och kom sedan tillbaka hit.' : 'Webbläsaren öppnas, och där loggar du in med ansikte, fingeravtryck eller PIN-kod.'}{' '}
+          <Help about="Inloggning">
+            Inloggningen kallas passkey och ersätter lösenord. Du skapar den en gång, med länken du får av en kollega. Har du ingen
+            länk ber du en kollega om en. Den finns under Personal.
+          </Help>
+        </p>
         <ErrorText>{error}</ErrorText>
         <button className="button" type="button" disabled={busy} autoFocus onClick={() => run(async () => props.onDone(await post<ClientState>('/client/login')))}>
           {busy ? 'Väntar på webbläsaren…' : 'Logga in'}
