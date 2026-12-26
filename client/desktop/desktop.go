@@ -28,6 +28,7 @@ type Settings interface {
 type App struct {
 	settings    Settings
 	openBrowser func(url string) error
+	drives      func() ([]Drive, error)
 	proxy       http.Handler
 	assets      http.Handler
 
@@ -37,7 +38,8 @@ type App struct {
 	cancelLogin context.CancelFunc
 }
 
-func New(settings Settings, assets fs.FS, openBrowser func(url string) error) (*App, error) {
+// New takes drives to find the USB drives that are plugged in. See Drives.
+func New(settings Settings, assets fs.FS, openBrowser func(url string) error, drives func() ([]Drive, error)) (*App, error) {
 	server, token, err := settings.Load()
 	if err != nil {
 		return nil, err
@@ -45,6 +47,7 @@ func New(settings Settings, assets fs.FS, openBrowser func(url string) error) (*
 	a := &App{
 		settings:    settings,
 		openBrowser: openBrowser,
+		drives:      drives,
 		token:       token,
 		assets:      http.FileServerFS(assets),
 		cancelLogin: func() {},
@@ -91,6 +94,10 @@ func (a *App) serveClient(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	case "POST /client/logout":
 		a.logout(w, r)
+	case "GET /client/drives":
+		a.listDrives(w)
+	case "POST /client/backup":
+		a.backup(w, r)
 	default:
 		http.NotFound(w, r)
 	}

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { on } from 'node:events';
-import { mkdtempSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -11,11 +11,13 @@ import { chromium } from 'playwright';
 
 const root = join(import.meta.dirname, '../..');
 const bin = mkdtempSync(join(tmpdir(), 'batdelar-'));
+const usb = join(bin, 'usb');
 const env = {
   ...process.env,
   PUBLIC_URL: 'http://localhost:8071',
   LISTEN_ADDR: '127.0.0.1:8071',
   CLIENT_ADDR: '127.0.0.1:8072',
+  USB_DIR: usb,
 };
 execFileSync('go', ['build', '-o', join(bin, 'api'), './cmd/api'], { cwd: root });
 execFileSync('go', ['build', '-o', join(bin, 'client'), '.'], { cwd: join(root, 'client') });
@@ -27,6 +29,16 @@ const client = spawn(join(bin, 'client'), { env, stdio: ['ignore', 'pipe', 'inhe
 const clientLines = on(createInterface({ input: client.stdout }), 'line');
 const nextLine = async () => (await clientLines.next()).value[0];
 const browser = await chromium.launch();
+
+// Restores to a schema of its own, where bo is only found if the backup had that account.
+function restoreElsewhere(file) {
+  const url = new URL(env.DATABASE_URL);
+  execFileSync('psql', [env.DATABASE_URL, '-qc', 'create schema restored']);
+  url.searchParams.set('search_path', 'restored');
+  const restored = { ...env, DATABASE_URL: url.href };
+  execFileSync(join(bin, 'api'), ['restore', '-file', file], { env: restored });
+  assert.match(execFileSync(join(bin, 'api'), ['invite', '-username', 'bo'], { env: restored, encoding: 'utf8' }), /register#/);
+}
 
 try {
   await nextLine();
@@ -119,6 +131,21 @@ try {
   await button('Lägg till').click();
   assert.match(await field('Engångslänk').inputValue(), /^http:\/\/localhost:8071\/register#/);
   await shot('staff');
+
+  await button('Backup').click();
+  await page.getByText('Inget USB-minne hittat än.').waitFor();
+  assert.equal(await button('Spara backup').isDisabled(), true);
+  await shot('backup-empty');
+  mkdirSync(usb);
+  await page.getByText('Hittade USB-minne').waitFor();
+  await button('Spara backup').click();
+  await page.getByText('Backupen är klar.', { exact: true }).waitFor();
+  await shot('backup');
+  const [backup, ...others] = readdirSync(usb);
+  assert.deepEqual(others, []);
+  restoreElsewhere(join(usb, backup));
+  rmSync(usb, { recursive: true });
+  await page.getByText('Inget USB-minne hittat än.').waitFor();
 
   await button('Logga ut').click();
   await button('Logga in').waitFor();

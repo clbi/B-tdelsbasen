@@ -21,7 +21,7 @@ func main() {
 	var app *application.App
 	ui, err := desktop.New(desktop.UserSettings{Dir: dir}, assets(), func(url string) error {
 		return app.Browser.OpenURL(url)
-	})
+	}, desktop.Drives)
 	if err != nil {
 		log.Fatal(err)
 	}

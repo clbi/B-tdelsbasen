@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { get, LOGGED_OUT, post, type ClientState, type User } from './api';
 import { Articles } from './Articles';
+import { Backup } from './Backup';
 import { Locations } from './Locations';
 import { Staff } from './Staff';
 import { ChooseServer, Login } from './Start';
 import { ErrorText, useAction } from './ui';
 
-const pages = { articles: 'Artiklar', locations: 'Lagerplatser', staff: 'Personal' };
+const pages = { articles: 'Artiklar', locations: 'Lagerplatser', staff: 'Personal', backup: 'Backup' };
 type Page = keyof typeof pages;
 
 export function App() {
@@ -75,6 +76,7 @@ function Register({ onLoggedOut }: { onLoggedOut: () => void }) {
       {page === 'articles' && <Articles />}
       {page === 'locations' && <Locations />}
       {page === 'staff' && <Staff />}
+      {page === 'backup' && <Backup />}
     </div>
   );
 }

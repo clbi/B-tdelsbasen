@@ -51,3 +51,7 @@ cd .. && API_URL=http://localhost:8080 go run .
 ```
 
 `client/e2e/flow.mjs` provar hela flödet mot ett riktigt API och en tom databas i `DATABASE_URL`. `client/e2e/windows.mjs` provar programmet på Windows.
+
+## Backup
+
+Se [Backup](backup.md) för hur kopian på USB-minnet fungerar och hur den läses tillbaka.

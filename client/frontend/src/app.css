@@ -61,6 +61,25 @@ td .link + .link { margin-left: 16px; }
 .inline-form .field { flex: 1; min-width: 160px; }
 .inline-form .error { flex-basis: 100%; }
 
+.lead { max-width: 640px; }
+.steps { counter-reset: step; list-style: none; margin: 32px 0; padding: 0; max-width: 640px; }
+.steps li { counter-increment: step; position: relative; display: grid; justify-items: start; gap: 12px; padding: 0 0 32px 56px; }
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: var(--navy);
+  color: var(--on-navy);
+  font-weight: 700;
+}
+.steps h2 { line-height: 36px; }
+.steps .notice { margin: 0; }
+.page > .section { max-width: 640px; }
+
 .notice { display: grid; gap: 16px; margin-bottom: 24px; padding: 16px; border-left: 4px solid var(--highlight); background: var(--surface-alt); }
 .error { color: var(--danger); font-weight: 600; }
 .shell > .error { padding: 16px 24px 0; }
