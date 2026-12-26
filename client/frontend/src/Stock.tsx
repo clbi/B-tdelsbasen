@@ -5,8 +5,8 @@ import { Help, TipButton } from './Tip';
 import { ErrorText, Field, TextField, useAction } from './ui';
 
 const actions = {
-  in: { label: 'Ta in', quantity: 'Antal', explanation: 'När det har kommit en leverans. Antalet läggs till det som redan finns på platsen.' },
-  out: { label: 'Ta ut', quantity: 'Antal', explanation: 'När du har använt eller sålt en del. Antalet dras från platsen.' },
+  in: { label: 'Lägg till', quantity: 'Antal', explanation: 'När det har kommit en leverans. Antalet läggs till det som redan finns på platsen.' },
+  out: { label: 'Ta bort', quantity: 'Antal', explanation: 'När du har använt eller sålt en del. Antalet dras från lagerplatsen. Artikeln finns kvar i registret.' },
   move: { label: 'Flytta', quantity: 'Antal', explanation: 'När delar byter plats, till exempel från hyllan till bussen. Totalen ändras inte.' },
   count: { label: 'Räkna', quantity: 'Antal som finns på platsen', explanation: 'När du har räknat på hyllan. Det du skriver ersätter det gamla antalet på platsen.' },
 };
@@ -21,7 +21,7 @@ export function Stock({ article, onChanged }: { article: ArticleWithStock; onCha
         <h3>I lager: {article.total_quantity}</h3>
         <Help about="I lager">Antalet på alla lagerplatser tillsammans. Listan visar hur många som ligger på varje plats.</Help>
       </div>
-      {article.stock.length === 0 && <p>Inga i lager än. Tryck på Ta in när du lägger delar på en hylla.</p>}
+      {article.stock.length === 0 && <p>Inga i lager än. Tryck på Lägg till när du lägger delar på en hylla.</p>}
       {article.stock.length > 0 && (
         <ul className="stock">
           {article.stock.map((s) => (
@@ -97,7 +97,7 @@ function StockForm({ action, article, onDone }: { action: Action; article: Artic
     } else {
       onDone(
         await post(`${path}/adjust`, { location_id, delta: action === 'in' ? n : -n, reason }),
-        action === 'in' ? `Klart. ${n} intagna på ${code(from)}.` : `Klart. ${n} uttagna från ${code(from)}.`,
+        action === 'in' ? `Klart. ${n} tillagda på ${code(from)}.` : `Klart. ${n} borttagna från ${code(from)}.`,
       );
     }
   }

@@ -166,7 +166,8 @@ th .help { margin-left: 4px; }
   .split:has(> .panel) > .list { visibility: hidden; }
   .panel { position: fixed; inset: 0; z-index: 1; width: auto; border: 0; }
   .panel-head { position: sticky; top: -16px; z-index: 1; margin: -16px -16px 0; padding: 16px; background: var(--surface-alt); border-bottom: 1px solid var(--line); }
-  .panel .section > .actions .button { flex: 1; }
+  /* The four stock buttons make two rows of two. */
+  .panel .section > .actions .button { flex: 1 1 40%; }
   .stock-form .button { justify-self: stretch; }
 
   /* Every row becomes a block with the name first. */

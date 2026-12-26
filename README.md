@@ -10,7 +10,7 @@ Kunden står på bryggan och undrar om du har en impeller hemma. Med Båtdelsbas
 
 - **Du hittar delen.** Sök på nummer, namn, märke eller vad den passar till.
 - **Du vet var den ligger.** Hyllan, källaren eller servicebussen. Samma del kan ligga på flera ställen.
-- **Du vet hur många som finns.** Saldot ändras när någon tar ut eller lägger in.
+- **Du vet hur många som finns.** Saldot ändras när någon lägger till eller tar bort.
 - **Du ser vad som har hänt.** Varje ändring sparas med namn och tid.
 - **Alla har samma lista.** Verkstaden och kontoret tittar i samma register.
 
@@ -30,26 +30,26 @@ Tryck på **Ny artikel** och fyll i nummer och namn. Resten kan du fylla i när 
 
 ![Lista med reservdelar, antal i lager och pris.](docs/bilder/register.png)
 
-### 3. Ta ut när du tar
+### 3. Ändra antalet när du tar en del
 
 Klicka på delen och välj en av fyra knappar:
 
 | Knapp | När du använder den |
 | --- | --- |
-| **Ta in** | Det har kommit en leverans. |
-| **Ta ut** | Du har använt eller sålt en del. |
+| **Lägg till** | Det har kommit en leverans. |
+| **Ta bort** | Du har använt eller sålt en del. Bara antalet på platsen minskar, artikeln finns kvar i registret. |
 | **Flytta** | Delen byter plats, till exempel från hyllan till bussen. |
 | **Räkna** | Du har räknat på hyllan och vill rätta antalet. |
 
-<img src="docs/bilder/ta-ut.png" width="430" alt="Ta ut en impeller ur servicebussen, med anledningen Service, kundbåt.">
+<img src="docs/bilder/ta-bort.png" width="430" alt="Ta bort en impeller från servicebussen, med anledningen Service, kundbåt.">
 
-Du kan inte ta ut fler än det finns. Då säger programmet till.
+Du kan inte ta bort fler än det finns. Då säger programmet till.
 
 ### 4. Se vart delarna tog vägen
 
 Under **Historik** ser du vem som tog vad, när och varför. Anledningen är frivillig att skriva.
 
-<img src="docs/bilder/historik.png" width="430" alt="Historik för en impeller med intag, uttag och flytt.">
+<img src="docs/bilder/historik.png" width="430" alt="Historik för en impeller där antal har lagts till, tagits bort och flyttats.">
 
 ### 5. Sätt pris och välj vad kunderna ska få se
 
@@ -71,9 +71,9 @@ Bredvid det som kan vara oklart sitter ett **?**. Håll musen över det eller tr
 
 ## Ta med det i fickan
 
-Registret finns också i webbläsaren, på telefon, surfplatta eller dator. Du kan söka och ta ut delar medan du står vid hyllan. Du loggar in med ansikte, fingeravtryck eller PIN-kod även där.
+Registret finns också i webbläsaren, på telefon, surfplatta eller dator. Du kan söka och ändra antal medan du står vid hyllan. Du loggar in med ansikte, fingeravtryck eller PIN-kod även där.
 
-<img src="docs/bilder/mobil-lista.png" width="260" alt="Listan med delar på en telefon, med antal och pris."> <img src="docs/bilder/mobil-ta-in.png" width="260" alt="Ta in fem impellrar på en telefon.">
+<img src="docs/bilder/mobil-lista.png" width="260" alt="Listan med delar på en telefon, med antal och pris."> <img src="docs/bilder/mobil-lagg-till.png" width="260" alt="Lägg till fem impellrar på en telefon.">
 
 Telefonen behöver en egen länk första gången. Tryck på **Länk till ny enhet** vid ditt namn under **Personal** och öppna länken på telefonen.
 

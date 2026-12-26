@@ -85,11 +85,11 @@ try {
     await panel.waitFor({ state: 'detached' });
   }
   await button('IMP-501').click();
-  await button('Ta in', panel).click();
+  await button('Lägg till', panel).click();
   await panel.getByLabel('Lagerplats').selectOption({ label: 'A1, Hylla vid dörren' });
   await field('Antal', panel).fill('5');
   await look('take-in');
-  await panel.locator('form').getByRole('button', { name: 'Ta in' }).click();
+  await panel.locator('form').getByRole('button', { name: 'Lägg till' }).click();
   await panel.getByText('I lager: 5').waitFor();
   await look('article');
 

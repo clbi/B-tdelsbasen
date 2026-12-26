@@ -118,13 +118,13 @@ try {
   await button('Lägg upp artikel').click();
   await panel.getByText('I lager: 0').waitFor();
 
-  await button('Ta in', panel).click();
+  await button('Lägg till', panel).click();
   await panel.getByLabel('Lagerplats').selectOption({ label: 'A1, Hylla vid dörren' });
   await field('Antal', panel).fill('5');
   await field('Anledning', panel).fill('Inleverans');
-  await panel.locator('form').getByRole('button', { name: 'Ta in' }).click();
+  await panel.locator('form').getByRole('button', { name: 'Lägg till' }).click();
   await panel.getByText('I lager: 5').waitFor();
-  await panel.getByText('Klart. 5 intagna på A1.').waitFor();
+  await panel.getByText('Klart. 5 tillagda på A1.').waitFor();
 
   await button('Flytta', panel).hover();
   await tip.getByText('Totalen ändras inte.').waitFor();
