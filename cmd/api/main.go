@@ -1,8 +1,8 @@
-// Command api serves the register. "api adduser" creates a staff account.
+// Command api serves the register. "api adduser" creates a staff account, and
+// "api invite" makes a link for adding a passkey to an account that exists.
 package main
 
 import (
-	"bufio"
 	"context"
 	"errors"
 	"flag"
@@ -11,10 +11,10 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	"strings"
 	"syscall"
 	"time"
 
+	"github.com/clbi/B-tdelsbasen/internal/auth"
 	"github.com/clbi/B-tdelsbasen/internal/httpapi"
 	"github.com/clbi/B-tdelsbasen/internal/store"
 )
@@ -38,23 +38,33 @@ func run(ctx context.Context, args []string) error {
 		return err
 	}
 	defer s.Close()
+	publicURL := os.Getenv("PUBLIC_URL")
+	if publicURL == "" {
+		publicURL = "http://localhost:8080"
+	}
+	au, err := auth.New(s, publicURL)
+	if err != nil {
+		return err
+	}
 	switch {
 	case len(args) == 0:
-		return serve(ctx, s)
+		return serve(ctx, s, au)
 	case args[0] == "adduser":
-		return addUser(ctx, s, args[1:])
+		return addUser(ctx, s, au, args[1:])
+	case args[0] == "invite":
+		return invite(ctx, s, au, args[1:])
 	}
 	return fmt.Errorf("unknown command %q", args[0])
 }
 
-func serve(ctx context.Context, s *store.Store) error {
+func serve(ctx context.Context, s *store.Store, au *auth.Auth) error {
 	addr := os.Getenv("LISTEN_ADDR")
 	if addr == "" {
 		addr = "127.0.0.1:8080"
 	}
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           httpapi.New(s),
+		Handler:           httpapi.New(s, au),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      30 * time.Second,
@@ -73,9 +83,9 @@ func serve(ctx context.Context, s *store.Store) error {
 	return srv.Shutdown(shutdownCtx)
 }
 
-func addUser(ctx context.Context, s *store.Store, args []string) error {
+func addUser(ctx context.Context, s *store.Store, au *auth.Auth, args []string) error {
 	flags := flag.NewFlagSet("adduser", flag.ContinueOnError)
-	username := flags.String("username", "", "what the person logs in with")
+	username := flags.String("username", "", "short name for the account")
 	name := flags.String("name", "", "the name shown in the stock history")
 	if err := flags.Parse(args); err != nil {
 		return err
@@ -83,16 +93,38 @@ func addUser(ctx context.Context, s *store.Store, args []string) error {
 	if *username == "" || *name == "" {
 		return errors.New("-username and -name are required")
 	}
-	// Read from stdin, so that the password doesn't end up in the shell history.
-	fmt.Fprint(os.Stderr, "Password: ")
-	line, err := bufio.NewReader(os.Stdin).ReadString('\n')
-	if err != nil && line == "" {
-		return fmt.Errorf("read password: %w", err)
-	}
-	u, err := s.CreateUser(ctx, *username, *name, strings.TrimRight(line, "\r\n"))
+	u, err := s.CreateUser(ctx, *username, *name)
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(os.Stderr, "\nCreated %s\n", u.Username)
+	return printInvite(ctx, au, u)
+}
+
+func invite(ctx context.Context, s *store.Store, au *auth.Auth, args []string) error {
+	flags := flag.NewFlagSet("invite", flag.ContinueOnError)
+	username := flags.String("username", "", "the account to add a passkey to")
+	reset := flags.Bool("reset", false, "first remove the account's passkeys and log it out everywhere")
+	if err := flags.Parse(args); err != nil {
+		return err
+	}
+	u, err := s.UserByUsername(ctx, *username)
+	if err != nil {
+		return fmt.Errorf("user %q: %w", *username, err)
+	}
+	if *reset {
+		if err := s.ResetUser(ctx, u.ID); err != nil {
+			return err
+		}
+	}
+	return printInvite(ctx, au, u)
+}
+
+func printInvite(ctx context.Context, au *auth.Auth, u store.User) error {
+	link, err := au.Invite(ctx, u.ID)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintf(os.Stderr, "%s can create a passkey here. The link works once, within 24 hours:\n", u.Name)
+	fmt.Println(link)
 	return nil
 }

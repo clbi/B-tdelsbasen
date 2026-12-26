@@ -1,0 +1,94 @@
+const button = document.getElementById('go');
+const status = document.getElementById('status');
+
+const messages = {
+  invalid_invite: 'Länken har redan använts eller är för gammal. Be en kollega om en ny.',
+  login_failed: 'Din passkey godkändes inte. Försök igen, eller be en kollega om en ny länk.',
+};
+
+async function post(path, body) {
+  const res = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (res.status === 204) return null;
+  const data = await res.json();
+  if (!res.ok) throw Object.assign(new Error(data.message), { code: data.code });
+  return data;
+}
+
+function explain(err) {
+  if (messages[err.code]) return messages[err.code];
+  if (err.name === 'NotAllowedError') return 'Det avbröts eller tog för lång tid. Försök igen.';
+  if (err.name === 'InvalidStateError') return 'Den här enheten har redan en passkey för ditt konto.';
+  return 'Något gick fel. Försök igen om en stund.';
+}
+
+async function register() {
+  const invite = location.hash.slice(1);
+  const { id, options } = await post('/api/passkeys/register/begin', { invite });
+  const credential = await navigator.credentials.create({
+    publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(options),
+  });
+  await post('/api/passkeys/register/finish', { invite, ceremony_id: id, credential: credential.toJSON() });
+  button.hidden = true;
+  status.textContent = 'Klart. Nu kan du logga in från programmet på din dator.';
+}
+
+async function login({ port, state, challenge }) {
+  const { id, options } = await post('/api/passkeys/login/begin', {});
+  const credential = await navigator.credentials.get({
+    publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(options),
+  });
+  const { code } = await post('/api/passkeys/login/finish', {
+    ceremony_id: id,
+    credential: credential.toJSON(),
+    code_challenge: challenge,
+  });
+  button.hidden = true;
+  status.textContent = 'Du är inloggad och kan gå tillbaka till programmet.';
+  // Always this computer, so that a crafted link can't send the code elsewhere.
+  location.assign(`http://127.0.0.1:${port}/callback?${new URLSearchParams({ code, state })}`);
+}
+
+// loginRequest returns what the program put in the address, or null if the page was opened by hand.
+function loginRequest() {
+  const params = new URLSearchParams(location.search);
+  const port = Number(params.get('port'));
+  const state = params.get('state');
+  const challenge = params.get('code_challenge');
+  if (!Number.isInteger(port) || port < 1024 || port > 65535 || !state || !challenge) return null;
+  return { port, state, challenge };
+}
+
+function start(action) {
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    status.textContent = '';
+    try {
+      await action();
+    } catch (err) {
+      console.error(err);
+      status.textContent = explain(err);
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
+function refuse(message) {
+  button.hidden = true;
+  status.textContent = message;
+}
+
+if (!window.PublicKeyCredential?.parseCreationOptionsFromJSON) {
+  refuse('Webbläsaren stöder inte passkeys. Uppdatera den, eller använd Edge eller Chrome.');
+} else if (document.body.dataset.page === 'register') {
+  if (location.hash.length > 1) start(register);
+  else refuse('Länken är inte komplett. Öppna hela länken du fick.');
+} else {
+  const request = loginRequest();
+  if (request) start(() => login(request));
+  else refuse('Öppna Båtdelsbasen på datorn och välj Logga in där.');
+}

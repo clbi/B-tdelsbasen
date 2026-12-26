@@ -12,7 +12,20 @@ go run ./cmd/api adduser -username anna -name "Anna Ek"
 go run ./cmd/api
 ```
 
+`adduser` skriver ut en länk där personen skapar sin passkey. Länken fungerar en gång, inom 24 timmar. `go run ./cmd/api invite -username anna` ger en ny länk för en till enhet. Lägg till `-reset` om en enhet är borttappad, så slutar allt gammalt att gälla.
+
 API:t lyssnar på `127.0.0.1:8080`. Sätt `LISTEN_ADDR` för en annan adress.
+
+`PUBLIC_URL` är adressen som personalen når API:t på, till exempel `https://register.example.se`. Utan den används `http://localhost:8080`. Passkeys gäller bara för den domän de skapades på, så bestäm adressen innan personalen skapar sina.
+
+## Logga in från Windowsklienten
+
+Passkeys hör till en webbadress, så klienten loggar in genom webbläsaren:
+
+1. Klienten börjar lyssna på en ledig port på `127.0.0.1` och skapar ett slumpat `code_verifier` och `state` (PKCE, RFC 7636).
+2. Den öppnar `PUBLIC_URL/login?port=…&state=…&code_challenge=…` i webbläsaren. `code_challenge` är SHA-256 av `code_verifier` i base64url.
+3. Efter inloggningen skickas webbläsaren till `http://127.0.0.1:PORT/callback?code=…&state=…`. Klienten kontrollerar `state`.
+4. Klienten skickar `code` och `code_verifier` till `POST /api/sessions` och får en token tillbaka.
 
 ## Köra testerna
 

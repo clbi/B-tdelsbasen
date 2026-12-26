@@ -13,18 +13,19 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/clbi/B-tdelsbasen/internal/auth"
 	"github.com/clbi/B-tdelsbasen/internal/httpapi"
 	"github.com/clbi/B-tdelsbasen/internal/store"
 	"github.com/jackc/pgx/v5"
 )
-
-const password = "ett långt lösenord"
 
 type client struct {
 	t     *testing.T
 	url   string
 	token string
 	store *store.Store
+	// The device that anna's passkey is on.
+	device *device
 }
 
 // newClient serves the API on an empty schema of its own, logged in as "anna".
@@ -61,16 +62,24 @@ func newClient(t *testing.T) *client {
 		t.Fatal(err)
 	}
 	t.Cleanup(s.Close)
-	if _, err := s.CreateUser(ctx, "Anna", "Anna Ek", password); err != nil {
+	au, err := auth.New(s, publicURL)
+	if err != nil {
 		t.Fatal(err)
 	}
-	srv := httptest.NewServer(httpapi.New(s))
+	anna, err := s.CreateUser(ctx, "Anna", "Anna Ek")
+	if err != nil {
+		t.Fatal(err)
+	}
+	link, err := au.Invite(ctx, anna.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(httpapi.New(s, au))
 	t.Cleanup(srv.Close)
 
 	c := &client{t: t, url: srv.URL, store: s}
-	var login struct{ Token string }
-	c.do("POST", "/api/login", m{"username": "anna", "password": password}, 200, &login)
-	c.token = login.Token
+	c.device = c.register(link)
+	c.token = c.login(c.device)
 	return c
 }
 
@@ -139,20 +148,6 @@ func (c *client) location(code string) (id int64) {
 	return l.ID
 }
 
-func TestLogin(t *testing.T) {
-	c := newClient(t)
-	var me struct{ Username, Name string }
-	c.do("GET", "/api/me", nil, 200, &me)
-	if me.Username != "anna" || me.Name != "Anna Ek" {
-		t.Fatalf("got %+v", me)
-	}
-	c.fails("POST", "/api/login", m{"username": "anna", "password": "fel"}, 401, "bad_credentials")
-	c.fails("POST", "/api/login", m{"username": "bertil", "password": password}, 401, "bad_credentials")
-
-	c.do("POST", "/api/logout", nil, 204, nil)
-	c.fails("GET", "/api/me", nil, 401, "not_logged_in")
-}
-
 func TestRegisterRequiresLogin(t *testing.T) {
 	c := newClient(t)
 	c.token = ""
@@ -160,16 +155,10 @@ func TestRegisterRequiresLogin(t *testing.T) {
 		{"GET", "/api/articles"}, {"POST", "/api/articles"}, {"GET", "/api/articles/1"}, {"PUT", "/api/articles/1"},
 		{"GET", "/api/articles/1/movements"}, {"POST", "/api/articles/1/stock/adjust"},
 		{"POST", "/api/articles/1/stock/count"}, {"POST", "/api/articles/1/stock/move"},
+		{"GET", "/api/users"}, {"POST", "/api/users"}, {"POST", "/api/users/1/invite"}, {"POST", "/api/users/1/reset"},
 		{"GET", "/api/locations"}, {"POST", "/api/locations"}, {"PUT", "/api/locations/1"},
 	} {
 		c.fails(r[0], r[1], nil, 401, "not_logged_in")
-	}
-}
-
-func TestShortPasswordIsRefused(t *testing.T) {
-	c := newClient(t)
-	if _, err := c.store.CreateUser(context.Background(), "kort", "Kort", "123456789"); err == nil {
-		t.Fatal("want an error")
 	}
 }
 
