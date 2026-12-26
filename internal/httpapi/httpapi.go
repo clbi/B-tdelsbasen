@@ -74,6 +74,7 @@ func New(s *store.Store, au *auth.Auth) http.Handler {
 
 	staff("GET /api/backup", a.backup)
 	staff("GET /api/export", a.export)
+	a.addBrowserVersion(mux)
 	return mux
 }
 

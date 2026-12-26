@@ -8,6 +8,7 @@ package auth
 
 import (
 	"context"
+	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/base64"
@@ -16,6 +17,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/url"
+	"strings"
 	"time"
 
 	"github.com/go-webauthn/webauthn/protocol"
@@ -23,6 +25,9 @@ import (
 
 	"github.com/clbi/B-tdelsbasen/internal/store"
 )
+
+// WebPath is where the browser version of the register is.
+const WebPath = "/stmarin"
 
 const (
 	inviteLifetime   = 24 * time.Hour
@@ -71,6 +76,9 @@ func New(s *store.Store, publicURL string) (*Auth, error) {
 	return &Auth{s, w, publicURL, domain}, nil
 }
 
+// HTTPS is false only for development on localhost.
+func (a *Auth) HTTPS() bool { return strings.HasPrefix(a.publicURL, "https:") }
+
 // Invite returns a link where the user can add a passkey. It works once.
 func (a *Auth) Invite(ctx context.Context, userID int64) (string, error) {
 	token, err := a.store.CreateToken(ctx, "invite", &userID, nil, inviteLifetime)
@@ -78,7 +86,7 @@ func (a *Auth) Invite(ctx context.Context, userID int64) (string, error) {
 		return "", err
 	}
 	// After the #, so that the token isn't sent to the server and logged on the way.
-	return a.publicURL + "/register#" + token, nil
+	return a.publicURL + WebPath + "/register#" + token, nil
 }
 
 // Ceremony is what the browser needs to use or create a passkey. ID goes back
@@ -190,6 +198,19 @@ func (a *Auth) StartSession(ctx context.Context, code, verifier string) (token s
 		err = ErrLoginFailed
 	}
 	return token, u, err
+}
+
+// Login is for the browser version, which uses the passkey itself and needs no
+// code: it goes from the passkey's answer to a session token in one step.
+func (a *Auth) Login(ctx context.Context, ceremonyID string, response []byte) (token string, err error) {
+	verifier := rand.Text() + rand.Text()
+	sum := sha256.Sum256([]byte(verifier))
+	code, err := a.FinishLogin(ctx, ceremonyID, response, base64.RawURLEncoding.EncodeToString(sum[:]))
+	if err != nil {
+		return "", err
+	}
+	token, _, err = a.StartSession(ctx, code, verifier)
+	return token, err
 }
 
 // takeCeremony makes every challenge work once, whether or not the attempt succeeds.

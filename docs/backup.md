@@ -15,6 +15,8 @@ Klienten hittar minnen som Windows räknar som flyttbara. Externa hårddiskar vi
 
 En ny tabell i databasen måste skrivas in i `internal/store/backup.go`, antingen som en del av backupen eller som undantagen. Annars går testerna inte igenom.
 
+Webbversionen kan inte se USB-minnen eller spara av sig själv. Där finns i stället **Hämta backup**, som laddar ner samma fil. Den påverkar inte klientens påminnelser.
+
 ## Läsa tillbaka
 
 Återläsningen kräver en tom databas och skriver aldrig över ett register.

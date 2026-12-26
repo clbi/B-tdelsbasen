@@ -60,6 +60,21 @@ cd .. && API_URL=http://localhost:8080 go run .
 
 `client/e2e/flow.mjs` provar hela flödet mot ett riktigt API och en tom databas i `DATABASE_URL`. `client/e2e/windows.mjs` provar programmet på Windows.
 
+## Webbversionen
+
+Samma gränssnitt körs i webbläsaren under `PUBLIC_URL/stmarin/`, anpassat för mobil. API:t serverar det, så inget mer behöver startas. Filerna byggs in i programmet, så bygg gränssnittet före API:t:
+
+```sh
+cd client/frontend && npm ci && npm run build:web
+cd ../.. && go build -o bin/api ./cmd/api
+```
+
+Allt webbversionen behöver ligger under `/stmarin`, även API-anropen (`/stmarin/api/…`) och engångslänkarna. En proxy framför måste släppa igenom det. Windowsklienten använder dessutom `/login`, `/auth.js`, `/auth.css`, `/healthz` och `/api/`. Sökvägen står i `auth.WebPath` i Go, i `client/frontend/vite.config.ts` och i `internal/httpapi/web/register.html`.
+
+Inloggningen sker med passkey direkt på sidan. Sessionen ligger i en kaka som skript inte kan läsa och som bara skickas till `/stmarin`. Anrop som andra webbplatser startar nekas.
+
+I gränssnittets kod är `WEB` i `api.ts` sann i webbversionen. Regler för små skärmar ligger sist i `app.css`. `client/e2e/web.mjs` provar hela flödet i mobilstorlek mot en tom databas i `DATABASE_URL`.
+
 ## Backup
 
 Se [Backup](backup.md) för hur kopian på USB-minnet fungerar och hur den läses tillbaka.
