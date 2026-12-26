@@ -57,11 +57,11 @@ func picture(t *testing.T, width int) []byte {
 func TestCatalogueShowsOnlyWhatCustomersMaySee(t *testing.T) {
 	c := newClient(t)
 	hidden := c.article("HID-1", "Impeller hemlig")
-	in := m{"article_number": "IMP-1", "name": "Impeller", "price_ore": 34900, "purchase_price_ore": 12345, "visible_on_web": true}
+	in := m{"article_number": "IMP-1", "name": "Impeller", "price_ore": 34900, "purchase_price_ore": 1234567, "visible_on_web": true}
 	var shown article
 	c.do("POST", "/api/articles", in, 201, &shown)
 	shelf := c.location("Hemlig hylla")
-	c.do("POST", "/api/articles/"+itoa(shown.ID)+"/stock/adjust", m{"location_id": shelf, "delta": 77}, 200, nil)
+	c.do("POST", "/api/articles/"+itoa(shown.ID)+"/stock/adjust", m{"location_id": shelf, "delta": 7777777}, 200, nil)
 	for _, id := range []int64{hidden.ID, shown.ID} {
 		if got := c.upload(id, picture(t, 20)); got != 200 {
 			t.Fatalf("upload: got %d", got)
@@ -75,7 +75,8 @@ func TestCatalogueShowsOnlyWhatCustomersMaySee(t *testing.T) {
 		if res.StatusCode != 200 || !strings.Contains(body, "IMP-1") || !strings.Contains(body, `"in_stock":true`) {
 			t.Fatalf("%s: got %s %s", path, res.Status, body)
 		}
-		for _, secret := range []string{"HID-1", "12345", "77", "purchase", "ylla"} {
+		// The numbers are longer than any in a timestamp, so they are not found there by chance.
+		for _, secret := range []string{"HID-1", "1234567", "7777777", "purchase", "ylla"} {
 			if strings.Contains(body, secret) {
 				t.Errorf("%s reveals %q: %s", path, secret, body)
 			}
