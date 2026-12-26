@@ -19,6 +19,7 @@ func (a *api) addCatalogue(mux *http.ServeMux) {
 	local.HandleFunc("GET /api/articles", a.withoutUser(a.searchCatalogue))
 	local.HandleFunc("GET /api/articles/{id}", a.withoutUser(a.catalogueArticle))
 	local.HandleFunc("GET /api/articles/{id}/image", a.withoutUser(a.catalogueImage))
+	local.HandleFunc("POST /api/articles/{id}/inquiries", a.withoutUser(a.createInquiry))
 	local.Handle("GET /", app)
 	// Every article has an address of its own, which the app reads.
 	local.HandleFunc("GET /{id}", func(w http.ResponseWriter, r *http.Request) {

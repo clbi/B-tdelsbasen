@@ -29,7 +29,7 @@ export function History({ article }: { article: ArticleWithStock }) {
     <section className="section" aria-label="Historik">
       <div className="with-help">
         <h3>Historik</h3>
-        <Help about="Historik">Allt som har tagits in, tagits ut, flyttats eller räknats, med det senaste först. +5 betyder att fem kom till, -2 att två försvann. Efter ”nu” står hur många som blev kvar på platsen.</Help>
+        <Help about="Historik">Alla antal som har lagts till, minskats, flyttats eller räknats, med det senaste först. +5 betyder att fem kom till, -2 att två försvann. Efter ”nu” står hur många som blev kvar på platsen.</Help>
       </div>
       <ErrorText>{error}</ErrorText>
       {movements.length === 0 && !error && <p className="hint">Saldot har inte ändrats än.</p>}
@@ -40,7 +40,7 @@ export function History({ article }: { article: ArticleWithStock }) {
             <span>
               {m.location_code}, nu {m.quantity_after}
               <span className="hint">
-                {[kinds[m.kind] || (m.delta > 0 ? 'Intaget' : 'Uttaget'), m.reason, m.user_name, formatTime(m.created_at)].filter(Boolean).join(' · ')}
+                {[kinds[m.kind] || (m.delta > 0 ? 'Tillagt' : 'Minskat'), m.reason, m.user_name, formatTime(m.created_at)].filter(Boolean).join(' · ')}
               </span>
             </span>
           </li>

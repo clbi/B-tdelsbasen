@@ -10,7 +10,7 @@ Kunden står på bryggan och undrar om du har en impeller hemma. Med Båtdelsbas
 
 - **Du hittar delen.** Sök på nummer, namn, märke eller vad den passar till.
 - **Du vet var den ligger.** Hyllan, källaren eller servicebussen. Samma del kan ligga på flera ställen.
-- **Du vet hur många som finns.** Saldot ändras när någon tar ut eller lägger in.
+- **Du vet hur många som finns.** Saldot ändras när någon lägger till eller minskar.
 - **Du ser vad som har hänt.** Varje ändring sparas med namn och tid.
 - **Alla har samma lista.** Verkstaden och kontoret tittar i samma register.
 
@@ -30,26 +30,26 @@ Tryck på **Ny artikel** och fyll i nummer och namn. Resten kan du fylla i när 
 
 ![Lista med reservdelar, antal i lager och pris.](docs/bilder/register.png)
 
-### 3. Ta ut när du tar
+### 3. Ändra antalet när du tar en del
 
 Klicka på delen och välj en av fyra knappar:
 
 | Knapp | När du använder den |
 | --- | --- |
-| **Ta in** | Det har kommit en leverans. |
-| **Ta ut** | Du har använt eller sålt en del. |
+| **Lägg till** | Det har kommit en leverans. |
+| **Minska antal** | Du har använt eller sålt en del. |
 | **Flytta** | Delen byter plats, till exempel från hyllan till bussen. |
 | **Räkna** | Du har räknat på hyllan och vill rätta antalet. |
 
-<img src="docs/bilder/ta-ut.png" width="430" alt="Ta ut en impeller ur servicebussen, med anledningen Service, kundbåt.">
+<img src="docs/bilder/minska-antal.png" width="430" alt="Minska antalet impellrar i servicebussen, med anledningen Service, kundbåt.">
 
-Du kan inte ta ut fler än det finns. Då säger programmet till.
+Du kan inte minska med fler än det finns. Då säger programmet till.
 
 ### 4. Se vart delarna tog vägen
 
 Under **Historik** ser du vem som tog vad, när och varför. Anledningen är frivillig att skriva.
 
-<img src="docs/bilder/historik.png" width="430" alt="Historik för en impeller med intag, uttag och flytt.">
+<img src="docs/bilder/historik.png" width="430" alt="Historik för en impeller där antal har lagts till, minskats och flyttats.">
 
 ### 5. Sätt pris och välj vad kunderna ska få se
 
@@ -61,7 +61,15 @@ Kunden ser bild, namn, nummer, märke, beskrivning, pris och om delen finns i la
 
 <img src="docs/bilder/pris.png" width="430" alt="Pris, inköpspris och krysset Syns på webben.">
 
-### 6. Ta med listan till Excel
+### 6. Svara kunderna
+
+Kunden kan skicka en förfrågan om en del. Den hamnar under **Förfrågningar**, och siffran i menyn visar hur många som är nya. Ring eller mejla kunden och tryck på **Markera besvarad**, så vet kollegorna att det är gjort.
+
+<img src="docs/bilder/forfragningar.png" width="260" alt="En förfrågan om en impeller, med kundens fråga och telefonnummer.">
+
+Inget reserveras och kunden betalar inget på webben.
+
+### 7. Ta med listan till Excel
 
 Tryck på **Exportera till Excel** ovanför listan. Du får en fil med alla delar, deras platser, antal och priser. Den är bra när du ska skriva ut en inventeringslista eller skicka något till bokföringen. Inköpspriserna är med, så tänk på vem du skickar den till.
 
@@ -71,13 +79,13 @@ Det du ändrar i filen ändras inte i registret.
 
 Bredvid det som kan vara oklart sitter ett **?**. Håll musen över det eller tryck på det, så får du en kort förklaring. Håller du musen över en knapp ser du vad den gör.
 
-<img src="docs/bilder/tooltip.png" width="430" alt="Förklaring till knappen Flytta: när delar byter plats, till exempel från hyllan till bussen.">
+<img src="docs/bilder/tooltip.png" width="430" alt="Förklaring till knappen Räkna: det du skriver ersätter det gamla antalet på platsen.">
 
 ## Ta med det i fickan
 
-Registret finns också i webbläsaren, på telefon, surfplatta eller dator. Du kan söka, ta ut delar och fota dem medan du står vid hyllan. Du loggar in med ansikte, fingeravtryck eller PIN-kod även där.
+Registret finns också i webbläsaren, på telefon, surfplatta eller dator. Du kan söka, ändra antal och fota delar medan du står vid hyllan. Du loggar in med ansikte, fingeravtryck eller PIN-kod även där.
 
-<img src="docs/bilder/mobil-lista.png" width="260" alt="Listan med delar på en telefon, med antal och pris."> <img src="docs/bilder/mobil-ta-in.png" width="260" alt="Ta in fem impellrar på en telefon.">
+<img src="docs/bilder/mobil-lista.png" width="260" alt="Listan med delar på en telefon, med antal och pris."> <img src="docs/bilder/mobil-lagg-till.png" width="260" alt="Lägg till fem impellrar på en telefon.">
 
 Telefonen behöver en egen länk första gången. Tryck på **Länk till ny enhet** vid ditt namn under **Personal** och öppna länken på telefonen.
 
@@ -121,10 +129,10 @@ Nej, det sköter sig självt. En ny version hämtas i bakgrunden och installeras
 | Registret i webbläsaren, anpassat för mobil | Byggt |
 | Bilder på delarna | Byggt |
 | Katalog där kunder söker och ser delar | Byggt |
-| Kunder skickar förfrågningar från katalogen | Kommer |
+| Kunder skickar förfrågningar från katalogen | Byggt |
 | Start på riktigt hos firman | Kommer |
 
-Kunderna kommer att kunna fråga om en del på hemsidan, men inte betala där.
+Kunderna kan fråga om en del på webben, men inte betala där.
 
 Delarna, märkena och priserna på bilderna är påhittade.
 
