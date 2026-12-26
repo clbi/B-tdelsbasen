@@ -11,7 +11,8 @@ export type Article = {
   image_updated_at: string | null;
 };
 
-const base = `${import.meta.env.BASE_URL}api`;
+/** Also in internal/httpapi/catalogue.go. */
+const base = '/delar/api';
 
 export class ApiError extends Error {
   constructor(readonly code: string) {

@@ -14,7 +14,7 @@ const subscribe = (changed: () => void) => {
 
 export type Route = { article?: number; query: string };
 
-/** /delar/12 is an article and /delar/?q=impeller a search. */
+/** /12 is an article and /?q=impeller a search. */
 export function useRoute(): Route {
   const url = new URL(useSyncExternalStore(subscribe, () => location.href));
   return { article: Number(url.pathname.slice(base.length)) || undefined, query: url.searchParams.get('q') ?? '' };
