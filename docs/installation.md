@@ -5,7 +5,7 @@ Det tar ungefär fem minuter. Gör det en gång på varje dator. Sedan uppdatera
 **Ha det här framme innan du börjar:**
 
 - En dator med Windows 10 eller 11 som är ansluten till internet.
-- **Din personliga länk.** En kollega skapar den under **Personal** i programmet. Den fungerar en gång, inom 24 timmar.
+- **Din personliga länk.** En kollega skapar den under **Inställningar**, **Personal** i programmet. Den fungerar en gång, inom 24 timmar.
 
 Du behöver inte vara administratör på datorn.
 
@@ -81,7 +81,7 @@ Vilken version du har står på inloggningssidan. Är du redan inloggad pekar du
 | Det finns ingen knapp som heter **Kör ändå** | Klicka på **Mer information** först. |
 | **Smart appkontroll** blockerar programmet | Den finns på vissa datorer med Windows 11 och kan inte släppa igenom ett enskilt program. Prata med den som sköter era datorer innan ni stänger av den. Den finns i **Windows-säkerhet**, under **App- och webbläsarkontroll**. |
 | **Servern går inte att nå** | Kontrollera att datorn har internet och att adressen är rättstavad. |
-| **Länken har redan använts eller är för gammal** | Be en kollega om en ny länk under **Personal**. |
+| **Länken har redan använts eller är för gammal** | Be en kollega om en ny länk under **Inställningar**, **Personal**. |
 | Windows vill inte skapa någon passkey | Datorn behöver en PIN-kod. Skapa en i Windows under **Inställningar**, **Konton**, **Inloggningsalternativ**. Öppna sedan länken igen. |
 | Du har fått en ny dator | Installera från steg 1. Be en kollega om en ny länk till dig. |
 

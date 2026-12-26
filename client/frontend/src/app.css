@@ -14,7 +14,8 @@
 .top button:hover { background: rgb(242 242 242 / 0.08); }
 .top button:focus-visible { outline-offset: -3px; }
 .top button[aria-current] { border-bottom-color: var(--accent); font-weight: 600; }
-.top .me { align-self: center; color: rgb(242 242 242 / 0.75); }
+.top .me { align-self: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgb(242 242 242 / 0.75); }
+.top button { flex: none; white-space: nowrap; }
 
 .split { flex: 1; min-height: 0; display: flex; }
 .list { flex: 1; min-width: 0; overflow: auto; padding: 24px; }
@@ -142,6 +143,13 @@ th .help { margin-left: 4px; }
 .mail-form { display: grid; gap: 16px; margin: 24px 0; }
 .page > .section { max-width: 640px; }
 
+.settings { max-width: 640px; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.settings button { display: flex; flex-wrap: wrap; width: 100%; padding: 16px 32px 16px 12px; position: relative; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; cursor: pointer; }
+.settings button:hover { background: var(--surface-alt); }
+.settings button > * { flex-basis: 100%; }
+.settings button::after { content: "›"; position: absolute; right: 12px; top: 50%; translate: 0 -50%; color: var(--muted); font-size: 24px; line-height: 1; }
+.account { display: none; align-items: center; justify-content: space-between; gap: 16px; max-width: 640px; margin-top: 24px; overflow-wrap: anywhere; }
+
 .notice { display: grid; gap: 16px; margin-bottom: 24px; padding: 16px; border-left: 4px solid var(--highlight); background: var(--surface-alt); }
 .backup-warning { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 12px 24px; background: var(--highlight); }
 .backup-warning .link { color: var(--ink); }
@@ -172,17 +180,21 @@ th .help { margin-left: 4px; }
   .link { min-height: 44px; }
 }
 
-/* The menu gets a row of its own when it no longer fits beside the name. */
-@media (max-width: 1080px) {
-  .top { flex-wrap: wrap; gap: 0 12px; padding: 0 16px; }
-  .top .brand { flex: 1; }
-  .top nav { order: 1; flex: 0 0 100%; flex-wrap: wrap; }
-  .top nav button { flex: 1 1 auto; }
-  .top button { padding: 12px 4px 9px; }
+/* Who is logged in moves to Inställningar when it no longer fits beside the menu. */
+@media (max-width: 1000px) {
+  .top .me, .top .logout { display: none; }
+  .account { display: flex; }
 }
 
 /* Phones, and tablets held upright. */
 @media (max-width: 860px) {
+  /* The menu gets a row of its own, with Inställningar beside the name above it. */
+  .top { flex-wrap: wrap; gap: 0 12px; padding: 0 12px; }
+  .top .brand { flex: 1; padding-left: 4px; }
+  .top nav { order: 1; flex: 0 0 100%; flex-wrap: wrap; }
+  .top nav button { flex: 1 1 auto; }
+  .top button { padding: 12px 4px 9px; }
+
   .list, .page, .panel { padding: 16px; }
   .toolbar { gap: 12px; }
   .toolbar input { flex: 1 1 320px; }
@@ -217,4 +229,9 @@ th .help { margin-left: 4px; }
 
   .start { padding: 16px; }
   .start > * { padding: 24px; }
+}
+
+/* The four pages stay on one row, also with a number after Förfrågningar. */
+@media (max-width: 400px) {
+  .top nav button { padding-inline: 2px; font-size: 14px; }
 }

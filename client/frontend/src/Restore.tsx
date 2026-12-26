@@ -36,7 +36,7 @@ export function Restore({ drive }: { drive?: Drive }) {
       <p>Använd det här om registret har försvunnit eller blivit fel. Då byts hela registret ut mot en kopia från USB-minnet.</p>
       <p className="hint">
         Har servern gått sönder? Be den som sköter servern att starta en ny och lägga upp ett konto åt dig. Logga in och läs sedan
-        tillbaka kopian här. Dina kolleger får nya länkar under Personal.
+        tillbaka kopian här. Dina kolleger får nya länkar under Inställningar, Personal.
       </p>
       {!backups && (
         <div className="actions">

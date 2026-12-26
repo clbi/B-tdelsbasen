@@ -9,6 +9,9 @@ import { ErrorText, hasMouse } from './ui';
 
 const PAGE_SIZE = 50;
 
+/** The long hint in the search field is cut off on a phone. */
+const narrow = matchMedia('(max-width: 860px)').matches;
+
 export function Articles() {
   const [query, setQuery] = useState('');
   const [articles, setArticles] = useState<Article[]>();
@@ -53,7 +56,7 @@ export function Articles() {
           <input
             type="search"
             aria-label="Sök artikel"
-            placeholder="Sök på nummer, benämning, märke eller vad den passar till"
+            placeholder={narrow ? 'Sök nummer, namn eller märke' : 'Sök på nummer, benämning, märke eller vad den passar till'}
             value={query}
             autoFocus={hasMouse}
             onChange={(e) => setQuery(e.target.value)}

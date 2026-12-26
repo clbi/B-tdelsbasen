@@ -30,7 +30,7 @@ export function WebLogin({ onDone }: { onDone: () => void }) {
               {busy ? 'Väntar på din passkey…' : 'Logga in'}
             </button>
             <p className="server">
-              Första gången på den här enheten? Be en kollega om en länk. Den finns under Personal, Länk till ny enhet.
+              Första gången på den här enheten? Be en kollega om en länk. Den finns under Inställningar, Personal, Länk till ny enhet.
             </p>
           </>
         ) : (

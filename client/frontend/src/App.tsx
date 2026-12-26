@@ -6,6 +6,7 @@ import { Inquiries } from './Inquiries';
 import { Locations } from './Locations';
 import { Mail } from './Mail';
 import { go, useRoute } from './route';
+import { Settings } from './Settings';
 import { Staff } from './Staff';
 import { ChooseServer, Login } from './Start';
 import { Statistics } from './Statistics';
@@ -19,12 +20,15 @@ const pages = {
   articles: { label: 'Artiklar', tip: 'Sök delar, se var de ligger och ändra antal och pris.' },
   locations: { label: 'Lagerplatser', tip: 'Hyllor, lådor och andra ställen där delar ligger.' },
   inquiries: { label: 'Förfrågningar', tip: 'Frågor från kunder på webben. Siffran visar hur många som är nya.' },
-  mail: { label: 'Mejl', tip: 'Få ett mejl när en kund skickar en förfrågan.' },
   statistics: { label: 'Statistik', tip: 'Vad lagret är värt och vad ni har sålt för.' },
+  mail: { label: 'Mejl', tip: 'Få ett mejl när en kund skickar en förfrågan.' },
   staff: { label: 'Personal', tip: 'Vilka som kan logga in. Här lägger du till en kollega.' },
   backup: { label: 'Backup', tip: WEB ? 'Hämta en kopia av hela registret som en fil.' : 'Spara en kopia av hela registret på ett USB-minne.' },
 };
 type Page = keyof typeof pages;
+/** Used every day, so always in the menu. The rest is under Inställningar. */
+const daily: Page[] = ['articles', 'locations', 'inquiries', 'statistics'];
+const settings: Page[] = ['mail', 'staff', 'backup'];
 
 export function App() {
   const [state, setState] = useState<ClientState>();
@@ -59,7 +63,7 @@ export function App() {
 
 function Register({ version, onLoggedOut }: { version?: string; onLoggedOut: () => void }) {
   const [first = ''] = useRoute();
-  const page = first in pages ? (first as Page) : 'articles';
+  const page = first in pages || first === 'settings' ? (first as Page | 'settings') : 'articles';
   const [me, setMe] = useState<User>();
   const [newInquiries, setNewInquiries] = useState(0);
   const { error, run } = useAction();
@@ -79,24 +83,35 @@ function Register({ version, onLoggedOut }: { version?: string; onLoggedOut: () 
     // Once: the session belongs to one person.
   }, []);
 
+  const logout = () => run(async () => {
+    await post('/client/logout');
+    onLoggedOut();
+  });
+
   return (
     <div className="shell">
       <header className="top">
         <strong className="brand" title={version && `Version ${version}`}>Båtdelsbasen</strong>
         <nav aria-label="Huvudmeny">
-          {(Object.keys(pages) as Page[]).map((key) => (
+          {daily.map((key) => (
             <TipButton key={key} tip={pages[key].tip} aria-current={page === key ? 'page' : undefined} onClick={() => go(key)}>
               {pages[key].label}{key === 'inquiries' && newInquiries > 0 && ` (${newInquiries})`}
             </TipButton>
           ))}
         </nav>
+        <TipButton
+          tip="Mejl, personal och backup."
+          className="to-settings"
+          aria-current={page === 'settings' ? 'page' : settings.includes(page) ? 'true' : undefined}
+          onClick={() => go('settings')}
+        >
+          Inställningar
+        </TipButton>
         <span className="me">{me?.name}</span>
         <TipButton
           tip="Loggar ut dig från den här datorn. Inget i registret ändras."
-          onClick={() => run(async () => {
-            await post('/client/logout');
-            onLoggedOut();
-          })}
+          className="logout"
+          onClick={logout}
         >
           Logga ut
         </TipButton>
@@ -107,6 +122,7 @@ function Register({ version, onLoggedOut }: { version?: string; onLoggedOut: () 
       {page === 'articles' && <Articles />}
       {page === 'locations' && <Locations />}
       {page === 'inquiries' && <Inquiries onChanged={countInquiries} />}
+      {page === 'settings' && <Settings items={settings.map((key) => ({ page: key, ...pages[key] }))} name={me?.name} onLogout={logout} />}
       {page === 'mail' && <Mail />}
       {page === 'statistics' && <Statistics />}
       {page === 'staff' && <Staff />}

@@ -1,6 +1,6 @@
 # Backup
 
-Personalen sparar en kopia av registret på ett USB-minne under **Backup** i Windowsklienten. Servern tar ingen egen backup, så USB-minnet är den enda kopian.
+Personalen sparar en kopia av registret på ett USB-minne under **Inställningar**, **Backup** i Windowsklienten. Servern tar ingen egen backup, så USB-minnet är den enda kopian.
 
 ## Så fungerar det
 
@@ -21,7 +21,7 @@ Webbversionen kan inte se USB-minnen eller spara av sig själv. Där finns i st�
 
 ## Läsa tillbaka
 
-Personalen läser tillbaka en kopia i Windowsklienten under **Backup**, **Välj en backup**. Klienten sparar först registret som det är på samma minne, så att det går att ångra. Sedan skickar den kopian till `POST /api/restore`, som byter ut allt eller inget.
+Personalen läser tillbaka en kopia i Windowsklienten under **Inställningar**, **Backup**, **Välj en backup**. Klienten sparar först registret som det är på samma minne, så att det går att ångra. Sedan skickar den kopian till `POST /api/restore`, som byter ut allt eller inget.
 
 Konton tas aldrig bort eller ändras av en återläsning, så alla som kan logga in kan det även efteråt. Konton som bara finns i kopian läggs till utan passkey och matchas på kortnamn. Databasanvändaren måste få skapa scheman i databasen, eftersom kopian först läses in i ett tillfälligt schema.
 
@@ -36,4 +36,4 @@ go run ./cmd/api restore -file "Batdelsbasen 2026-12-26 14.05.00.zip"
 go run ./cmd/api invite -username anna
 ```
 
-Den sista raden ger en länk där Anna skapar en ny passkey. Sedan kan Anna bjuda in de andra under **Personal**. En kopia från en äldre version av programmet går också att läsa tillbaka.
+Den sista raden ger en länk där Anna skapar en ny passkey. Sedan kan Anna bjuda in de andra under **Inställningar**, **Personal**. En kopia från en äldre version av programmet går också att läsa tillbaka.
