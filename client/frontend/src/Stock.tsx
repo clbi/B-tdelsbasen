@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
-import { get, post, type ArticleWithStock, type Location } from './api';
-import { textToQuantity } from './format';
+import { get, post, type ArticleWithStock, type Location, type Outcome } from './api';
+import { formatPrice, priceToText, textToPrice, textToQuantity } from './format';
 import { Help, TipButton } from './Tip';
 import { ErrorText, Field, TextField, useAction } from './ui';
 
 const actions = {
   in: { label: 'Lägg till', quantity: 'Antal', explanation: 'När det har kommit en leverans. Antalet läggs till det som redan finns på platsen.' },
-  out: { label: 'Minska antal', quantity: 'Antal', explanation: 'När du har använt eller sålt en del. Antalet på lagerplatsen blir så många färre.' },
+  out: { label: 'Minska antal', quantity: 'Antal', explanation: 'När en del är såld eller slängd. Delar som du använder i ett jobb åt en kund räknas som sålda.' },
   move: { label: 'Flytta', quantity: 'Antal', explanation: 'När delar byter plats, till exempel från hyllan till bussen. Totalen ändras inte.' },
   count: { label: 'Räkna', quantity: 'Antal som finns på platsen', explanation: 'När du har räknat på hyllan. Det du skriver ersätter det gamla antalet på platsen.' },
 };
 type Action = keyof typeof actions;
+
+const outcomes: Record<Outcome, string> = { sold: 'Såld', scrapped: 'Slängd' };
 
 export function Stock({ article, onChanged }: { article: ArticleWithStock; onChanged: (article: ArticleWithStock) => void }) {
   const [action, setAction] = useState<Action>();
@@ -71,6 +73,8 @@ function StockForm({ action, article, onDone }: { action: Action; article: Artic
   const [from, setFrom] = useState(String(article.stock[0]?.location_id ?? ''));
   const [to, setTo] = useState('');
   const [quantity, setQuantity] = useState('');
+  const [outcome, setOutcome] = useState<Outcome>();
+  const [price, setPrice] = useState(priceToText(article.price_ore));
   const [reason, setReason] = useState('');
   const { busy, error, setError, run, submit } = useAction();
 
@@ -94,10 +98,22 @@ function StockForm({ action, article, onDone }: { action: Action; article: Artic
       onDone(await post(`${path}/move`, { from_location_id: location_id, to_location_id: Number(to), quantity: n, reason }), `Klart. ${n} flyttade från ${code(from)} till ${code(to)}.`);
     } else if (action === 'count') {
       onDone(await post(`${path}/count`, { location_id, quantity: n, reason }), `Klart. Antalet på ${code(from)} är nu ${n}.`);
+    } else if (action === 'in') {
+      onDone(await post(`${path}/adjust`, { location_id, delta: n, reason }), `Klart. ${n} tillagda på ${code(from)}.`);
+    } else if (outcome === 'sold') {
+      const price_ore = textToPrice(price);
+      if (price_ore === undefined) {
+        setError('Skriv priset i kronor, till exempel 349,50.');
+        return;
+      }
+      onDone(
+        await post(`${path}/remove`, { location_id, quantity: n, outcome, price_ore, reason }),
+        `Klart. ${n} ${n === 1 ? 'såld' : 'sålda'} från ${code(from)}${price_ore === null ? '' : ` för ${formatPrice(n * price_ore)}`}.`,
+      );
     } else {
       onDone(
-        await post(`${path}/adjust`, { location_id, delta: action === 'in' ? n : -n, reason }),
-        action === 'in' ? `Klart. ${n} tillagda på ${code(from)}.` : `Klart. Antalet på ${code(from)} minskades med ${n}.`,
+        await post(`${path}/remove`, { location_id, quantity: n, outcome, reason }),
+        `Klart. ${n} ${n === 1 ? 'slängd' : 'slängda'} från ${code(from)}.`,
       );
     }
   }
@@ -119,6 +135,28 @@ function StockForm({ action, article, onDone }: { action: Action; article: Artic
         )}
         <TextField label={actions[action].quantity} value={quantity} onChange={setQuantity} inputMode="numeric" required />
       </div>
+      {action === 'out' && (
+        <fieldset className="choice">
+          <legend>Vad hände?</legend>
+          {(Object.keys(outcomes) as Outcome[]).map((key) => (
+            <label key={key} className="check">
+              <input type="radio" name="outcome" required checked={outcome === key} onChange={() => setOutcome(key)} />
+              {outcomes[key]}
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {action === 'out' && outcome === 'sold' && (
+        <TextField
+          label="Pris per styck, kr"
+          value={price}
+          onChange={setPrice}
+          help="Det kunden betalade för en del, med moms. Ändra om du gav rabatt. Artikelns eget pris påverkas inte."
+          hint={article.price_ore === null ? 'Artikeln har inget pris. Lämnar du tomt räknas försäljningen inte med i summan under Statistik.' : undefined}
+          required={article.price_ore !== null}
+          inputMode="decimal"
+        />
+      )}
       <TextField label="Anledning" value={reason} onChange={setReason} hint="Frivilligt, till exempel Service. Syns i historiken." />
       <ErrorText>{error}</ErrorText>
       <button className="button" disabled={busy}>{actions[action].label}</button>

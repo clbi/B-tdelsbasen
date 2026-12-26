@@ -95,8 +95,15 @@ try {
   await panel.getByText('I lager: 5').waitFor();
   await button('Minska antal', panel).click();
   await field('Antal', panel).fill('1');
+  await field('Slängd', panel).check();
+  assert.equal(await field('Pris per styck, kr', panel).count(), 0);
+  await field('Såld', panel).check();
+  assert.equal(await field('Pris per styck, kr', panel).inputValue(), '349,50');
+  await field('Pris per styck, kr', panel).fill('300');
+  await look('sell');
   await panel.locator('form').getByRole('button', { name: 'Minska antal' }).click();
-  await panel.getByText('Klart. Antalet på A1 minskades med 1.').waitFor();
+  await panel.getByText(/Klart\. 1 såld från A1 för 300,00\skr\./).waitFor();
+  await panel.getByText(/Sålt för 300,00\skr styck/).waitFor();
   await panel.getByText('I lager: 4').waitFor();
   await look('article');
 
@@ -135,6 +142,12 @@ try {
   await panel.getByText('I lager: 4').waitFor();
   await button('Stäng', panel).click();
 
+  await button('Statistik').click();
+  await page.getByRole('region', { name: 'Lagervärde' }).getByText(/1.398,00\skr/).waitFor(); // 4 × 349,50
+  await page.getByRole('region', { name: 'Försäljning' }).getByRole('row', { name: /300,00\skr/ }).waitFor();
+  await page.getByRole('region', { name: 'Sålt och slängt' }).getByRole('row', { name: /Impeller 6-blad.*Såld.*Anna Ek/ }).waitFor();
+  await look('statistics');
+
   await button('Personal').click();
   await button('Länk till ny enhet').click();
   assert.match(await field('Engångslänk').inputValue(), /^http:\/\/localhost:8074\/stmarin\/register#/);
@@ -152,7 +165,7 @@ try {
   assert.equal(await page.evaluate(() => document.cookie), '', 'scripts can read the session');
   // Tablets and computers get the same app.
   await button('Artiklar').click();
-  for (const [name, width] of [['tablet', 820], ['computer', 1280]]) {
+  for (const [name, width] of [['tablet', 820], ['small-window', 900], ['computer', 1280]]) {
     await page.setViewportSize({ width, height: 800 });
     await page.getByRole('row', { name: /IMP-501/ }).waitFor();
     await look(name);
@@ -208,7 +221,7 @@ try {
   await page.getByText('Besvarad', { exact: true }).waitFor();
   await button('Förfrågningar').waitFor(); // without a number
   await button('Impeller 6-blad').click();
-  await panel.getByText('I lager: 5').waitFor();
+  await panel.getByText('I lager: 4').waitFor();
   await button('Stäng', panel).click();
 
   await button('Logga ut').click();

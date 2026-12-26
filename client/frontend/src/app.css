@@ -85,6 +85,9 @@ th .help { margin-left: 4px; }
 .field label { font-size: 13px; font-weight: 600; }
 .hint { display: block; font-size: 13px; color: var(--muted); }
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+.choice { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0; padding: 0; border: 0; }
+.choice legend { margin-bottom: 4px; padding: 0; font-size: 13px; font-weight: 600; }
+.choice input { width: 20px; min-height: 20px; margin: 0; accent-color: var(--accent-dark); }
 .check { display: flex; align-items: center; gap: 12px; cursor: pointer; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .stock-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -107,6 +110,13 @@ th .help { margin-left: 4px; }
 .inquiries a { color: var(--accent-dark); }
 .inquiry-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; overflow-wrap: anywhere; }
 .message { white-space: pre-line; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 0; }
+.tiles div { padding: 16px; border: 1px solid var(--line); }
+.tiles dt { font-size: 13px; font-weight: 600; }
+.tiles dd { margin: 0; }
+.tiles .figure { font-size: 24px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+.page > .section.statistics { max-width: none; }
 
 .inline-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
 .inline-form .field { flex: 1; min-width: 160px; }
@@ -156,20 +166,23 @@ th .help { margin-left: 4px; }
 @media (pointer: coarse) {
   /* Below 16px, iPhones zoom in on the field. */
   input, select, textarea { min-height: 48px; font-size: 16px; }
-  input[type="checkbox"] { width: 24px; min-height: 24px; }
+  input[type="checkbox"], input[type="radio"] { width: 24px; min-height: 24px; }
   .check { min-height: 48px; }
   .button, .panel .actions .button { min-height: 48px; }
   .link { min-height: 44px; }
 }
 
-/* Phones, and tablets held upright. */
-@media (max-width: 860px) {
+/* The menu gets a row of its own when it no longer fits beside the name. */
+@media (max-width: 1080px) {
   .top { flex-wrap: wrap; gap: 0 12px; padding: 0 16px; }
   .top .brand { flex: 1; }
   .top nav { order: 1; flex: 0 0 100%; flex-wrap: wrap; }
   .top nav button { flex: 1 1 auto; }
   .top button { padding: 12px 4px 9px; }
+}
 
+/* Phones, and tablets held upright. */
+@media (max-width: 860px) {
   .list, .page, .panel { padding: 16px; }
   .toolbar { gap: 12px; }
   .toolbar input { flex: 1 1 320px; }
