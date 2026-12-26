@@ -4,6 +4,7 @@ import { ArticlePanel } from './ArticlePanel';
 import { ExportButton } from './Export';
 import { formatPrice } from './format';
 import { go, goInstead, useRoute } from './route';
+import { Help, TipButton } from './Tip';
 import { ErrorText, hasMouse } from './ui';
 
 const PAGE_SIZE = 50;
@@ -57,13 +58,28 @@ export function Articles() {
             autoFocus={hasMouse}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <button type="button" className="button" onClick={() => go('articles/new')}>Ny artikel</button>
+          <TipButton tip="Lägg upp en del som inte finns i registret." className="button" onClick={() => go('articles/new')}>Ny artikel</TipButton>
           <ExportButton />
         </div>
         <ErrorText>{error}</ErrorText>
         {articles?.length === 0 && (
-          <p className="empty">{query.trim() ? 'Ingen artikel matchar sökningen.' : 'Registret är tomt. Lägg upp den första artikeln.'}</p>
+          query.trim() ? (
+            <div className="empty">
+              <p>Ingen artikel matchar sökningen. Prova färre ord eller bara en del av numret.</p>
+              <button type="button" className="button quiet" onClick={() => setQuery('')}>Rensa sökningen</button>
+            </div>
+          ) : (
+            <div className="empty">
+              <p>Registret är tomt. Så här kommer du igång:</p>
+              <ol>
+                <li>Lägg upp hyllor och lådor under Lagerplatser.</li>
+                <li>Tryck på Ny artikel här och fyll i nummer och benämning.</li>
+                <li>Tryck på Ta in på artikeln och skriv hur många som ligger på hyllan.</li>
+              </ol>
+            </div>
+          )
         )}
+        {!!articles?.length && <p className="list-hint">Välj en artikel för att se var den ligger och för att ta in eller ta ut.</p>}
         {!!articles?.length && (
           <table className="cards articles">
             <thead>
@@ -71,9 +87,9 @@ export function Articles() {
                 <th>Artikelnr</th>
                 <th>Benämning</th>
                 <th>Märke</th>
-                <th className="number">I lager</th>
-                <th className="number">Pris</th>
-                <th>Webben</th>
+                <th className="number">I lager <Help about="I lager">Antalet på alla lagerplatser tillsammans. Välj artikeln för att se hur många som ligger var.</Help></th>
+                <th className="number">Pris <Help about="Pris">Det kunden betalar, inklusive moms.</Help></th>
+                <th>Webben <Help about="Webben">Synlig betyder att kunder får se artikeln på hemsidan. Tomt betyder att bara personalen ser den.</Help></th>
               </tr>
             </thead>
             <tbody>

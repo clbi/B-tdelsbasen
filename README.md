@@ -63,6 +63,12 @@ Tryck på **Exportera till Excel** ovanför listan. Du får en fil med alla dela
 
 Det du ändrar i filen ändras inte i registret.
 
+### Osäker? Tryck på frågetecknet
+
+Bredvid det som kan vara oklart sitter ett **?**. Håll musen över det eller tryck på det, så får du en kort förklaring. Håller du musen över en knapp ser du vad den gör.
+
+<img src="docs/bilder/tooltip.png" width="430" alt="Förklaring till knappen Flytta: när delar byter plats, till exempel från hyllan till bussen.">
+
 ## Ta med det i fickan
 
 Registret finns också i webbläsaren, på telefon, surfplatta eller dator. Du kan söka och ta ut delar medan du står vid hyllan. Du loggar in med ansikte, fingeravtryck eller PIN-kod även där.

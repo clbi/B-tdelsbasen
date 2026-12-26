@@ -1,14 +1,19 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { explain } from './api';
+import { Help } from './Tip';
 
 /** Without a mouse, focus on a field brings up a keyboard that hides half the page. */
 export const hasMouse = matchMedia('(pointer: fine)').matches;
 
-export function Field({ label, hint, children }: { label: string; hint?: string; children: (id: string) => ReactNode }) {
+/** hint is always shown. help is a longer explanation behind a question mark. */
+export function Field({ label, hint, help, children }: { label: string; hint?: string; help?: string; children: (id: string) => ReactNode }) {
   const id = useId();
   return (
     <div className="field">
-      <label htmlFor={id}>{label}</label>
+      <div className="with-help">
+        <label htmlFor={id}>{label}</label>
+        {help && <Help about={label}>{help}</Help>}
+      </div>
       {children(id)}
       {hint && <span className="hint">{hint}</span>}
     </div>
@@ -20,12 +25,13 @@ export function TextField(props: {
   value: string;
   onChange: (value: string) => void;
   hint?: string;
+  help?: string;
   required?: boolean;
   autoFocus?: boolean;
   inputMode?: 'decimal' | 'numeric' | 'url';
 }) {
   return (
-    <Field label={props.label} hint={props.hint}>
+    <Field label={props.label} hint={props.hint} help={props.help}>
       {(id) => (
         <input
           id={id}

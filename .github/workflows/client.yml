@@ -87,9 +87,14 @@ jobs:
           Start-Process .\Batdelsbasen-installation.exe -ArgumentList /S -Wait
           $dir = "$env:LOCALAPPDATA\Programs\Batdelsbasen"
           $program = Start-Process "$dir\Batdelsbasen.exe" -PassThru
-          Start-Sleep 10
-          $program.Refresh()
-          if ($program.HasExited -or $program.MainWindowTitle -ne 'Båtdelsbasen') { throw "The window did not open: '$($program.MainWindowTitle)'" }
+          # The first start of WebView2 on a fresh computer can take a while.
+          $deadline = (Get-Date).AddSeconds(60)
+          do {
+            Start-Sleep 1
+            $program.Refresh()
+            if ($program.HasExited) { throw "The program stopped with exit code $($program.ExitCode)" }
+          } until ($program.MainWindowTitle -eq 'Båtdelsbasen' -or (Get-Date) -gt $deadline)
+          if ($program.MainWindowTitle -ne 'Båtdelsbasen') { throw "The window did not open: '$($program.MainWindowTitle)'" }
           $program.Kill()
           $program.WaitForExit()
           Start-Process "$dir\Avinstallera.exe" -ArgumentList /S, "_?=$dir" -Wait

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { get, post, type Invited, type User } from './api';
+import { Help, TipButton } from './Tip';
 import { ErrorText, TextField, useAction } from './ui';
 
 export function Staff() {
@@ -23,6 +24,7 @@ export function Staff() {
   return (
     <main className="page">
       <h1>Personal</h1>
+      <p className="lead">Alla här kan logga in och ändra i registret. När du lägger till en kollega får du en länk att skicka till personen.</p>
       <form
         className="inline-form"
         onSubmit={submit(async () => {
@@ -31,8 +33,9 @@ export function Staff() {
           setName('');
         })}
       >
-        <TextField label="Namn" value={name} onChange={setName} required />
-        <TextField label="Kortnamn" value={username} onChange={setUsername} required />
+        <h2>Ny kollega</h2>
+        <TextField label="Namn" value={name} onChange={setName} help="För- och efternamn. Det syns i historiken när personen ändrar något." required />
+        <TextField label="Kortnamn" value={username} onChange={setUsername} help="Ett kort namn på kontot, till exempel anna. Två personer kan inte ha samma." required />
         <button className="button" disabled={busy}>Lägg till</button>
       </form>
       <ErrorText>{error}</ErrorText>
@@ -50,7 +53,7 @@ export function Staff() {
       )}
       {!!users?.length && (
         <table className="cards">
-          <thead><tr><th>Namn</th><th>Kortnamn</th><th>Passkeys</th><th /></tr></thead>
+          <thead><tr><th>Namn</th><th>Kortnamn</th><th>Passkeys <Help about="Passkeys">En passkey är inloggningen med ansikte, fingeravtryck eller PIN-kod. Siffran visar hur många personen har skapat. ”Ingen än” betyder att länken inte har använts.</Help></th><th /></tr></thead>
           <tbody>
             {users.map((u) => (
               <tr key={u.id}>
@@ -58,8 +61,8 @@ export function Staff() {
                 <td data-label="Kortnamn">{u.username}</td>
                 <td data-label="Passkeys">{u.passkeys || 'Ingen än'}</td>
                 <td className="number">
-                  <button type="button" className="link" disabled={busy} onClick={() => run(invite(`/api/users/${u.id}/invite`))}>Länk till ny enhet</button>{' '}
-                  <button type="button" className="link" disabled={busy} onClick={() => setResetting(u)}>Tappad enhet</button>
+                  <TipButton tip="Ger en länk så att personen kan logga in från en dator eller telefon till. De gamla fortsätter att fungera." className="link" disabled={busy} onClick={() => run(invite(`/api/users/${u.id}/invite`))}>Länk till ny enhet</TipButton>{' '}
+                  <TipButton tip="Spärrar personens alla enheter och ger en ny länk. Du får bekräfta först." className="link" disabled={busy} onClick={() => setResetting(u)}>Tappad enhet</TipButton>
                 </td>
               </tr>
             ))}
