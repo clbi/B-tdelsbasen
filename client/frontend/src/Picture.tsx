@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type InputHTMLAttributes } from 'react';
 import { ApiError, imageURL, post, setImage, type ArticleWithStock } from './api';
 import { Help } from './Tip';
-import { ErrorText, useAction } from './ui';
+import { ErrorText, hasMouse, useAction } from './ui';
 
 const MAX_SIDE = 1000;
 const MAX_BYTES = 500_000; // the API refuses more
@@ -28,7 +28,8 @@ async function shrink(file: File): Promise<Blob> {
 }
 
 export function Picture({ article, onChanged }: { article: ArticleWithStock; onChanged: (article: ArticleWithStock) => void }) {
-  const input = useRef<HTMLInputElement>(null);
+  const camera = useRef<HTMLInputElement>(null);
+  const files = useRef<HTMLInputElement>(null);
   const [done, setDone] = useState('');
   const { busy, error, run } = useAction();
   const url = imageURL(article);
@@ -39,6 +40,17 @@ export function Picture({ article, onChanged }: { article: ArticleWithStock; onC
     setDone(message);
   });
 
+  const input: InputHTMLAttributes<HTMLInputElement> = {
+    type: 'file',
+    accept: 'image/*',
+    hidden: true, // the buttons open them
+    onChange: (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = ''; // so that the same file can be chosen again
+      if (file) void change(async () => setImage(article.id, await shrink(file)), 'Bilden är sparad.');
+    },
+  };
+
   return (
     <section className="section" aria-label="Bild">
       <div className="with-help">
@@ -47,25 +59,22 @@ export function Picture({ article, onChanged }: { article: ArticleWithStock; onC
       </div>
       {url ? <img className="picture" src={url} alt={article.name} /> : <p className="hint">Artikeln har ingen bild än.</p>}
       <div className="actions">
-        <input
-          ref={input}
-          className="file"
-          type="file"
-          accept="image/*"
-          aria-label="Välj bildfil"
-          tabIndex={-1}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            e.target.value = ''; // so that the same file can be chosen again
-            if (file) void change(async () => setImage(article.id, await shrink(file)), 'Bilden är sparad.');
-          }}
-        />
-        <button type="button" className="button quiet" disabled={busy} onClick={() => input.current?.click()}>
-          {busy ? 'Sparar' : url ? 'Byt bild' : 'Lägg till bild'}
+        {/* Two inputs, since many phones offer either the camera or the saved pictures, but not both. */}
+        <input {...input} ref={files} aria-label="Välj bildfil" />
+        {!hasMouse && (
+          <>
+            <input {...input} ref={camera} aria-label="Fotografera" capture="environment" />
+            <button type="button" className="button" disabled={busy} onClick={() => camera.current?.click()}>
+              {busy ? 'Sparar' : url ? 'Ta nytt foto' : 'Ta foto'}
+            </button>
+          </>
+        )}
+        <button type="button" className="button quiet" disabled={busy} onClick={() => files.current?.click()}>
+          {!hasMouse ? 'Välj bild' : busy ? 'Sparar' : url ? 'Byt bild' : 'Lägg till bild'}
         </button>
         {url && (
           <button type="button" className="button quiet" disabled={busy} onClick={() => change(() => post(`/api/articles/${article.id}/image/delete`), 'Bilden är borttagen.')}>
-            Ta bort bild
+            Ta bort bilden
           </button>
         )}
       </div>
