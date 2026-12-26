@@ -53,7 +53,7 @@ Under **Historik** ser du vem som tog vad, när och varför. Anledningen är fri
 
 ### 5. Sätt pris och välj vad kunderna ska få se
 
-Kryssa i **Syns på webben** på de delar som ska visas på hemsidan. Delen måste ha ett pris först. Lägg gärna till en bild med **Lägg till bild**, direkt från telefonens kamera om du vill.
+Kryssa i **Syns på webben** på de delar som ska visas på hemsidan. Delen måste ha ett pris först. Lägg gärna till en bild. På telefonen trycker du på **Ta foto** på artikeln, och på datorn på **Lägg till bild**.
 
 Kunden ser bild, namn, nummer, märke, beskrivning, pris och om delen finns i lager. Inköpspris, hylla och antal visas aldrig.
 
@@ -83,7 +83,7 @@ Bredvid det som kan vara oklart sitter ett **?**. Håll musen över det eller tr
 
 ## Ta med det i fickan
 
-Registret finns också i webbläsaren, på telefon, surfplatta eller dator. Du kan söka och ändra antal medan du står vid hyllan. Du loggar in med ansikte, fingeravtryck eller PIN-kod även där.
+Registret finns också i webbläsaren, på telefon, surfplatta eller dator. Du kan söka, ändra antal och fota delar medan du står vid hyllan. Du loggar in med ansikte, fingeravtryck eller PIN-kod även där.
 
 <img src="docs/bilder/mobil-lista.png" width="260" alt="Listan med delar på en telefon, med antal och pris."> <img src="docs/bilder/mobil-lagg-till.png" width="260" alt="Lägg till fem impellrar på en telefon.">
 

@@ -97,7 +97,6 @@ th .help { margin-left: 4px; }
 .history li { display: grid; grid-template-columns: 56px 1fr; padding: 8px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 
 .picture { width: 100%; max-height: 260px; object-fit: contain; border: 1px solid var(--line); background: #fff; }
-.file { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; opacity: 0; }
 
 .inquiries { display: grid; gap: 16px; margin: 0 0 24px; padding: 0; list-style: none; }
 .inquiries li { display: grid; gap: 8px; padding: 16px; border: 1px solid var(--line); border-left-width: 4px; }
