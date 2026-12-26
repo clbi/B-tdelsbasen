@@ -149,6 +149,9 @@ try {
   await panel.getByText('I lager: 4').waitFor();
   await button('Stäng', panel).click();
 
+  await button('Inställningar').click();
+  await page.getByText('Anna Ek').and(page.locator(':visible')).waitFor();
+  await look('settings');
   await button('Mejl').click();
   await page.getByText('Mejlen är inte inställda än.').waitFor();
   assert.equal(await field('API-nyckel från Resend').getAttribute('type'), 'password');
@@ -161,11 +164,13 @@ try {
   await page.getByRole('region', { name: 'Sålt och slängt' }).getByRole('row', { name: /Impeller 6-blad.*Såld.*Anna Ek/ }).waitFor();
   await look('statistics');
 
+  await button('Inställningar').click();
   await button('Personal').click();
   await button('Länk till ny enhet').click();
   assert.match(await field('Engångslänk').inputValue(), /^http:\/\/localhost:8074\/stmarin\/register#/);
   await look('staff');
 
+  await button('Inställningar').click();
   await button('Backup').click();
   const downloading = page.waitForEvent('download');
   await button('Hämta backup').click();
@@ -229,6 +234,8 @@ try {
   await button('Förfrågningar (1)').click();
   await page.getByText('Passar den en Tohatsu 9.8 från 2015?').waitFor();
   assert.equal(await page.getByRole('link', { name: '070-123 45 67' }).getAttribute('href'), 'tel:0701234567');
+  const rows = await page.getByRole('navigation').getByRole('button').evaluateAll((all) => all.map((e) => e.offsetTop));
+  assert.equal(new Set(rows).size, 1, 'the menu does not fit on one row');
   await look('inquiries');
   await button('Markera besvarad').click();
   await page.getByText('Besvarad', { exact: true }).waitFor();
@@ -237,6 +244,7 @@ try {
   await panel.getByText('I lager: 4').waitFor();
   await button('Stäng', panel).click();
 
+  await button('Inställningar').click();
   await button('Logga ut').click();
   await button('Logga in').waitFor();
   await page.reload();

@@ -113,6 +113,7 @@ try {
   if (readFileSync(await exported.path(), 'utf8') !== 'workbook') throw new Error('the exported file differs from what the API sent');
   await page.getByText('Hela registret är sparat').waitFor();
   // Asks Windows for USB drives. The test computer has none.
+  await page.getByRole('button', { name: 'Inställningar', exact: true }).click();
   await page.getByRole('button', { name: 'Backup', exact: true }).click();
   await page.getByText('Inget USB-minne hittat än.').waitFor();
 

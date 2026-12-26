@@ -155,6 +155,7 @@ try {
   await shot('export');
   if (process.env.SCREENSHOTS) await exported.saveAs(join(process.env.SCREENSHOTS, 'export.xlsx'));
 
+  await button('Inställningar').click();
   await button('Personal').click();
   await field('Namn').fill('Bo Alm');
   await field('Kortnamn').fill('bo');
@@ -162,6 +163,7 @@ try {
   assert.match(await field('Engångslänk').inputValue(), /^http:\/\/localhost:8071\/stmarin\/register#/);
   await shot('staff');
 
+  await button('Inställningar').click();
   await button('Backup').click();
   await page.getByText('Inget USB-minne hittat än.').waitFor();
   assert.equal(await button('Spara backup').isDisabled(), true);
@@ -179,6 +181,7 @@ try {
   await field('Kod').fill('FEL');
   await button('Lägg till').click();
   await page.getByRole('cell', { name: 'FEL', exact: true }).waitFor();
+  await button('Inställningar').click();
   await button('Backup').click();
   await button('Välj en backup').click();
   await button('Fortsätt').click();
@@ -191,6 +194,7 @@ try {
   assert.equal(await page.getByRole('cell', { name: 'FEL', exact: true }).count(), 0);
   const undo = readdirSync(usb).find((name) => name !== backup);
   rmSync(join(usb, undo));
+  await button('Inställningar').click();
   await button('Backup').click();
 
   // A new day: the program saves by itself on a drive that has an old backup.

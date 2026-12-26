@@ -90,7 +90,7 @@ Kunden skickar en förfrågan från artikelns sida. Den sparas i databasen och v
 
 API:t mejlar också firman om varje ny förfrågan, om det är inställt. Misslyckas det görs ett nytt försök varje minut i tre dagar.
 
-Personalen ställer in det under **Mejl** i registret, med en API-nyckel från [Resend](https://resend.com/docs/send-with-smtp). Servern loggar in hos Resend med nyckeln innan den sparas, och den gäller direkt. Den ligger okrypterad i tabellen `mail_settings`, lämnas aldrig ut av API:t och är inte med i backupen. En återläsning rör den inte. Servern måste nå `smtp.resend.com` på port 465 eller 2465.
+Personalen ställer in det under **Inställningar**, **Mejl** i registret, med en API-nyckel från [Resend](https://resend.com/docs/send-with-smtp). Servern loggar in hos Resend med nyckeln innan den sparas, och den gäller direkt. Den ligger okrypterad i tabellen `mail_settings`, lämnas aldrig ut av API:t och är inte med i backupen. En återläsning rör den inte. Servern måste nå `smtp.resend.com` på port 465 eller 2465.
 
 En annan mejltjänst ställs in på servern. Det som är sparat i registret går före.
 

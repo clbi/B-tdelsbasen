@@ -69,7 +69,7 @@ Kunden kan skicka en förfrågan om en del. Den hamnar under **Förfrågningar**
 
 <img src="docs/bilder/forfragningar.png" width="260" alt="En förfrågan om en impeller, med kundens fråga och telefonnummer.">
 
-Vill ni få ett mejl när det kommer en förfrågan? Ställ in det under **Mejl**. Där trycker du också på **Skicka provmejl** för att se att det fungerar.
+Vill ni få ett mejl när det kommer en förfrågan? Ställ in det under **Inställningar**, **Mejl**. Där trycker du också på **Skicka provmejl** för att se att det fungerar.
 
 Inget reserveras och kunden betalar inget på webben.
 
@@ -99,7 +99,7 @@ Registret finns också i webbläsaren, på telefon, surfplatta eller dator. Du k
 
 <img src="docs/bilder/mobil-lista.png" width="260" alt="Listan med delar på en telefon, med antal och pris."> <img src="docs/bilder/mobil-lagg-till.png" width="260" alt="Lägg till fem impellrar på en telefon.">
 
-Telefonen behöver en egen länk första gången. Tryck på **Länk till ny enhet** vid ditt namn under **Personal** och öppna länken på telefonen.
+Telefonen behöver en egen länk första gången. Tryck på **Länk till ny enhet** vid ditt namn under **Inställningar**, **Personal** och öppna länken på telefonen.
 
 ## Kom igång
 
@@ -111,13 +111,13 @@ Följ [installationsanvisningen](docs/installation.md), steg för steg med bilde
 Nej. Du loggar in med ansikte, fingeravtryck eller PIN-kod, ungefär som när du låser upp telefonen.
 
 **Hur får en ny kollega tillgång?**
-Lägg till personen under **Personal** och skicka länken du får. Den fungerar en gång, inom 24 timmar.
+Lägg till personen under **Inställningar**, **Personal** och skicka länken du får. Den fungerar en gång, inom 24 timmar.
 
 **Vad händer om någon tappar bort sin dator eller telefon?**
 Tryck på **Tappad enhet** vid personens namn. Då loggas alla personens enheter ut, och du får en ny länk att skicka.
 
 **Vad händer om registret försvinner?**
-Då behövs en backup. Gå till **Backup**, sätt i ett USB-minne och tryck på **Spara backup**. Låt minnet sitta i, så sparar programmet sedan en ny backup varje dag som det är igång. Det är den enda kopian, så byt gärna mellan två minnen och förvara det ena någon annanstans. Under **Läs tillbaka en backup** får du registret som det var när kopian gjordes. Det går att ångra.
+Då behövs en backup. Gå till **Inställningar**, **Backup**, sätt i ett USB-minne och tryck på **Spara backup**. Låt minnet sitta i, så sparar programmet sedan en ny backup varje dag som det är igång. Det är den enda kopian, så byt gärna mellan två minnen och förvara det ena någon annanstans. Under **Läs tillbaka en backup** får du registret som det var när kopian gjordes. Det går att ångra.
 
 **Behöver jag internet?**
 Ja. Alla delar samma register, och det ligger på en server.
