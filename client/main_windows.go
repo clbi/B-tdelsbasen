@@ -11,7 +11,12 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"github.com/clbi/B-tdelsbasen/client/desktop"
+	"github.com/clbi/B-tdelsbasen/client/update"
 )
+
+// version is set by -ldflags "-X main.version=1.2.3". A program without it
+// was built by a developer and does not update itself.
+var version string
 
 func main() {
 	config, err := os.UserConfigDir()
@@ -52,6 +57,16 @@ func main() {
 		BackgroundColour: application.NewRGB(255, 255, 255),
 		URL:              "/",
 	})
+	ui.Version = version
+	if version != "" {
+		updates, err := update.New(app.Updater, version, releasesURL)
+		if err != nil {
+			log.Fatal(err)
+		}
+		ui.Updates = updates
+		app.OnShutdown(updates.Close)
+		go updates.Run(context.Background(), time.Hour)
+	}
 	go ui.AutoBackup(context.Background(), time.Minute)
 	if err := app.Run(); err != nil {
 		log.Fatal(err)

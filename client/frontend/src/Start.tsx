@@ -18,7 +18,7 @@ export function ChooseServer({ current, onDone }: { current: string; onDone: (st
   );
 }
 
-export function Login(props: { server: string; onDone: (state: ClientState) => void; onChangeServer: () => void }) {
+export function Login(props: { server: string; version?: string; onDone: (state: ClientState) => void; onChangeServer: () => void }) {
   const { busy, error, run } = useAction();
   return (
     <main className="start">
@@ -36,6 +36,7 @@ export function Login(props: { server: string; onDone: (state: ClientState) => v
             {props.server} <button type="button" className="link" onClick={props.onChangeServer}>Byt adress</button>
           </p>
         )}
+        {props.version && <p className="hint">Version {props.version}</p>}
       </div>
     </main>
   );

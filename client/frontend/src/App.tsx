@@ -6,6 +6,7 @@ import { Locations } from './Locations';
 import { Staff } from './Staff';
 import { ChooseServer, Login } from './Start';
 import { ErrorText, useAction } from './ui';
+import { UpdateNotice } from './Update';
 
 const pages = { articles: 'Artiklar', locations: 'Lagerplatser', staff: 'Personal', backup: 'Backup' };
 type Page = keyof typeof pages;
@@ -36,11 +37,11 @@ export function App() {
       />
     );
   }
-  if (!state.logged_in) return <Login server={state.server} onDone={setState} onChangeServer={() => setChangingServer(true)} />;
-  return <Register onLoggedOut={refresh} />;
+  if (!state.logged_in) return <Login server={state.server} version={state.version} onDone={setState} onChangeServer={() => setChangingServer(true)} />;
+  return <Register version={state.version} onLoggedOut={refresh} />;
 }
 
-function Register({ onLoggedOut }: { onLoggedOut: () => void }) {
+function Register({ version, onLoggedOut }: { version?: string; onLoggedOut: () => void }) {
   const [page, setPage] = useState<Page>('articles');
   const [me, setMe] = useState<User>();
   const { error, run } = useAction();
@@ -53,7 +54,7 @@ function Register({ onLoggedOut }: { onLoggedOut: () => void }) {
   return (
     <div className="shell">
       <header className="top">
-        <strong className="brand">Båtdelsbasen</strong>
+        <strong className="brand" title={version && `Version ${version}`}>Båtdelsbasen</strong>
         <nav aria-label="Huvudmeny">
           {(Object.keys(pages) as Page[]).map((key) => (
             <button key={key} type="button" aria-current={page === key ? 'page' : undefined} onClick={() => setPage(key)}>
@@ -73,6 +74,7 @@ function Register({ onLoggedOut }: { onLoggedOut: () => void }) {
         </button>
       </header>
       <ErrorText>{error}</ErrorText>
+      <UpdateNotice />
       <BackupWarning onOpen={() => setPage('backup')} />
       {page === 'articles' && <Articles />}
       {page === 'locations' && <Locations />}

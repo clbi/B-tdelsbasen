@@ -1,5 +1,6 @@
 ; Installs the client for the current user, so that no administrator is needed.
-; makensis /INPUTCHARSET UTF8 /DVERSION=1.2.3 [/DWEBVIEW2=path\MicrosoftEdgeWebview2Setup.exe] installer.nsi
+; The client then updates itself, so the version is shown there and not in Windows' list of programs.
+; makensis /INPUTCHARSET UTF8 [/DWEBVIEW2=path\MicrosoftEdgeWebview2Setup.exe] installer.nsi
 Unicode true
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
@@ -38,7 +39,6 @@ Section
   CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\${EXE}"
   CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\${EXE}"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${APP}"
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\${EXE}"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" '"$INSTDIR\Avinstallera.exe"'
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoModify" 1
@@ -62,6 +62,14 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\${APP}.lnk"
   Delete "$DESKTOP\${APP}.lnk"
   Delete "$INSTDIR\${EXE}"
+  ; Left by updates.
+  Delete "$INSTDIR\${EXE}.old*"
+  FindFirst $0 $1 "$INSTDIR\wails-update-*"
+  ${While} $1 != ""
+    RMDir /r "$INSTDIR\$1"
+    FindNext $0 $1
+  ${EndWhile}
+  FindClose $0
   Delete "$INSTDIR\Avinstallera.exe"
   RMDir "$INSTDIR"
   DeleteRegKey HKCU "${UNINSTALL_KEY}"

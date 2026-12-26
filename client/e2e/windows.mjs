@@ -1,12 +1,22 @@
 // Runs the Windows program against a stand-in for the API and logs in through the computer's own browser.
-// The program must be built with -tags e2e.
-// Usage: node windows.mjs path\to\Batdelsbasen.exe screenshot.png
-import { spawn } from 'node:child_process';
+// Then lets it update itself from a pretended GitHub.
+// The folder has the versions 1.0.0, 1.0.1 and 1.0.2, built with -tags e2e and named like 1.0.0.exe.
+// Usage: node windows.mjs path\to\folder screenshot.png
+import { execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { copyFileSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { chromium } from 'playwright';
 
-const [exe, screenshot] = process.argv.slice(2);
+const [versions, screenshot] = process.argv.slice(2);
+const built = (version) => join(versions, `${version}.exe`);
+const installed = mkdtempSync(join(tmpdir(), 'batdelar-'));
+const exe = join(installed, 'Batdelsbasen.exe');
+copyFileSync(built('1.0.0'), exe);
+let released = '1.0.0';
 const article = { id: 1, article_number: 'IMP-501', name: 'Impeller 6-blad', description: '', brand: 'Tohatsu', fits: '', price_ore: 34950, purchase_price_ore: null, visible_on_web: true, total_quantity: 5, stock: [] };
 const api = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
@@ -14,6 +24,14 @@ const api = createServer(async (req, res) => {
   for await (const chunk of req) body += chunk;
   console.log(req.method, url.pathname, body);
   const json = (value) => res.setHeader('Content-Type', 'application/json').end(JSON.stringify(value));
+  if (url.pathname === '/repos/clbi/B-tdelsbasen/releases/latest') {
+    const assets = ['Batdelsbasen.exe', 'SHA256SUMS'].map((name) => ({ name, url: `http://127.0.0.1:8071/${name}` }));
+    return json({ tag_name: `v${released}`, assets });
+  }
+  if (url.pathname === '/Batdelsbasen.exe') return res.end(readFileSync(built(released)));
+  if (url.pathname === '/SHA256SUMS') {
+    return res.end(`${createHash('sha256').update(readFileSync(built(released))).digest('hex')}  Batdelsbasen.exe\n`);
+  }
   if (url.pathname === '/healthz') return res.writeHead(204).end();
   if (url.pathname === '/login') {
     const back = new URLSearchParams({ code: 'code', state: url.searchParams.get('state') });
@@ -47,6 +65,20 @@ async function connect() {
   }
 }
 
+// Waits for a window that belongs to the version, and not to one that is about to close.
+async function connectTo(version) {
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const page = await connect();
+    const running = await page.evaluate(async () => (await (await fetch('/client/state')).json()).version).catch(() => '');
+    if (running === version) return page;
+    await sleep(1000);
+  }
+  throw new Error(`version ${version} never opened`);
+}
+
+// Asks the program to close, like the button in the corner of the window does.
+const close = () => execFileSync('taskkill', ['/IM', 'Batdelsbasen.exe']);
+
 let program = start();
 let page;
 try {
@@ -72,11 +104,41 @@ try {
   page = await connect();
   await page.getByText('Anna Ek').waitFor();
   console.log('OK, and still logged in after a restart');
+
+  released = '1.0.1';
+  program.kill();
+  await sleep(3000);
+  program = start();
+  page = await connect();
+  await page.getByText('En ny version av programmet är hämtad.').waitFor();
+  await page.screenshot({ path: screenshot.replace('.png', '-update.png') });
+  await page.getByRole('button', { name: 'Starta om nu' }).click();
+  page = await connectTo('1.0.1');
+  await page.getByText('Anna Ek').waitFor();
+  console.log('OK, updated by the button');
+
+  released = '1.0.2';
+  close();
+  await sleep(3000);
+  program = start();
+  page = await connectTo('1.0.1');
+  await page.getByText('En ny version av programmet är hämtad.').waitFor();
+  close();
+  await sleep(3000);
+  program = start();
+  page = await connectTo('1.0.2');
+  await page.getByText('Anna Ek').waitFor();
+  await sleep(2000);
+  const files = readdirSync(installed);
+  if (files.length !== 1) throw new Error(`the updates left behind ${files}`);
+  console.log('OK, updated by closing');
 } catch (err) {
   await page?.screenshot({ path: screenshot }).catch(() => {});
   throw err;
 } finally {
-  program.kill();
+  // The program that an update opened is not our child.
+  spawn('taskkill', ['/F', '/IM', 'Batdelsbasen.exe'], { stdio: 'inherit' });
+  await sleep(1000);
   api.close();
   api.closeAllConnections();
 }
