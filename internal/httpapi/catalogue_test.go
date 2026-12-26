@@ -144,6 +144,7 @@ func TestCatalogueAddresses(t *testing.T) {
 		"/delar/":            "/",
 		"/delar/?q=impeller": "/?q=impeller",
 		"/delar/12":          "/12",
+		"/stmarin":           "/stmarin/",
 		"/delar/x":           "",
 		"/delar/%2Fevil.se":  "",
 	} {
