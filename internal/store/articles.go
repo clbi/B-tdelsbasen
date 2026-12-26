@@ -22,20 +22,22 @@ type ArticleInput struct {
 type Article struct {
 	ID int64 `json:"id"`
 	ArticleInput
-	TotalQuantity int64     `json:"total_quantity"`
-	UpdatedAt     time.Time `json:"updated_at"`
+	TotalQuantity  int64      `json:"total_quantity"`
+	UpdatedAt      time.Time  `json:"updated_at"`
+	ImageUpdatedAt *time.Time `json:"image_updated_at"` // nil without a picture
 }
 
 const selectArticle = `
 	select a.id, a.article_number, a.name, a.description, a.brand, a.fits,
 	       a.price_ore, a.purchase_price_ore, a.visible_on_web, a.updated_at,
-	       coalesce((select sum(quantity) from stock where article_id = a.id), 0)::bigint
+	       coalesce((select sum(quantity) from stock where article_id = a.id), 0)::bigint,
+	       (select updated_at from article_images where article_id = a.id)
 	from articles a `
 
 func scanArticle(row pgx.CollectableRow) (Article, error) {
 	var a Article
 	err := row.Scan(&a.ID, &a.ArticleNumber, &a.Name, &a.Description, &a.Brand, &a.Fits,
-		&a.PriceOre, &a.PurchasePriceOre, &a.VisibleOnWeb, &a.UpdatedAt, &a.TotalQuantity)
+		&a.PriceOre, &a.PurchasePriceOre, &a.VisibleOnWeb, &a.UpdatedAt, &a.TotalQuantity, &a.ImageUpdatedAt)
 	return a, err
 }
 
@@ -82,16 +84,23 @@ func (s *Store) Article(ctx context.Context, id int64) (Article, error) {
 	return a, translate(err)
 }
 
-// SearchArticles returns articles that contain every word of query in any text
-// field, in article number order.
-func (s *Store) SearchArticles(ctx context.Context, query string, limit, offset int) ([]Article, error) {
+// matchesWords is true for articles that contain every pattern in $1 in some text field.
+const matchesWords = `concat_ws(' ', a.article_number, a.name, a.description, a.brand, a.fits) ilike all ($1::text[])`
+
+func wordPatterns(query string) []string {
 	patterns := []string{}
 	for _, word := range strings.Fields(query) {
 		patterns = append(patterns, "%"+likeEscaper.Replace(word)+"%")
 	}
+	return patterns
+}
+
+// SearchArticles returns articles that contain every word of query in any text
+// field, in article number order.
+func (s *Store) SearchArticles(ctx context.Context, query string, limit, offset int) ([]Article, error) {
 	rows, err := s.pool.Query(ctx, selectArticle+`
-		where concat_ws(' ', a.article_number, a.name, a.description, a.brand, a.fits) ilike all ($1::text[])
-		order by a.article_number limit $2 offset $3`, patterns, limit, offset)
+		where `+matchesWords+`
+		order by a.article_number limit $2 offset $3`, wordPatterns(query), limit, offset)
 	if err != nil {
 		return nil, translate(err)
 	}

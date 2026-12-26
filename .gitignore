@@ -8,3 +8,5 @@ node_modules/
 /client/*.syso
 /internal/webapp/dist/*
 !/internal/webapp/dist/.gitkeep
+/internal/webapp/catalogue/*
+!/internal/webapp/catalogue/.gitkeep

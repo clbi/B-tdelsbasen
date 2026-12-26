@@ -9,7 +9,7 @@ Personalen sparar en kopia av registret på ett USB-minne under **Backup** i Win
 
 Sitter minnet i sparar klienten sedan en ny kopia varje dag som den är igång och någon är inloggad. Det gäller bara minnen som redan har en backup, så andra minnen lämnas i fred. Gamla kopior tas inte bort. Klienten varnar om en automatisk backup misslyckas eller om datorns senaste backup är sju dagar gammal.
 
-Kopian är en zip-fil med en CSV-fil per tabell. Den är inte krypterad och innehåller inköpspriser och personalens namn. Passkeys, inloggningar och engångslänkar är inte med, så ett borttappat minne ger ingen tillgång till registret, och en gammal kopia släpper inte in en enhet som har stängts ute.
+Kopian är en zip-fil med en CSV-fil per tabell. Artiklarnas bilder är med, så filen växer med ungefär 0,1 MB per bild. API:t tar emot högst 200 MB vid återläsning, och en proxy framför kan ha en lägre gräns. Den är inte krypterad och innehåller inköpspriser och personalens namn. Passkeys, inloggningar och engångslänkar är inte med, så ett borttappat minne ger ingen tillgång till registret, och en gammal kopia släpper inte in en enhet som har stängts ute.
 
 Klienten hittar minnen som Windows räknar som flyttbara. Externa hårddiskar visas oftast inte.
 
