@@ -109,7 +109,7 @@ func (a *App) saveBackup(ctx context.Context, path string) (name string, err err
 		return "", failure{http.StatusConflict, "drive_full", errors.New("there is not enough room on the drive")}
 	}
 	now := time.Now()
-	name = now.Format(backupName)
+	name = freeName(path, now)
 	if err := saveVerified(ctx, filepath.Join(path, name), content); err != nil {
 		return "", failure{http.StatusConflict, "drive_failed", err}
 	}
@@ -120,6 +120,17 @@ func (a *App) saveBackup(ctx context.Context, path string) (name string, err err
 		slog.Warn("could not remember the time of the backup", "error", err)
 	}
 	return name, nil
+}
+
+// freeName returns a name for a backup made now. A backup from the same second
+// must not be overwritten, so the name may be a little later.
+func freeName(dir string, now time.Time) string {
+	for ; ; now = now.Add(time.Second) {
+		name := now.Format(backupName)
+		if _, err := os.Lstat(filepath.Join(dir, name)); err != nil {
+			return name // if the drive can't be read, saving fails too
+		}
+	}
 }
 
 func (a *App) fetchBackup(ctx context.Context) ([]byte, error) {

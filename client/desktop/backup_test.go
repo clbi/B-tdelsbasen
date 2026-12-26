@@ -97,3 +97,19 @@ func TestBackupIsNotSavedOutsideADrive(t *testing.T) {
 		t.Fatalf("saved %v", files)
 	}
 }
+
+func TestBackupsInTheSameSecondAreBothKept(t *testing.T) {
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.Write(archive(t)) }))
+	defer api.Close()
+	usb := t.TempDir()
+	a := newApp(t, &memory{server: api.URL, token: "secret"}, nil)
+	a.drives = func() ([]Drive, error) { return []Drive{{Path: usb, Free: 1 << 20}}, nil }
+	for want := 1; want <= 3; want++ {
+		if _, err := a.saveBackup(t.Context(), usb); err != nil {
+			t.Fatal(err)
+		}
+		if got := len(backupsOn(usb)); got != want {
+			t.Fatalf("%d backups on the drive, want %d", got, want)
+		}
+	}
+}
