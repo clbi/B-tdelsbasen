@@ -30,7 +30,8 @@ func main() {
 		Name:   "Båtdelsbasen",
 		Assets: application.AssetOptions{Handler: ui, DisableLogging: true},
 		Windows: application.WindowsOptions{
-			WebviewUserDataPath: filepath.Join(dir, "webview"),
+			WebviewUserDataPath:   filepath.Join(dir, "webview"),
+			AdditionalBrowserArgs: browserArgs,
 		},
 		SingleInstance: &application.SingleInstanceOptions{
 			UniqueID: "se.batdelsbasen.client",

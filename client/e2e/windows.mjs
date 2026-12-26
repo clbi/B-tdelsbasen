@@ -1,4 +1,5 @@
-// Starts the installed Windows program against a stand-in for the API and logs in through the real browser.
+// Runs the Windows program against a stand-in for the API and logs in through the computer's own browser.
+// The program must be built with -tags e2e.
 // Usage: node windows.mjs path\to\Batdelsbasen.exe screenshot.png
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -27,7 +28,7 @@ const api = createServer(async (req, res) => {
   return json(article);
 }).listen(8071, '127.0.0.1');
 
-const start = () => spawn(exe, { stdio: 'inherit', env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9222' } });
+const start = () => spawn(exe, { stdio: 'inherit' });
 
 async function connect() {
   for (let attempt = 0; ; attempt++) {

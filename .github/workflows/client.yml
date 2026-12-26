@@ -63,6 +63,7 @@ jobs:
           go vet ./...
           go test ./...
           go build -trimpath -ldflags '-s -w -H windowsgui' -o build/Batdelsbasen.exe .
+          go build -tags e2e -trimpath -ldflags '-s -w -H windowsgui' -o build/e2e.exe .
       - name: Installer
         working-directory: client/packaging
         run: |
@@ -75,15 +76,29 @@ jobs:
           $makensis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
           if (-not (Test-Path $makensis)) { choco install nsis --no-progress -y }
           & $makensis /INPUTCHARSET UTF8 "/DVERSION=0.1.${{ github.run_number }}" "/DWEBVIEW2=$webview" installer.nsi
-      - name: Install and try it
+      - name: Install, start and uninstall
+        working-directory: client/build
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Start-Process .\Batdelsbasen-installation.exe -ArgumentList /S -Wait
+          $dir = "$env:LOCALAPPDATA\Programs\Batdelsbasen"
+          $program = Start-Process "$dir\Batdelsbasen.exe" -PassThru
+          Start-Sleep 10
+          $program.Refresh()
+          if ($program.HasExited -or $program.MainWindowTitle -ne 'Båtdelsbasen') { throw "The window did not open: '$($program.MainWindowTitle)'" }
+          $program.Kill()
+          $program.WaitForExit()
+          Start-Process "$dir\Avinstallera.exe" -ArgumentList /S, "_?=$dir" -Wait
+          if (Test-Path "$dir\Batdelsbasen.exe") { throw 'The program is still there' }
+      - name: Log in and use it
         working-directory: client/e2e
         timeout-minutes: 5
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          Start-Process ..\build\Batdelsbasen-installation.exe -ArgumentList /S -Wait
           npm ci
-          node windows.mjs "$env:LOCALAPPDATA\Programs\Batdelsbasen\Batdelsbasen.exe" "$env:RUNNER_TEMP\windows.png"
+          node windows.mjs ..\build\e2e.exe "$env:RUNNER_TEMP\windows.png"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
