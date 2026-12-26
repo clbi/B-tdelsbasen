@@ -134,3 +134,29 @@ func TestArticleImage(t *testing.T) {
 	c.do("POST", path+"/image/delete", nil, 200, nil)
 	c.fails("GET", path+"/image", nil, 404, "not_found")
 }
+
+func TestCatalogueAddresses(t *testing.T) {
+	c := newClient(t)
+	direct := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	for path, want := range map[string]string{
+		"/delar/":            "/",
+		"/delar/?q=impeller": "/?q=impeller",
+		"/delar/12":          "/12",
+		"/delar/x":           "",
+		"/delar/%2Fevil.se":  "",
+	} {
+		res, err := direct.Get(c.url + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		res.Body.Close()
+		if got := res.Header.Get("Location"); got != want {
+			t.Errorf("%s leads to %q, want %q", path, got, want)
+		}
+	}
+	// The catalogue at the root must not open or hide anything else.
+	c.wantStatus(c.anyone("GET", "/api/articles", nil), 401)
+	c.wantStatus(c.anyone("GET", "/healthz", nil), 204)
+	c.wantStatus(c.anyone("GET", "/login", nil), 200)
+	c.wantStatus(c.anyone("GET", "/api/nothing", nil), 404)
+}

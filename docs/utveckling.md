@@ -78,7 +78,7 @@ I gränssnittets kod är `WEB` i `api.ts` sann i webbversionen. Regler för små
 
 ## Webbkatalogen
 
-Kunderna ser delarna under `PUBLIC_URL/delar/`, utan inloggning. Koden ligger i `catalogue/` och byggs in i API:t på samma sätt som webbversionen, se ovan. Adressen utan sökväg skickar vidare dit. En proxy framför måste släppa igenom `/` och `/delar/`.
+Kunderna ser delarna direkt på `PUBLIC_URL`, utan inloggning. Koden ligger i `catalogue/` och byggs in i API:t på samma sätt som webbversionen, se ovan. En artikel har adressen `/12`, där 12 är dess id. En proxy framför måste släppa igenom `/`, `/` följt av ett tal, `/assets/` och `/delar/`. Katalogen låg först under `/delar/`, så de adresserna leder vidare.
 
 Katalogen har egna API-anrop under `/delar/api/`. De lämnar bara ut det som står i `CatalogueArticle` i `internal/store/catalogue.go`, och bara för artiklar som syns på webben. Telefon och mejl till firman står i `catalogue/src/firm.ts`.
 

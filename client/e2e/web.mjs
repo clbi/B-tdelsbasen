@@ -183,8 +183,8 @@ try {
   visitor.setDefaultTimeout(5000);
   visitor.on('pageerror', (err) => problems.push(String(err)));
   visitor.on('console', (message) => message.type() === 'error' && !/favicon/.test(message.location().url) && problems.push(message.text()));
-  await visitor.goto(origin);
-  assert.equal(visitor.url(), `${origin}/delar/`);
+  await visitor.goto(`${origin}/delar/`); // the first address
+  assert.equal(visitor.url(), `${origin}/`);
   await visitor.getByRole('link', { name: /Tändstift.*89 kr.*Inte i lager just nu/ }).waitFor();
   assert.equal(await visitor.getByRole('listitem').count(), 2, 'a hidden article is in the catalogue');
   await look('catalogue', visitor);

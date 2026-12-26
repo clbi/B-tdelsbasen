@@ -2,35 +2,51 @@ package httpapi
 
 import (
 	"net/http"
+	"net/url"
 	"strconv"
 
 	"github.com/clbi/B-tdelsbasen/internal/webapp"
 )
 
-// cataloguePath is where customers see the parts that are visible on the web.
-// It is also in catalogue/vite.config.ts.
-const cataloguePath = "/delar"
+// catalogueAPI answers the catalogue's own requests. It is also in catalogue/src/api.ts.
+const catalogueAPI = "/delar/api"
 
-// addCatalogue serves the web catalogue to anyone. Everything it needs is under
-// cataloguePath, so a proxy can pass on that path alone.
+// addCatalogue serves the web catalogue to anyone, at the root of the address.
 func (a *api) addCatalogue(mux *http.ServeMux) {
+	open := http.NewServeMux()
+	open.HandleFunc("GET /articles", a.withoutUser(a.searchCatalogue))
+	open.HandleFunc("GET /articles/{id}", a.withoutUser(a.catalogueArticle))
+	open.HandleFunc("GET /articles/{id}/image", a.withoutUser(a.catalogueImage))
+	open.HandleFunc("POST /articles/{id}/inquiries", a.withoutUser(a.createInquiry))
+	mux.Handle(catalogueAPI+"/", http.StripPrefix(catalogueAPI, http.NewCrossOriginProtection().Handler(open)))
+
 	app := webapp.Catalogue()
-	local := http.NewServeMux()
-	local.HandleFunc("GET /api/articles", a.withoutUser(a.searchCatalogue))
-	local.HandleFunc("GET /api/articles/{id}", a.withoutUser(a.catalogueArticle))
-	local.HandleFunc("GET /api/articles/{id}/image", a.withoutUser(a.catalogueImage))
-	local.HandleFunc("POST /api/articles/{id}/inquiries", a.withoutUser(a.createInquiry))
-	local.Handle("GET /", app)
+	mux.Handle("/", app)
 	// Every article has an address of its own, which the app reads.
-	local.HandleFunc("GET /{id}", func(w http.ResponseWriter, r *http.Request) {
-		if _, err := strconv.ParseInt(r.PathValue("id"), 10, 64); err == nil {
+	mux.HandleFunc("GET /{id}", func(w http.ResponseWriter, r *http.Request) {
+		if isID(r.PathValue("id")) {
 			r = r.Clone(r.Context())
 			r.URL.Path = "/"
 		}
 		app.ServeHTTP(w, r)
 	})
-	mux.Handle(cataloguePath+"/", http.StripPrefix(cataloguePath, http.NewCrossOriginProtection().Handler(local)))
-	mux.Handle("GET /{$}", http.RedirectHandler(cataloguePath+"/", http.StatusFound))
+
+	// Where the catalogue was at first.
+	mux.HandleFunc("GET /delar/{$}", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, (&url.URL{Path: "/", RawQuery: r.URL.RawQuery}).String(), http.StatusMovedPermanently)
+	})
+	mux.HandleFunc("GET /delar/{id}", func(w http.ResponseWriter, r *http.Request) {
+		if !isID(r.PathValue("id")) {
+			http.NotFound(w, r)
+			return
+		}
+		http.Redirect(w, r, "/"+r.PathValue("id"), http.StatusMovedPermanently)
+	})
+}
+
+func isID(s string) bool {
+	_, err := strconv.ParseUint(s, 10, 63)
+	return err == nil
 }
 
 func (a *api) searchCatalogue(w http.ResponseWriter, r *http.Request) error {
