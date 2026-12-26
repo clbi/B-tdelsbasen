@@ -5,7 +5,6 @@ Det tar ungefär fem minuter. Gör det en gång på varje dator. Sedan uppdatera
 **Ha det här framme innan du börjar:**
 
 - En dator med Windows 10 eller 11 som är ansluten till internet.
-- **Adressen till registret.** Den ser ut ungefär som `register.example.se`. Fråga den som sköter registret.
 - **Din personliga länk.** En kollega skapar den under **Personal** i programmet. Den fungerar en gång, inom 24 timmar.
 
 Du behöver inte vara administratör på datorn.
@@ -35,15 +34,15 @@ Gör det bara med filen som du hämtade med länken ovan.
 
 Installationen startar direkt. Låt **Kör Båtdelsbasen** vara ikryssat och klicka på **Slutför**.
 
-<img src="bilder/installera-klart.png" width="500" alt="Installationsprogrammets sista sida, med krysset Kör Båtdelsbasen och knappen Slutför.">
-
 Programmet öppnas. Nästa gång startar du det med ikonen **Båtdelsbasen** på skrivbordet.
 
-## 4. Skriv adressen till registret
+## 4. Anslut till registret
 
-Skriv adressen som du har fått och tryck på **Anslut**. Det behövs bara den här gången.
+Adressen `sm.tootit.se` är redan ifylld. Tryck på **Anslut**. Det behövs bara den här gången.
 
-<img src="bilder/installera-adress.png" width="500" alt="Rutan där du skriver adressen till registret, med knappen Anslut.">
+Har du fått en annan adress skriver du den i stället. Byter firman adress senare trycker du på **Byt adress** på inloggningssidan.
+
+<img src="bilder/installera-adress.png" width="500" alt="Rutan med adressen till registret ifylld, med knappen Anslut.">
 
 ## 5. Skapa din passkey
 

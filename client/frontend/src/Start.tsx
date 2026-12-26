@@ -3,15 +3,18 @@ import { post, put, type ClientState } from './api';
 import { Help } from './Tip';
 import { ErrorText, TextField, useAction } from './ui';
 
+/** Suggested on a new computer. Changing it here does not move computers that are already connected. */
+const FIRM_SERVER = 'sm.tootit.se';
+
 export function ChooseServer({ current, onDone }: { current: string; onDone: (state: ClientState) => void }) {
-  const [server, setServer] = useState(current);
+  const [server, setServer] = useState(current || FIRM_SERVER);
   const { busy, error, submit } = useAction();
   return (
     <main className="start">
       <form onSubmit={submit(async () => onDone(await put<ClientState>('/client/server', { server })))}>
         <h1>Båtdelsbasen</h1>
-        <p>Skriv adressen till firmans register. Du behöver bara göra det en gång på den här datorn.</p>
-        <TextField label="Adress" value={server} onChange={setServer} hint="Till exempel register.example.se" inputMode="url" required autoFocus />
+        <p>Här är adressen till firmans register. Tryck på Anslut om du inte har fått en annan. Du behöver bara göra det en gång på den här datorn.</p>
+        <TextField label="Adress" value={server} onChange={setServer} inputMode="url" required autoFocus />
         <ErrorText>{error}</ErrorText>
         <button className="button" disabled={busy}>{busy ? 'Ansluter…' : 'Anslut'}</button>
       </form>

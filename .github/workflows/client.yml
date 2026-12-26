@@ -85,23 +85,6 @@ jobs:
           $makensis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
           if (-not (Test-Path $makensis)) { choco install nsis --no-progress -y }
           & $makensis /INPUTCHARSET UTF8 "/DWEBVIEW2=$webview" installer.nsi
-      - name: TEMP pictures
-        working-directory: client/build
-        run: |
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          Add-Type 'using System; using System.Runtime.InteropServices; public struct R { public int L, T, Rt, B; } public static class W { [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); }'
-          $p = Start-Process .\Batdelsbasen-installation.exe -PassThru
-          Start-Sleep 15
-          $p.Refresh()
-          $w = Get-Process | Where-Object { $_.MainWindowTitle }
-          $w | Format-Table Id, ProcessName, MainWindowTitle | Out-String | Write-Host
-          $h = ($w | Where-Object { $_.MainWindowTitle -match 'delsbasen' } | Select-Object -First 1).MainWindowHandle
-          [W]::SetForegroundWindow($h); Start-Sleep 1
-          $r = New-Object R; [W]::GetWindowRect($h, [ref]$r)
-          $b = New-Object System.Drawing.Bitmap ($r.Rt - $r.L), ($r.B - $r.T)
-          [System.Drawing.Graphics]::FromImage($b).CopyFromScreen($r.L, $r.T, 0, 0, $b.Size)
-          $b.Save("$env:RUNNER_TEMP\windows-installer.png")
-          Stop-Process -Name Batdelsbasen* -Force
       - name: Install, start and uninstall
         working-directory: client/build
         timeout-minutes: 3
