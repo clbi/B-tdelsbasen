@@ -1,0 +1,17 @@
+# Båtdelsbasen
+
+A spare parts register for a boat firm. Staff use a Windows client; customers see a web catalogue. Both go through one Go API backed by Postgres.
+
+## Language
+
+**Article** (artikel): a kind of spare part, identified by its article number. Not a single physical item.
+**Location** (lagerplats): a place where parts are kept, identified by a code. An article can be kept at several.
+**Stock** (saldo): the quantity of one article at one location. Never negative.
+**Stock movement** (lagerhändelse): a record of one change to stock: who, when, how much and why.
+**Adjust** (ta in / ta ut): change stock by a difference.
+**Count** (räkna / inventera): set stock to the quantity actually found.
+**Move** (flytta): take from one location and put at another, as one event.
+**Visible on web** (syns på webben): staff's mark that customers may see the article. Requires a price.
+**Price** (pris): selling price in öre, including VAT.
+**Purchase price** (inköpspris): what the firm paid, in öre. For staff only.
+**Inquiry** (förfrågan): a customer's question about an article. It does not reserve stock, and nothing is paid online.
