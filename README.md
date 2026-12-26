@@ -1,53 +1,94 @@
 # Båtdelsbasen
 
-Reservdelsregister för en båtfirma, med en Windowsklient, ett API i Go, en Postgres-databas och en webbkatalog. Etapperna finns som [ärenden](https://github.com/clbi/B-tdelsbasen/issues), och orden som används förklaras i [CONTEXT.md](CONTEXT.md).
+**Sluta leta. Börja skruva.**
 
-## Köra API:t
+Kunden står på bryggan och undrar om du har en impeller hemma. Med Båtdelsbasen skriver du "impeller" och ser direkt hur många du har, vad de kostar och vilken hylla de ligger på.
 
-Kräver Go och Postgres. Databasens tabeller skapas vid start.
+![Sökning på impeller. Det finns åtta: tre i servicebussen och fem i lådhurtsen.](docs/bilder/sok.png)
 
-```sh
-export DATABASE_URL=postgres://användare:lösenord@localhost:5432/batdelar
-go run ./cmd/api adduser -username anna -name "Anna Ek"
-go run ./cmd/api
-```
+## Det här får du
 
-`adduser` skriver ut en länk där personen skapar sin passkey. Länken fungerar en gång, inom 24 timmar. `go run ./cmd/api invite -username anna` ger en ny länk för en till enhet. Lägg till `-reset` om en enhet är borttappad, så slutar allt gammalt att gälla.
+- **Du hittar delen.** Sök på nummer, namn, märke eller vad den passar till.
+- **Du vet var den ligger.** Hyllan, källaren eller servicebussen. Samma del kan ligga på flera ställen.
+- **Du vet hur många som finns.** Saldot ändras när någon tar ut eller lägger in.
+- **Du ser vad som har hänt.** Varje ändring sparas med namn och tid.
+- **Alla har samma lista.** Verkstaden och kontoret tittar i samma register.
 
-API:t lyssnar på `127.0.0.1:8080`. Sätt `LISTEN_ADDR` för en annan adress.
+## Så funkar det
 
-`PUBLIC_URL` är adressen som personalen når API:t på, till exempel `https://register.example.se`. Utan den används `http://localhost:8080`. Passkeys gäller bara för den domän de skapades på, så bestäm adressen innan personalen skapar sina.
+Tänk dig en pärm med ett blad för varje del. Skillnaden är att pärmen räknar åt dig, och att alla kan ha den uppslagen samtidigt.
 
-## Logga in från Windowsklienten
+### 1. Ge hyllorna namn
 
-Passkeys hör till en webbadress, så klienten loggar in genom webbläsaren:
+Varje plats får en kort kod, till exempel `A1`. Skriv samma kod på en lapp på hyllan. Bussen kan också vara en plats.
 
-1. Klienten börjar lyssna på en ledig port på `127.0.0.1` och skapar ett slumpat `code_verifier` och `state` (PKCE, RFC 7636).
-2. Den öppnar `PUBLIC_URL/login?port=…&state=…&code_challenge=…` i webbläsaren. `code_challenge` är SHA-256 av `code_verifier` i base64url.
-3. Efter inloggningen skickas webbläsaren till `http://127.0.0.1:PORT/callback?code=…&state=…`. Klienten kontrollerar `state`.
-4. Klienten skickar `code` och `code_verifier` till `POST /api/sessions` och får en token tillbaka.
+![Lista med lagerplatser, från hyllan vid dörren till servicebussen.](docs/bilder/lagerplatser.png)
 
-## Köra testerna
+### 2. Lägg upp delarna
 
-Varje test skapar och tar bort ett eget schema i databasen.
+Tryck på **Ny artikel** och fyll i nummer och namn. Resten kan du fylla i när du har tid.
 
-```sh
-TEST_DATABASE_URL=postgres://användare:lösenord@localhost:5432/batdelar_test go test ./...
-```
+![Lista med reservdelar, antal i lager och pris.](docs/bilder/register.png)
 
-Utan `TEST_DATABASE_URL` hoppas databastesterna över.
+### 3. Ta ut när du tar
 
-## Windowsklienten
+Klicka på delen och välj en av fyra knappar:
 
-Klienten ligger i `client/` och är byggd med Wails 3, Go och React. Färger, typsnitt och knappar i `ui/theme.css` delas med webbkatalogen.
+| Knapp | När du använder den |
+| --- | --- |
+| **Ta in** | Det har kommit en leverans. |
+| **Ta ut** | Du har använt eller sålt en del. |
+| **Flytta** | Delen byter plats, till exempel från hyllan till bussen. |
+| **Räkna** | Du har räknat på hyllan och vill rätta antalet. |
 
-GitHub bygger installationsprogrammet vid varje pull request och merge. Det finns under **Actions**, **Client**, som filen `windows`.
+<img src="docs/bilder/ta-ut.png" width="430" alt="Ta ut en impeller ur servicebussen, med anledningen Service, kundbåt.">
 
-Så här utvecklar du klienten på vilken dator som helst. Den visas då i webbläsaren, och inloggningslänken skrivs ut i terminalen.
+Du kan inte ta ut fler än det finns. Då säger programmet till.
 
-```sh
-cd client/frontend && npm ci && npm run build
-cd .. && API_URL=http://localhost:8080 go run .
-```
+### 4. Se vart delarna tog vägen
 
-`client/e2e/flow.mjs` provar hela flödet mot ett riktigt API och en tom databas i `DATABASE_URL`. `client/e2e/windows.mjs` provar programmet på Windows.
+Under **Historik** ser du vem som tog vad, när och varför. Anledningen är frivillig att skriva.
+
+<img src="docs/bilder/historik.png" width="430" alt="Historik för en impeller med intag, uttag och flytt.">
+
+### 5. Sätt pris och välj vad kunderna ska få se
+
+Kryssa i **Syns på webben** på de delar som ska visas på hemsidan. Delen måste ha ett pris först. Själva hemsidan är inte byggd än, men du kan kryssa i redan nu.
+
+<img src="docs/bilder/pris.png" width="430" alt="Pris, inköpspris och krysset Syns på webben.">
+
+## Vanliga frågor
+
+**Måste jag komma ihåg ett lösenord?**
+Nej. Du loggar in med ansikte, fingeravtryck eller PIN-kod, ungefär som när du låser upp telefonen.
+
+**Hur får en ny kollega tillgång?**
+Lägg till personen under **Personal** och skicka länken du får. Den fungerar en gång, inom 24 timmar.
+
+**Vad händer om någon tappar bort sin dator eller telefon?**
+Tryck på **Tappad enhet** vid personens namn. Då loggas alla personens enheter ut, och du får en ny länk att skicka.
+
+**Behöver jag internet?**
+Ja. Alla delar samma register, och det ligger på en server.
+
+**Vad behöver jag för dator?**
+En vanlig dator med Windows.
+
+## Vad är klart?
+
+| Del | Läge |
+| --- | --- |
+| Söka, lägga upp och ändra delar | Byggt |
+| Lagerplatser, saldo och historik | Byggt |
+| Inloggning och konton för personalen | Byggt |
+| Läsa in firmans gamla Excellista | Kommer |
+| Hemsida där kunder ser delar och skickar förfrågningar | Kommer |
+| Start på riktigt hos firman | Kommer |
+
+Kunderna kommer att kunna fråga om en del på hemsidan, men inte betala där.
+
+Delarna, märkena och priserna på bilderna är påhittade.
+
+---
+
+Ska du bygga eller köra programmet själv? Läs [För utvecklare](docs/utveckling.md).
