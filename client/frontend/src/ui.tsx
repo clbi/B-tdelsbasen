@@ -28,7 +28,7 @@ export function TextField(props: {
   help?: string;
   required?: boolean;
   autoFocus?: boolean;
-  inputMode?: 'decimal' | 'numeric' | 'url';
+  inputMode?: 'decimal' | 'numeric' | 'url' | 'email';
 }) {
   return (
     <Field label={props.label} hint={props.hint} help={props.help}>

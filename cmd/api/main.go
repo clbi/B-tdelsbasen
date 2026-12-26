@@ -68,17 +68,15 @@ func serve(ctx context.Context, s *store.Store, au *auth.Auth, publicURL string)
 	if err != nil {
 		return err
 	}
-	if sender == nil {
-		slog.Warn("SMTP_ADDR is not set, so inquiries are only shown in the register")
-	}
-	go tendInquiries(ctx, s, sender, publicURL+auth.WebPath+"/#inquiries")
+	mailer := &mail.Mailer{Store: s, Server: sender}
+	go tendInquiries(ctx, s, mailer, publicURL+auth.WebPath+"/#inquiries")
 	addr := os.Getenv("LISTEN_ADDR")
 	if addr == "" {
 		addr = "127.0.0.1:8080"
 	}
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           httpapi.New(s, au),
+		Handler:           httpapi.New(s, au, mailer),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      30 * time.Second,
@@ -98,15 +96,18 @@ func serve(ctx context.Context, s *store.Store, au *auth.Auth, publicURL string)
 }
 
 // tendInquiries mails the firm about new inquiries and removes old ones, every minute.
-func tendInquiries(ctx context.Context, s *store.Store, sender *mail.Sender, link string) {
+func tendInquiries(ctx context.Context, s *store.Store, mailer *mail.Mailer, link string) {
 	for {
 		if err := s.DeleteOldInquiries(ctx); err != nil && ctx.Err() == nil {
 			slog.Error("could not delete old inquiries", "error", err)
 		}
-		if sender != nil {
-			if err := mailInquiries(ctx, s, sender, link); err != nil && ctx.Err() == nil {
-				slog.Error("could not mail about inquiries, will try again", "error", err)
-			}
+		// Looked up every time, since staff can change the settings in the register.
+		sender, err := mailer.Sender(ctx)
+		if err == nil {
+			err = mailInquiries(ctx, s, sender, link)
+		}
+		if err != nil && !errors.Is(err, mail.ErrNotSetUp) && ctx.Err() == nil {
+			slog.Error("could not mail about inquiries, will try again", "error", err)
 		}
 		select {
 		case <-ctx.Done():

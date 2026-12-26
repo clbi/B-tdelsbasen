@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/clbi/B-tdelsbasen/internal/auth"
+	"github.com/clbi/B-tdelsbasen/internal/mail"
 	"github.com/clbi/B-tdelsbasen/internal/store"
 )
 
@@ -22,8 +23,9 @@ const (
 )
 
 type api struct {
-	store *store.Store
-	auth  *auth.Auth
+	store  *store.Store
+	auth   *auth.Auth
+	mailer *mail.Mailer
 }
 
 // userHandler handles a request from a logged in member of staff.
@@ -32,8 +34,8 @@ type userHandler func(w http.ResponseWriter, r *http.Request, u store.User) erro
 // openHandler handles a request from anyone.
 type openHandler func(w http.ResponseWriter, r *http.Request) error
 
-func New(s *store.Store, au *auth.Auth) http.Handler {
-	a := &api{s, au}
+func New(s *store.Store, au *auth.Auth, mailer *mail.Mailer) http.Handler {
+	a := &api{s, au, mailer}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", a.health)
 
@@ -80,6 +82,10 @@ func New(s *store.Store, au *auth.Auth) http.Handler {
 	staff("GET /api/inquiries/count", a.countNewInquiries)
 	staff("PUT /api/inquiries/{id}", a.setInquiryStatus)
 	staff("POST /api/inquiries/{id}/delete", a.deleteInquiry)
+
+	staff("GET /api/mail", a.mailStatus)
+	staff("PUT /api/mail", a.saveMail)
+	staff("POST /api/mail/test", a.testMail)
 
 	staff("GET /api/statistics", a.statistics)
 	staff("GET /api/removals", a.listRemovals)
@@ -156,6 +162,17 @@ func writeError(w http.ResponseWriter, r *http.Request, err error) {
 		status, code = http.StatusUnprocessableEntity, "price_required"
 	case errors.Is(err, store.ErrTooMany):
 		status, code = http.StatusTooManyRequests, "too_many"
+	case errors.Is(err, mail.ErrNotSetUp):
+		status, code = http.StatusConflict, "mail_not_set_up"
+	case errors.Is(err, mail.ErrBadAddress):
+		status, code = http.StatusUnprocessableEntity, "mail_address"
+	case errors.Is(err, mail.ErrKeyRefused):
+		status, code = http.StatusUnprocessableEntity, "mail_key_refused"
+	case errors.Is(err, mail.ErrMailRefused):
+		status, code = http.StatusUnprocessableEntity, "mail_refused"
+	case errors.Is(err, mail.ErrUnreachable):
+		// Not 502, which a proxy in front may replace with a page of its own.
+		status, code = http.StatusServiceUnavailable, "mail_unreachable"
 	case errors.Is(err, store.ErrInsufficientStock):
 		status, code = http.StatusConflict, "insufficient_stock"
 	case errors.Is(err, store.ErrDuplicate):
@@ -168,6 +185,9 @@ func writeError(w http.ResponseWriter, r *http.Request, err error) {
 		status, code = http.StatusNotFound, "invalid_invite"
 	}
 	message := err.Error()
+	if strings.HasPrefix(code, "mail_") {
+		slog.WarnContext(r.Context(), "mail does not work", "code", code, "error", err)
+	}
 	if status == http.StatusInternalServerError {
 		slog.ErrorContext(r.Context(), "request failed", "method", r.Method, "path", r.URL.Path, "error", err)
 		message = "internal error"

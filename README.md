@@ -69,6 +69,8 @@ Kunden kan skicka en förfrågan om en del. Den hamnar under **Förfrågningar**
 
 <img src="docs/bilder/forfragningar.png" width="260" alt="En förfrågan om en impeller, med kundens fråga och telefonnummer.">
 
+Vill ni få ett mejl när det kommer en förfrågan? Ställ in det under **Mejl**. Där trycker du också på **Skicka provmejl** för att se att det fungerar.
+
 Inget reserveras och kunden betalar inget på webben.
 
 ### 7. Ta med listan till Excel
@@ -140,6 +142,7 @@ Nej, det sköter sig självt. En ny version hämtas i bakgrunden och installeras
 | Bilder på delarna | Byggt |
 | Katalog där kunder söker och ser delar | Byggt |
 | Kunder skickar förfrågningar från katalogen | Byggt |
+| Mejl till firman om nya förfrågningar | Byggt |
 | Lagervärde och försäljning | Byggt |
 | Start på riktigt hos firman | Kommer |
 

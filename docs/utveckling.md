@@ -88,7 +88,11 @@ En artikel kan ha en bild. Gränssnittet gör den till en JPEG på högst 1000 p
 
 Kunden skickar en förfrågan från artikelns sida. Den sparas i databasen och visas under **Förfrågningar** i registret. API:t tar emot högst 30 i timmen sammanlagt, så att en översvämning inte når personalen. Avslutade förfrågningar tas bort efter 90 dagar.
 
-API:t mejlar också firman om varje ny förfrågan, om det här är inställt. Misslyckas det görs ett nytt försök varje minut i tre dagar.
+API:t mejlar också firman om varje ny förfrågan, om det är inställt. Misslyckas det görs ett nytt försök varje minut i tre dagar.
+
+Personalen ställer in det under **Mejl** i registret, med en API-nyckel från [Resend](https://resend.com/docs/send-with-smtp). Servern loggar in hos Resend med nyckeln innan den sparas, och den gäller direkt. Den ligger okrypterad i tabellen `mail_settings`, lämnas aldrig ut av API:t och är inte med i backupen. En återläsning rör den inte. Servern måste nå `smtp.resend.com` på port 465 eller 2465.
+
+En annan mejltjänst ställs in på servern. Det som är sparat i registret går före.
 
 | Variabel | Exempel |
 | --- | --- |
@@ -97,7 +101,7 @@ API:t mejlar också firman om varje ny förfrågan, om det här är inställt. M
 | `MAIL_FROM` | `Båtdelsbasen <register@example.se>` |
 | `MAIL_TO` | Firmans adress |
 
-Med [Resend](https://resend.com/docs/send-with-smtp) är `SMTP_ADDR` `smtp.resend.com:465` och `SMTP_USERNAME` `resend`. Lösenordet är en API-nyckel som bara behöver få skicka. Adressen i `MAIL_FROM` måste höra till en domän som är verifierad hos Resend. Är port 465 stängd på vägen ut finns även 587, 2465 och 2587.
+Med Resend är `SMTP_ADDR` `smtp.resend.com:465` och `SMTP_USERNAME` `resend`. Lösenordet är API-nyckeln, som bara behöver få skicka. Avsändarens domän måste vara verifierad hos Resend, var den än ställs in.
 
 ## Backup
 

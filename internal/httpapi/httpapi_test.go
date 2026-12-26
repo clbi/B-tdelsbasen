@@ -16,6 +16,7 @@ import (
 
 	"github.com/clbi/B-tdelsbasen/internal/auth"
 	"github.com/clbi/B-tdelsbasen/internal/httpapi"
+	"github.com/clbi/B-tdelsbasen/internal/mail"
 	"github.com/clbi/B-tdelsbasen/internal/store"
 	"github.com/jackc/pgx/v5"
 )
@@ -27,6 +28,7 @@ type client struct {
 	store *store.Store
 	// The device that anna's passkey is on.
 	device *device
+	mailer *mail.Mailer
 }
 
 // newClient serves the API on an empty schema of its own, logged in as "anna".
@@ -75,10 +77,11 @@ func newClient(t *testing.T) *client {
 	if err != nil {
 		t.Fatal(err)
 	}
-	srv := httptest.NewServer(httpapi.New(s, au))
+	mailer := &mail.Mailer{Store: s, Addrs: []string{"127.0.0.1:1"}} // nothing listens there
+	srv := httptest.NewServer(httpapi.New(s, au, mailer))
 	t.Cleanup(srv.Close)
 
-	c := &client{t: t, url: srv.URL, store: s}
+	c := &client{t: t, url: srv.URL, store: s, mailer: mailer}
 	c.device = c.register(link)
 	c.token = c.login(c.device)
 	return c

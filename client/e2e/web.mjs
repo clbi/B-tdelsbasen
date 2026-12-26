@@ -149,6 +149,12 @@ try {
   await panel.getByText('I lager: 4').waitFor();
   await button('Stäng', panel).click();
 
+  await button('Mejl').click();
+  await page.getByText('Mejlen är inte inställda än.').waitFor();
+  assert.equal(await field('API-nyckel från Resend').getAttribute('type'), 'password');
+  assert.equal(await button('Skicka provmejl').count(), 0);
+  await look('mail');
+
   await button('Statistik').click();
   await page.getByRole('region', { name: 'Lagervärde' }).getByText(/1.398,00\skr/).waitFor(); // 4 × 349,50
   await page.getByRole('region', { name: 'Försäljning' }).getByRole('row', { name: /300,00\skr/ }).waitFor();
