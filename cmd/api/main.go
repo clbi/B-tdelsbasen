@@ -1,8 +1,10 @@
-// Command api serves the register. "api adduser" creates a staff account, and
-// "api invite" makes a link for adding a passkey to an account that exists.
+// Command api serves the register. "api adduser" creates a staff account,
+// "api invite" makes a link for adding a passkey to an account that exists, and
+// "api restore" fills an empty database from a backup.
 package main
 
 import (
+	"archive/zip"
 	"context"
 	"errors"
 	"flag"
@@ -32,6 +34,9 @@ func run(ctx context.Context, args []string) error {
 	databaseURL := os.Getenv("DATABASE_URL")
 	if databaseURL == "" {
 		return errors.New("DATABASE_URL is not set")
+	}
+	if len(args) > 0 && args[0] == "restore" {
+		return restore(ctx, databaseURL, args[1:]) // before the tables are created
 	}
 	s, err := store.Open(ctx, databaseURL)
 	if err != nil {
@@ -126,5 +131,26 @@ func printInvite(ctx context.Context, au *auth.Auth, u store.User) error {
 	}
 	fmt.Fprintf(os.Stderr, "%s can create a passkey here. The link works once, within 24 hours:\n", u.Name)
 	fmt.Println(link)
+	return nil
+}
+
+func restore(ctx context.Context, databaseURL string, args []string) error {
+	flags := flag.NewFlagSet("restore", flag.ContinueOnError)
+	path := flags.String("file", "", "the backup to restore")
+	if err := flags.Parse(args); err != nil {
+		return err
+	}
+	if *path == "" {
+		return errors.New("-file is required")
+	}
+	backup, err := zip.OpenReader(*path)
+	if err != nil {
+		return fmt.Errorf("open the backup: %w", err)
+	}
+	defer backup.Close()
+	if err := store.Restore(ctx, databaseURL, &backup.Reader); err != nil {
+		return err
+	}
+	fmt.Fprintln(os.Stderr, "The register is restored. Passkeys are not in the backup, so make a link for one of the staff with \"api invite\". They can invite the others.")
 	return nil
 }

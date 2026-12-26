@@ -62,6 +62,9 @@ try {
   await page.getByRole('button', { name: 'Lägg upp artikel' }).click();
   await page.getByRole('heading', { name: 'Impeller 6-blad' }).waitFor();
   await page.screenshot({ path: screenshot });
+  // Asks Windows for USB drives. The test computer has none.
+  await page.getByRole('button', { name: 'Backup', exact: true }).click();
+  await page.getByText('Inget USB-minne hittat än.').waitFor();
 
   program.kill();
   await sleep(3000);

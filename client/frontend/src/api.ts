@@ -24,6 +24,8 @@ export type ArticleInput = {
 };
 export type Article = ArticleInput & { id: number; total_quantity: number };
 export type ArticleWithStock = Article & { stock: StockLevel[] };
+/** A USB drive that is plugged in. */
+export type Drive = { path: string; name: string; free: number };
 export type ClientState = { server: string; logged_in: boolean };
 
 export class ApiError extends Error {
@@ -62,6 +64,10 @@ const messages: Record<string, string> = {
   login_failed: 'Inloggningen godkändes inte. Försök igen.',
   login_cancelled: 'Inloggningen avbröts eller tog för lång tid.',
   not_logged_in: 'Du har loggats ut. Logga in igen.',
+  backup_failed: 'Servern kunde inte ta fram en hel kopia. Ingen backup är sparad. Försök igen.',
+  drive_missing: 'USB-minnet sitter inte i längre. Sätt i det och försök igen.',
+  drive_full: 'USB-minnet är fullt. Ta bort något från det eller använd ett annat.',
+  drive_failed: 'Det gick inte att spara på USB-minnet. Se till att det sitter i ordentligt och inte är skrivskyddat, eller prova ett annat.',
   price_required: 'Artikeln behöver ett pris för att synas på webben.',
   insufficient_stock: 'Det finns inte så många på platsen.',
   duplicate: 'Det finns redan en med samma nummer eller namn.',

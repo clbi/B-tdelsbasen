@@ -69,6 +69,8 @@ func New(s *store.Store, au *auth.Auth) http.Handler {
 	staff("GET /api/locations", a.listLocations)
 	staff("POST /api/locations", a.createLocation)
 	staff("PUT /api/locations/{id}", a.updateLocation)
+
+	staff("GET /api/backup", a.backup)
 	return mux
 }
 

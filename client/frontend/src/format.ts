@@ -4,6 +4,12 @@ const dateTime = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeStyl
 export const formatPrice = (ore: number | null) => (ore === null ? '' : kronor.format(ore / 100));
 export const formatTime = (iso: string) => dateTime.format(new Date(iso));
 
+/** Bytes as MB or GB. */
+export function formatSize(bytes: number): string {
+  const [value, unit] = bytes < 1e9 ? [bytes / 1e6, 'MB'] : [bytes / 1e9, 'GB'];
+  return `${value.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} ${unit}`;
+}
+
 /** Öre as it is typed in a price field. */
 export const priceToText = (ore: number | null) => (ore === null ? '' : (ore / 100).toFixed(2).replace('.', ','));
 

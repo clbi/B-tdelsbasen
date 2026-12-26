@@ -83,7 +83,7 @@ func (f *fakeAPI) browser(t *testing.T, code string, change func(url.Values)) fu
 
 func newApp(t *testing.T, m *memory, browser func(string) error) *App {
 	t.Helper()
-	a, err := New(m, fstest.MapFS{"index.html": {Data: []byte("ui")}}, browser)
+	a, err := New(m, fstest.MapFS{"index.html": {Data: []byte("ui")}}, browser, func() ([]Drive, error) { return nil, nil })
 	if err != nil {
 		t.Fatal(err)
 	}

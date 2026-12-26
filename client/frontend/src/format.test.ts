@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { priceToText, textToPrice, textToQuantity } from './format';
+import { formatSize, priceToText, textToPrice, textToQuantity } from './format';
 
 test.each([
   ['349', 34900],
@@ -24,3 +24,5 @@ test.each([['3', 3], [' 12 ', 12], ['0', 0], ['', undefined], ['1,5', undefined]
   'reads the quantity %j',
   (text, quantity) => expect(textToQuantity(text)).toBe(quantity),
 );
+
+test.each([[512_000, '0,5 MB'], [15_640_000_000, '15,6 GB']])('shows %d bytes', (bytes, text) => expect(formatSize(bytes)).toBe(text));
