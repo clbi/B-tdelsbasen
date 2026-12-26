@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { get, LOGGED_OUT, post, type ClientState, type User } from './api';
+import { get, LOGGED_OUT, post, WEB, type ClientState, type User } from './api';
 import { Articles } from './Articles';
 import { Backup, BackupWarning } from './Backup';
 import { Locations } from './Locations';
+import { go, useRoute } from './route';
 import { Staff } from './Staff';
 import { ChooseServer, Login } from './Start';
 import { ErrorText, useAction } from './ui';
+import { WebBackup } from './WebBackup';
+import { WebLogin } from './WebLogin';
 
 const pages = { articles: 'Artiklar', locations: 'Lagerplatser', staff: 'Personal', backup: 'Backup' };
 type Page = keyof typeof pages;
@@ -25,6 +28,7 @@ export function App() {
   }, []);
 
   if (!state) return null;
+  if (WEB) return state.logged_in ? <Register onLoggedOut={refresh} /> : <WebLogin onDone={refresh} />;
   if (!state.server || changingServer) {
     return (
       <ChooseServer
@@ -41,7 +45,8 @@ export function App() {
 }
 
 function Register({ onLoggedOut }: { onLoggedOut: () => void }) {
-  const [page, setPage] = useState<Page>('articles');
+  const [first = ''] = useRoute();
+  const page = first in pages ? (first as Page) : 'articles';
   const [me, setMe] = useState<User>();
   const { error, run } = useAction();
 
@@ -56,7 +61,7 @@ function Register({ onLoggedOut }: { onLoggedOut: () => void }) {
         <strong className="brand">Båtdelsbasen</strong>
         <nav aria-label="Huvudmeny">
           {(Object.keys(pages) as Page[]).map((key) => (
-            <button key={key} type="button" aria-current={page === key ? 'page' : undefined} onClick={() => setPage(key)}>
+            <button key={key} type="button" aria-current={page === key ? 'page' : undefined} onClick={() => go(key)}>
               {pages[key]}
             </button>
           ))}
@@ -73,11 +78,11 @@ function Register({ onLoggedOut }: { onLoggedOut: () => void }) {
         </button>
       </header>
       <ErrorText>{error}</ErrorText>
-      <BackupWarning onOpen={() => setPage('backup')} />
+      {!WEB && <BackupWarning onOpen={() => go('backup')} />}
       {page === 'articles' && <Articles />}
       {page === 'locations' && <Locations />}
       {page === 'staff' && <Staff />}
-      {page === 'backup' && <Backup />}
+      {page === 'backup' && (WEB ? <WebBackup /> : <Backup />)}
     </div>
   );
 }

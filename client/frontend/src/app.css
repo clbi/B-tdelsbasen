@@ -1,4 +1,4 @@
-.shell { height: 100vh; display: flex; flex-direction: column; }
+.shell { height: 100dvh; display: flex; flex-direction: column; }
 
 .top {
   display: flex;
@@ -87,7 +87,7 @@ td .link + .link { margin-left: 16px; }
 .shell > .error { padding: 16px 24px 0; }
 .empty { padding: 48px 0; color: var(--muted); }
 
-.start { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--navy); color: var(--on-navy); }
+.start { min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: var(--navy); color: var(--on-navy); }
 .start > * { display: grid; gap: 24px; width: 100%; max-width: 440px; padding: 32px; border: 1px solid rgb(242 242 242 / 0.15); }
 .start .button { min-height: 52px; background: var(--accent); border-color: var(--accent); }
 .start .button.quiet { background: transparent; color: var(--on-navy); border-color: rgb(242 242 242 / 0.4); }
@@ -95,3 +95,57 @@ td .link + .link { margin-left: 16px; }
 .start .hint, .start .server { color: rgb(242 242 242 / 0.75); }
 .start .link { color: var(--on-navy); }
 .start .error { color: #ffb4ab; }
+
+/* Fingers need more room than a mouse. */
+@media (pointer: coarse) {
+  /* Below 16px, iPhones zoom in on the field. */
+  input, select, textarea { min-height: 48px; font-size: 16px; }
+  input[type="checkbox"] { width: 24px; min-height: 24px; }
+  .check { min-height: 48px; }
+  .button, .panel .actions .button { min-height: 48px; }
+  .link { min-height: 44px; }
+}
+
+/* Phones, and tablets held upright. */
+@media (max-width: 860px) {
+  .top { flex-wrap: wrap; gap: 0 12px; padding: 0 16px; }
+  .top .brand { flex: 1; }
+  .top nav { order: 1; flex: 0 0 100%; }
+  .top nav button { flex: 1 1 auto; }
+  .top button { padding: 12px 4px 9px; }
+
+  .list, .page, .panel { padding: 16px; }
+  .toolbar { flex-wrap: wrap; gap: 12px; }
+  .toolbar input { flex: 1 1 320px; }
+  .toolbar .button { flex: 1 1 auto; }
+  .page h1 { margin-bottom: 16px; font-size: 24px; }
+
+  /* An open article covers the list, which keeps its place underneath. */
+  .split:has(> .panel) > .list { visibility: hidden; }
+  .panel { position: fixed; inset: 0; z-index: 1; width: auto; border: 0; }
+  .panel-head { position: sticky; top: -16px; z-index: 1; margin: -16px -16px 0; padding: 16px; background: var(--surface-alt); border-bottom: 1px solid var(--line); }
+  .panel .section > .actions .button { flex: 1; }
+  .stock-form .button { justify-self: stretch; }
+
+  /* Every row becomes a block with the name first. */
+  .cards, .cards tbody { display: block; }
+  .cards thead { display: none; }
+  .cards tr { display: grid; gap: 2px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .cards td { padding: 0; border: 0; }
+  .cards td:empty { display: none; }
+  .cards td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); }
+  .cards td.number { text-align: left; white-space: normal; }
+  .articles tr { grid-template-columns: 1fr auto; }
+  .articles td:nth-child(1) { grid-area: 2 / 1; }
+  .articles td:nth-child(2) { grid-area: 1 / 1; font-size: 16px; font-weight: 600; }
+  .articles td:nth-child(3) { grid-area: 3 / 1; color: var(--muted); }
+  .articles td:nth-child(4) { grid-area: 1 / 2; font-weight: 600; }
+  .articles td:nth-child(5) { grid-area: 2 / 2; }
+  .articles td:nth-child(6) { grid-area: 3 / 2; color: var(--muted); }
+  .articles td:nth-child(n + 4) { text-align: right; }
+  .articles .link { min-height: 0; }
+  .cards:not(.articles) td:first-child { font-size: 16px; font-weight: 600; }
+
+  .start { padding: 16px; }
+  .start > * { padding: 24px; }
+}

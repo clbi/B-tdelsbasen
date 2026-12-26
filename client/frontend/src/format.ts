@@ -4,6 +4,14 @@ const dateTime = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeStyl
 export const formatPrice = (ore: number | null) => (ore === null ? '' : kronor.format(ore / 100));
 export const formatTime = (iso: string) => dateTime.format(new Date(iso));
 
+/** Named the way the Windows client names its backups. */
+export function backupName(now: Date): string {
+  const two = (n: number) => String(n).padStart(2, '0');
+  const date = [now.getFullYear(), two(now.getMonth() + 1), two(now.getDate())].join('-');
+  const time = [now.getHours(), now.getMinutes(), now.getSeconds()].map(two).join('.');
+  return `Batdelsbasen ${date} ${time}.zip`;
+}
+
 const DAY = 24 * 60 * 60 * 1000;
 
 /** Whole days since then. */

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { daysSince, formatSize, priceToText, textToPrice, textToQuantity } from './format';
+import { backupName, daysSince, formatSize, priceToText, textToPrice, textToQuantity } from './format';
 
 test.each([
   ['349', 34900],
@@ -31,4 +31,8 @@ test('counts whole days', () => {
   const now = Date.parse('2026-12-26T12:00:00Z');
   expect(daysSince('2026-12-19T12:00:00Z', now)).toBe(7);
   expect(daysSince('2026-12-19T12:00:01Z', now)).toBe(6);
+});
+
+test('names a backup so that the Windows client recognises it', () => {
+  expect(backupName(new Date(2026, 0, 2, 3, 4, 5))).toBe('Batdelsbasen 2026-01-02 03.04.05.zip');
 });

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { get, post, put, type Location } from './api';
-import { ErrorText, TextField, useAction } from './ui';
+import { ErrorText, hasMouse, TextField, useAction } from './ui';
 
 export function Locations() {
   const [locations, setLocations] = useState<Location[]>();
@@ -57,7 +57,7 @@ function LocationForm({ location, onDone }: { location?: Location; onDone: () =>
   }
   return (
     <form className="inline-form" onSubmit={submit(save)}>
-      <TextField label="Kod" value={code} onChange={setCode} required autoFocus />
+      <TextField label="Kod" value={code} onChange={setCode} required autoFocus={hasMouse} />
       <TextField label="Namn, frivilligt" value={name} onChange={setName} />
       <button className="button" disabled={busy}>{location ? 'Spara' : 'Lägg till'}</button>
       {location && <button type="button" className="button quiet" onClick={onDone}>Avbryt</button>}

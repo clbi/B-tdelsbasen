@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { explain, get, type Article } from './api';
 import { ArticlePanel } from './ArticlePanel';
 import { formatPrice } from './format';
-import { ErrorText } from './ui';
+import { go, goInstead, useRoute } from './route';
+import { ErrorText, hasMouse } from './ui';
 
 const PAGE_SIZE = 50;
 
@@ -11,7 +12,8 @@ export function Articles() {
   const [articles, setArticles] = useState<Article[]>();
   const [more, setMore] = useState(false);
   const [error, setError] = useState('');
-  const [selected, setSelected] = useState<number | 'new'>();
+  const [, id] = useRoute();
+  const selected = id === 'new' ? id : Number(id) || undefined;
   const latest = useRef<AbortController>(undefined);
 
   /** Loads the first count matches. A newer search replaces one that is still running. */
@@ -51,17 +53,17 @@ export function Articles() {
             aria-label="Sök artikel"
             placeholder="Sök på nummer, benämning, märke eller vad den passar till"
             value={query}
-            autoFocus
+            autoFocus={hasMouse}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <button type="button" className="button" onClick={() => setSelected('new')}>Ny artikel</button>
+          <button type="button" className="button" onClick={() => go('articles/new')}>Ny artikel</button>
         </div>
         <ErrorText>{error}</ErrorText>
         {articles?.length === 0 && (
           <p className="empty">{query.trim() ? 'Ingen artikel matchar sökningen.' : 'Registret är tomt. Lägg upp den första artikeln.'}</p>
         )}
         {!!articles?.length && (
-          <table>
+          <table className="cards articles">
             <thead>
               <tr>
                 <th>Artikelnr</th>
@@ -74,13 +76,13 @@ export function Articles() {
             </thead>
             <tbody>
               {articles.map((a) => (
-                <tr key={a.id} className={a.id === selected ? 'selected' : undefined} onClick={() => setSelected(a.id)}>
+                <tr key={a.id} className={a.id === selected ? 'selected' : undefined} onClick={() => go(`articles/${a.id}`)}>
                   <td>
                     <button type="button" className="link" aria-pressed={a.id === selected}>{a.article_number}</button>
                   </td>
                   <td>{a.name}</td>
                   <td>{a.brand}</td>
-                  <td className="number">{a.total_quantity}</td>
+                  <td className="number" data-label="I lager">{a.total_quantity}</td>
                   <td className="number">{formatPrice(a.price_ore)}</td>
                   <td>{a.visible_on_web ? 'Synlig' : ''}</td>
                 </tr>
@@ -96,9 +98,9 @@ export function Articles() {
         <ArticlePanel
           key={selected}
           id={selected === 'new' ? undefined : selected}
-          onClose={() => setSelected(undefined)}
+          onClose={() => go('articles')}
           onCreated={(id) => {
-            setSelected(id);
+            goInstead(`articles/${id}`);
             void reload();
           }}
           onChanged={() => void reload()}

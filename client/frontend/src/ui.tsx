@@ -1,6 +1,9 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { explain } from './api';
 
+/** Without a mouse, focus on a field brings up a keyboard that hides half the page. */
+export const hasMouse = matchMedia('(pointer: fine)').matches;
+
 export function Field({ label, hint, children }: { label: string; hint?: string; children: (id: string) => ReactNode }) {
   const id = useId();
   return (

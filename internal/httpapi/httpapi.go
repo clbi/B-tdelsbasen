@@ -71,6 +71,7 @@ func New(s *store.Store, au *auth.Auth) http.Handler {
 	staff("PUT /api/locations/{id}", a.updateLocation)
 
 	staff("GET /api/backup", a.backup)
+	a.addBrowserVersion(mux)
 	return mux
 }
 

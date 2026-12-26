@@ -1,6 +1,6 @@
 # Båtdelsbasen
 
-A spare parts register for a boat firm. Staff use a Windows client; customers see a web catalogue. Both go through one Go API backed by Postgres.
+A spare parts register for a boat firm. Staff use a Windows client, or the same app in a browser; customers see a web catalogue. Both go through one Go API backed by Postgres.
 
 ## Language
 
@@ -15,7 +15,8 @@ A spare parts register for a boat firm. Staff use a Windows client; customers se
 **Price** (pris): selling price in öre, including VAT.
 **Purchase price** (inköpspris): what the firm paid, in öre. For staff only.
 **Inquiry** (förfrågan): a customer's question about an article. It does not reserve stock, and nothing is paid online.
-**Backup**: a copy of the register on a USB drive, made by the Windows client, by hand or daily by itself. The only copy there is. Holds no passkeys, sessions or links.
+**Browser version** (webbversionen): the staff's app in a browser, under `/stmarin`. Not the web catalogue, which is for customers.
+**Backup**: a copy of the register on a USB drive, made by the Windows client, by hand or daily by itself. The browser version can download the same file. The only copy there is. Holds no passkeys, sessions or links.
 **Restore** (läsa tillbaka): fill a new, empty database from a backup.
 **Invite** (engångslänk): a link that lets a member of staff add one passkey to their account. Works once.
 **Reset** (återställning): shuts out all of a person's passkeys, sessions and unused links, for example after a lost device.

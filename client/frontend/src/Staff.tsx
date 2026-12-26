@@ -49,14 +49,14 @@ export function Staff() {
         </div>
       )}
       {!!users?.length && (
-        <table>
+        <table className="cards">
           <thead><tr><th>Namn</th><th>Kortnamn</th><th>Passkeys</th><th /></tr></thead>
           <tbody>
             {users.map((u) => (
               <tr key={u.id}>
                 <td>{u.name}</td>
-                <td>{u.username}</td>
-                <td>{u.passkeys || 'Ingen än'}</td>
+                <td data-label="Kortnamn">{u.username}</td>
+                <td data-label="Passkeys">{u.passkeys || 'Ingen än'}</td>
                 <td className="number">
                   <button type="button" className="link" disabled={busy} onClick={() => run(invite(`/api/users/${u.id}/invite`))}>Länk till ny enhet</button>{' '}
                   <button type="button" className="link" disabled={busy} onClick={() => setResetting(u)}>Tappad enhet</button>

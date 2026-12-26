@@ -57,6 +57,14 @@ Kryssa i **Syns på webben** på de delar som ska visas på hemsidan. Delen mås
 
 <img src="docs/bilder/pris.png" width="430" alt="Pris, inköpspris och krysset Syns på webben.">
 
+## Ta med det i fickan
+
+Registret finns också i webbläsaren, på telefon, surfplatta eller dator. Du kan söka och ta ut delar medan du står vid hyllan. Du loggar in med ansikte, fingeravtryck eller PIN-kod även där.
+
+<img src="docs/bilder/mobil-lista.png" width="260" alt="Listan med delar på en telefon, med antal och pris."> <img src="docs/bilder/mobil-ta-in.png" width="260" alt="Ta in fem impellrar på en telefon.">
+
+Telefonen behöver en egen länk första gången. Tryck på **Länk till ny enhet** vid ditt namn under **Personal** och öppna länken på telefonen.
+
 ## Vanliga frågor
 
 **Måste jag komma ihåg ett lösenord?**
@@ -75,7 +83,7 @@ Då behövs en backup. Gå till **Backup**, sätt i ett USB-minne och tryck på 
 Ja. Alla delar samma register, och det ligger på en server.
 
 **Vad behöver jag för dator?**
-En vanlig dator med Windows.
+En vanlig dator med Windows. På telefon, surfplatta och andra datorer använder du webbläsaren. Backup till USB-minne kräver Windowsprogrammet.
 
 ## Vad är klart?
 
@@ -85,6 +93,7 @@ En vanlig dator med Windows.
 | Lagerplatser, saldo och historik | Byggt |
 | Inloggning och konton för personalen | Byggt |
 | Backup till USB-minne | Byggt |
+| Registret i webbläsaren, anpassat för mobil | Byggt |
 | Läsa in firmans gamla Excellista | Kommer |
 | Hemsida där kunder ser delar och skickar förfrågningar | Kommer |
 | Start på riktigt hos firman | Kommer |
