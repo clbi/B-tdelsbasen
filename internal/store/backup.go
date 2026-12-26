@@ -22,9 +22,10 @@ import (
 // backupTables are listed so that a table comes after those it refers to.
 var backupTables = []string{"users", "articles", "article_images", "locations", "stock", "stock_movements", "inquiries"}
 
-// notInBackup holds what lets people in. A lost backup must not contain it, and
+// notInBackup holds what lets people in, and the key to the mail service. A lost
+// backup must not contain it, and
 // restoring an old backup must not let in a device that was shut out since.
-var notInBackup = []string{"passkeys", "sessions", "one_time_tokens", "schema_migrations"}
+var notInBackup = []string{"passkeys", "sessions", "one_time_tokens", "mail_settings", "schema_migrations"}
 
 var (
 	ErrBadBackup   = errors.New("not a complete backup of the register")

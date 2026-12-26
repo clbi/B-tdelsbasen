@@ -42,6 +42,8 @@ export type Inquiry = {
   status: 'new' | 'answered' | 'closed';
   created_at: string;
 };
+/** How mail about inquiries is set up. key_saved is about the register, not the server's own settings. */
+export type MailStatus = { ready: boolean; key_saved: boolean; from: string; to: string };
 /** Sums in öre. Articles in stock without a price are counted instead. */
 export type StockValue = { quantity: number; price_ore: number; purchase_price_ore: number; without_price: number; without_purchase_price: number };
 /** month is like 2026-12. The sums leave out parts without a price. scrapped_ore is what they were bought for. */
@@ -167,6 +169,11 @@ const messages: Record<string, string> = {
   update_failed: 'Den nya versionen gick inte att starta. Stäng programmet och öppna det igen.',
   bad_picture: 'Bilden går inte att läsa. Prova en annan, helst i formatet JPG eller PNG.',
   price_required: 'Artikeln behöver ett pris för att synas på webben.',
+  mail_not_set_up: 'Lägg in nyckeln och adresserna först.',
+  mail_address: 'En av mejladresserna ser inte rätt ut. Inget är sparat.',
+  mail_key_refused: 'Resend godtar inte nyckeln, så inget är sparat. Kontrollera att du fick med hela.',
+  mail_refused: 'Resend tog inte emot mejlet. Kontrollera att nyckeln gäller och att avsändarens domän är verifierad hos Resend.',
+  mail_unreachable: 'Servern får inte kontakt med Resend just nu. Försök igen om en stund.',
   insufficient_stock: 'Det finns inte så många på platsen.',
   duplicate: 'Det finns redan en med samma nummer eller namn.',
   not_found: 'Den finns inte längre.',
