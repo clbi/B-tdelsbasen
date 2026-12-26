@@ -26,6 +26,7 @@ export type Article = ArticleInput & { id: number; total_quantity: number };
 export type ArticleWithStock = Article & { stock: StockLevel[] };
 /** A USB drive that is plugged in. */
 export type Drive = { path: string; name: string; free: number; last_backup?: string };
+export type SavedBackup = { file: string; saved_at: string };
 /** The last backup this computer saved, and why the latest automatic one failed. */
 export type BackupStatus = { last_backup?: string; failure?: string };
 export type ClientState = { server: string; logged_in: boolean };
@@ -80,6 +81,11 @@ const messages: Record<string, string> = {
   login_cancelled: 'Inloggningen avbröts eller tog för lång tid.',
   not_logged_in: 'Du har loggats ut. Logga in igen.',
   backup_failed: 'Servern kunde inte ta fram en hel kopia. Ingen backup är sparad. Försök igen.',
+  bad_backup: 'Kopian är skadad eller inte från Båtdelsbasen. Registret är oförändrat. Välj en annan.',
+  newer_backup: 'Kopian är gjord med en nyare version av registret. Servern behöver uppdateras först. Registret är oförändrat.',
+  backup_unreadable: 'Kopian går inte att läsa från USB-minnet. Registret är oförändrat. Välj en annan.',
+  restore_failed: 'Servern kunde inte läsa tillbaka kopian. Registret är oförändrat. Försök igen.',
+  restore_unknown: 'Servern svarade inte, så det är osäkert om registret byttes ut. Titta under Artiklar innan du försöker igen.',
   drive_missing: 'USB-minnet sitter inte i längre. Sätt i det och försök igen.',
   drive_full: 'USB-minnet är fullt. Ta bort något från det eller använd ett annat.',
   drive_failed: 'Det gick inte att spara på USB-minnet. Se till att det sitter i ordentligt och inte är skrivskyddat, eller prova ett annat.',

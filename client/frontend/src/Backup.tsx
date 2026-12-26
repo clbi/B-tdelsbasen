@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ApiError, explain, get, post, type BackupStatus, type Drive } from './api';
 import { daysSince, formatSize, formatTime } from './format';
+import { Restore } from './Restore';
 import { ErrorText, useAction } from './ui';
 
 const driveName = (d: Drive) => `${d.name || 'USB-minne'} (${d.path.replace(/\\$/, '')})`;
@@ -105,13 +106,7 @@ export function Backup() {
           </p>
         </li>
       </ol>
-      <section className="section">
-        <h2>Om registret försvinner</h2>
-        <p>
-          Lämna USB-minnet till den som sköter servern, som kan läsa tillbaka allt från den dag då kopian gjordes: delar, lagerplatser,
-          antal, historik och personal. Alla får skapa nya passkeys, eftersom inloggningar inte sparas på minnet.
-        </p>
-      </section>
+      <Restore key={drive?.path} drive={drive} />
     </main>
   );
 }

@@ -73,6 +73,7 @@ func New(s *store.Store, au *auth.Auth) http.Handler {
 	staff("PUT /api/locations/{id}", a.updateLocation)
 
 	staff("GET /api/backup", a.backup)
+	staff("POST /api/restore", a.restore)
 	staff("GET /api/export", a.export)
 	return mux
 }
@@ -133,6 +134,10 @@ func writeError(w http.ResponseWriter, r *http.Request, err error) {
 		status, code = http.StatusBadRequest, "bad_request"
 	case errors.Is(err, store.ErrInvalid):
 		status, code = http.StatusUnprocessableEntity, "invalid"
+	case errors.Is(err, store.ErrBadBackup):
+		status, code = http.StatusUnprocessableEntity, "bad_backup"
+	case errors.Is(err, store.ErrNewerBackup):
+		status, code = http.StatusUnprocessableEntity, "newer_backup"
 	case errors.Is(err, store.ErrPriceRequired):
 		status, code = http.StatusUnprocessableEntity, "price_required"
 	case errors.Is(err, store.ErrInsufficientStock):

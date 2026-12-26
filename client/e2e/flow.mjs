@@ -152,6 +152,25 @@ try {
   const [backup, ...others] = readdirSync(usb);
   assert.deepEqual(others, []);
   restoreElsewhere(join(usb, backup));
+  // A mistake after the backup, which restoring takes back.
+  await button('Lagerplatser').click();
+  await field('Kod').fill('FEL');
+  await button('Lägg till').click();
+  await page.getByRole('cell', { name: 'FEL', exact: true }).waitFor();
+  await button('Backup').click();
+  await button('Välj en backup').click();
+  await button('Fortsätt').click();
+  await shot('restore');
+  await button('Byt ut registret').click();
+  await page.getByText('Registret är återläst.').waitFor();
+  await shot('restored');
+  await button('Lagerplatser').click();
+  await page.getByRole('cell', { name: 'A1', exact: true }).waitFor();
+  assert.equal(await page.getByRole('cell', { name: 'FEL', exact: true }).count(), 0);
+  const undo = readdirSync(usb).find((name) => name !== backup);
+  rmSync(join(usb, undo));
+  await button('Backup').click();
+
   // A new day: the program saves by itself on a drive that has an old backup.
   renameSync(join(usb, backup), join(usb, 'Batdelsbasen 2020-01-02 10.00.00.zip'));
   for (let tries = 0; readdirSync(usb).filter((name) => name.endsWith('.zip')).length < 2; tries++) {

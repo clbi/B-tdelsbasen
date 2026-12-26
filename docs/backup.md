@@ -17,7 +17,13 @@ En ny tabell i databasen måste skrivas in i `internal/store/backup.go`, antinge
 
 ## Läsa tillbaka
 
-Återläsningen kräver en tom databas och skriver aldrig över ett register.
+Personalen läser tillbaka en kopia i Windowsklienten under **Backup**, **Välj en backup**. Klienten sparar först registret som det är på samma minne, så att det går att ångra. Sedan skickar den kopian till `POST /api/restore`, som byter ut allt eller inget.
+
+Konton tas aldrig bort eller ändras av en återläsning, så alla som kan logga in kan det även efteråt. Konton som bara finns i kopian läggs till utan passkey och matchas på kortnamn. Databasanvändaren måste få skapa scheman i databasen, eftersom kopian först läses in i ett tillfälligt schema.
+
+Har servern gått sönder startar du en ny med en tom databas, skapar ett konto med `api adduser` och läser tillbaka från klienten. Använd samma kortnamn som förut.
+
+Det går också att göra direkt på servern. Det kräver en tom databas och skriver aldrig över ett register.
 
 ```sh
 export DATABASE_URL=postgres://användare:lösenord@localhost:5432/ny_databas

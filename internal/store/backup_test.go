@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/rand"
+	"errors"
 	"net/url"
 	"os"
 	"reflect"
@@ -171,5 +172,98 @@ func TestEveryTableIsConsidered(t *testing.T) {
 	want := slices.Sorted(slices.Values(append(slices.Clone(backupTables), notInBackup...)))
 	if !slices.Equal(got, want) {
 		t.Fatalf("the database has %v, but the backup knows of %v", got, want)
+	}
+}
+
+func TestReplace(t *testing.T) {
+	ctx := context.Background()
+	before := filled(t)
+	archive := backup(t, before)
+
+	// Another server, where bo has a different id and cia is new.
+	s := open(t, emptySchema(t))
+	s.mustExec(t, `insert into users (username, name) values ('cia', 'Cia Ro'), ('bo', 'Bo Alm')`)
+	s.mustExec(t, `insert into passkeys (credential_id, user_id, domain, credential) values ('key', 2, 'example.se', '{}')`)
+	s.mustExec(t, `insert into articles (article_number, name) values ('OLD', 'Gammal'), ('IMP-501', 'Fel namn')`)
+	s.mustExec(t, `insert into locations (code) values ('Z9')`)
+	s.mustExec(t, `insert into stock values (1, 1, 7)`)
+	s.mustExec(t, `insert into stock_movements (article_id, location_id, user_id, kind, delta, quantity_after) values (1, 1, 1, 'adjust', 7, 7)`)
+	passkeys := s.rows(t, "passkeys")
+
+	for range 2 { // the second time, everyone is there already
+		if err := s.Replace(ctx, archive); err != nil {
+			t.Fatal(err)
+		}
+		for _, table := range []string{"articles", "locations", "stock"} {
+			if want, got := before.rows(t, table), s.rows(t, table); !reflect.DeepEqual(got, want) {
+				t.Errorf("%s: got %q, want %q", table, got, want)
+			}
+		}
+		if got := s.rows(t, "passkeys"); !reflect.DeepEqual(got, passkeys) {
+			t.Errorf("passkeys: got %q, want %q", got, passkeys)
+		}
+		users, err := s.Users(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var names []string
+		for _, u := range users {
+			names = append(names, u.Name)
+		}
+		if want := []string{"Anna Ek", "Bo Alm", "Cia Ro"}; !slices.Equal(names, want) {
+			t.Errorf("got users %q, want %q", names, want)
+		}
+		var by string
+		if err := s.pool.QueryRow(ctx, `select u.username from stock_movements m join users u on u.id = m.user_id`).Scan(&by); err != nil || by != "bo" {
+			t.Errorf("the movement was made by %q, %v", by, err)
+		}
+	}
+	s.mustExec(t, `insert into articles (article_number, name) values ('NEW', 'Ny')`)
+	var schemas int
+	if err := s.pool.QueryRow(ctx, `select count(*) from pg_namespace where nspname like 'restore\_%'
+		and exists (select from pg_class c where c.relnamespace = pg_namespace.oid and c.relname = 'stock')`).Scan(&schemas); err != nil || schemas != 0 {
+		t.Errorf("%d schemas left behind, %v", schemas, err)
+	}
+}
+
+func TestReplaceWithDamagedBackupChangesNothing(t *testing.T) {
+	s := filled(t)
+	archive := backup(t, s)
+	archive.File = slices.DeleteFunc(archive.File, func(f *zip.File) bool { return f.Name == "stock.csv" })
+	s.mustExec(t, `update articles set name = 'Ändrad' where id = 1`)
+	want := s.rows(t, "articles")
+	if err := s.Replace(context.Background(), archive); !errors.Is(err, ErrBadBackup) {
+		t.Fatalf("got %v", err)
+	}
+	if got := s.rows(t, "articles"); !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+func TestBackupFromFirstSchema(t *testing.T) {
+	// Users had password hashes before the second migration.
+	var b bytes.Buffer
+	z := zip.NewWriter(&b)
+	for name, content := range map[string]string{
+		"users.csv":  "id,username,name,password_hash\n4,anna,Anna Ek,x\n",
+		manifestName: `{"format":1,"migration":"migrations/0001_register.sql","rows":{"users":1}}`,
+	} {
+		f, err := z.Create(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.Write([]byte(content))
+	}
+	z.Close()
+	archive, err := zip.NewReader(bytes.NewReader(b.Bytes()), int64(b.Len()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := open(t, emptySchema(t))
+	if err := s.Replace(context.Background(), archive); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.UserByUsername(context.Background(), "anna"); err != nil {
+		t.Fatal(err)
 	}
 }

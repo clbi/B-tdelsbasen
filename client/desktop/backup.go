@@ -56,10 +56,7 @@ func (a *App) backup(w http.ResponseWriter, r *http.Request) {
 	}
 	name, err := a.saveBackup(r.Context(), in.Path)
 	if err != nil {
-		slog.Error("backup failed", "error", err)
-		f := failure{http.StatusInternalServerError, "internal", err}
-		errors.As(err, &f)
-		writeError(w, f.status, f.code, f.err.Error())
+		writeFailure(w, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]string{"file": name})
@@ -74,6 +71,26 @@ type failure struct {
 
 func (f failure) Error() string { return f.code + ": " + f.err.Error() }
 
+func writeFailure(w http.ResponseWriter, err error) {
+	slog.Error("backup or restore failed", "error", err)
+	f := failure{http.StatusInternalServerError, "internal", err}
+	errors.As(err, &f)
+	writeError(w, f.status, f.code, f.err.Error())
+}
+
+// pluggedIn finds the drive among those that are plugged in now.
+func (a *App) pluggedIn(path string) (Drive, error) {
+	drives, err := a.drives()
+	if err != nil {
+		return Drive{}, err
+	}
+	i := slices.IndexFunc(drives, func(d Drive) bool { return d.Path == path })
+	if i < 0 {
+		return Drive{}, failure{http.StatusConflict, "drive_missing", errors.New("the drive is not plugged in")}
+	}
+	return drives[i], nil
+}
+
 // saveBackup saves a copy of the register on the drive. When it returns, the
 // copy has been read back.
 func (a *App) saveBackup(ctx context.Context, path string) (name string, err error) {
@@ -84,15 +101,11 @@ func (a *App) saveBackup(ctx context.Context, path string) (name string, err err
 		return "", err
 	}
 	// Looked up now, since the drive may have been unplugged during the download.
-	drives, err := a.drives()
+	drive, err := a.pluggedIn(path)
 	if err != nil {
 		return "", err
 	}
-	i := slices.IndexFunc(drives, func(d Drive) bool { return d.Path == path })
-	if i < 0 {
-		return "", failure{http.StatusConflict, "drive_missing", errors.New("the drive is not plugged in")}
-	}
-	if drives[i].Free < uint64(len(content)) {
+	if drive.Free < uint64(len(content)) {
 		return "", failure{http.StatusConflict, "drive_full", errors.New("there is not enough room on the drive")}
 	}
 	now := time.Now()
