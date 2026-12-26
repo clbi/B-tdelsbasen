@@ -1,0 +1,131 @@
+// Runs the client against a real API in a browser with a simulated passkey.
+// Needs DATABASE_URL to point at an empty database. SCREENSHOTS is a folder to save pictures in.
+import assert from 'node:assert/strict';
+import { execFileSync, spawn } from 'node:child_process';
+import { on } from 'node:events';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createInterface } from 'node:readline';
+import { chromium } from 'playwright';
+
+const root = join(import.meta.dirname, '../..');
+const bin = mkdtempSync(join(tmpdir(), 'batdelar-'));
+const env = {
+  ...process.env,
+  PUBLIC_URL: 'http://localhost:8071',
+  LISTEN_ADDR: '127.0.0.1:8071',
+  CLIENT_ADDR: '127.0.0.1:8072',
+};
+execFileSync('go', ['build', '-o', join(bin, 'api'), './cmd/api'], { cwd: root });
+execFileSync('go', ['build', '-o', join(bin, 'client'), '.'], { cwd: join(root, 'client') });
+
+const invite = execFileSync(join(bin, 'api'), ['adduser', '-username', 'anna', '-name', 'Anna Ek'], { env, encoding: 'utf8' }).trim();
+const api = spawn(join(bin, 'api'), { env, stdio: 'inherit' });
+const client = spawn(join(bin, 'client'), { env, stdio: ['ignore', 'pipe', 'inherit'] });
+// Keeps lines that are printed before they are asked for.
+const clientLines = on(createInterface({ input: client.stdout }), 'line');
+const nextLine = async () => (await clientLines.next()).value[0];
+const browser = await chromium.launch();
+
+try {
+  await nextLine();
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'sv-SE' });
+  context.setDefaultTimeout(5000);
+  const web = await context.newPage();
+  const cdp = await context.newCDPSession(web);
+  await cdp.send('WebAuthn.enable');
+  await cdp.send('WebAuthn.addVirtualAuthenticator', {
+    options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
+  });
+  await web.goto(invite);
+  await web.getByRole('button', { name: 'Skapa passkey' }).click();
+  await web.getByText('Klart.').waitFor();
+
+  const page = await context.newPage();
+  const crashes = [];
+  page.on('pageerror', (err) => crashes.push(err));
+  const button = (name, scope = page) => scope.getByRole('button', { name, exact: true });
+  const field = (name, scope = page) => scope.getByLabel(name, { exact: true });
+  const shot = async (name) => process.env.SCREENSHOTS && page.screenshot({ path: join(process.env.SCREENSHOTS, `${name}.png`) });
+
+  await page.goto('http://127.0.0.1:8072');
+  await field('Adress').fill('http://localhost:8073');
+  await button('Anslut').click();
+  await page.getByText('Servern går inte att nå.').waitFor();
+  await field('Adress').fill('http://localhost:8071');
+  await shot('server');
+  await button('Anslut').click();
+
+  await button('Logga in').click();
+  const line = await nextLine();
+  await shot('login');
+  await web.goto(line.slice(line.indexOf('http')));
+  await web.getByRole('button', { name: 'Logga in med passkey' }).click();
+  await web.getByRole('heading', { name: 'Du är inloggad' }).waitFor();
+  await page.getByText('Anna Ek').waitFor();
+
+  await button('Lagerplatser').click();
+  for (const [code, name] of [['A1', 'Hylla vid dörren'], ['B2', 'Källaren']]) {
+    await field('Kod').fill(code);
+    await field('Namn, frivilligt').fill(name);
+    await button('Lägg till').click();
+    await page.getByRole('cell', { name: code, exact: true }).waitFor();
+  }
+  await shot('locations');
+
+  await button('Artiklar').click();
+  await page.getByText('Registret är tomt.').waitFor();
+  await button('Ny artikel').click();
+  const panel = page.getByRole('complementary');
+  await field('Artikelnummer', panel).fill('IMP-501');
+  await field('Benämning', panel).fill('Impeller 6-blad');
+  await field('Märke', panel).fill('Tohatsu');
+  await field('Syns på webben', panel).check();
+  await button('Lägg upp artikel').click();
+  await panel.getByText('behöver ett pris').waitFor();
+  await field('Pris inkl. moms, kr', panel).fill('349,50');
+  await button('Lägg upp artikel').click();
+  await panel.getByText('I lager: 0').waitFor();
+
+  await button('Ta in', panel).click();
+  await panel.getByLabel('Lagerplats').selectOption({ label: 'A1, Hylla vid dörren' });
+  await field('Antal', panel).fill('5');
+  await field('Anledning', panel).fill('Inleverans');
+  await panel.locator('form').getByRole('button', { name: 'Ta in' }).click();
+  await panel.getByText('I lager: 5').waitFor();
+
+  await button('Flytta', panel).click();
+  await shot('move');
+  await field('Till', panel).selectOption({ label: 'B2, Källaren' });
+  await field('Antal', panel).fill('9');
+  await panel.locator('form').getByRole('button', { name: 'Flytta' }).click();
+  await panel.getByText('Det finns inte så många på platsen.').waitFor();
+  await field('Antal', panel).fill('2');
+  await panel.locator('form').getByRole('button', { name: 'Flytta' }).click();
+  await panel.getByText('B2, nu 2').waitFor();
+  const row = page.getByRole('row', { name: /IMP-501/ });
+  assert.match((await row.innerText()).replace(/\s/g, ' '), /Impeller 6-blad Tohatsu 5 349,50 kr Synlig/);
+  await shot('article');
+
+  await page.getByRole('searchbox').fill('yamaha');
+  await page.getByText('Ingen artikel matchar sökningen.').waitFor();
+  await page.getByRole('searchbox').fill('tohatsu impeller');
+  await row.waitFor();
+
+  await button('Personal').click();
+  await field('Namn').fill('Bo Alm');
+  await field('Kortnamn').fill('bo');
+  await button('Lägg till').click();
+  assert.match(await field('Engångslänk').inputValue(), /^http:\/\/localhost:8071\/register#/);
+  await shot('staff');
+
+  await button('Logga ut').click();
+  await button('Logga in').waitFor();
+  assert.deepEqual(crashes, []);
+  console.log('OK');
+} finally {
+  await browser.close();
+  client.kill();
+  api.kill();
+}

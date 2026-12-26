@@ -1,0 +1,109 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { explain, get, type Article } from './api';
+import { ArticlePanel } from './ArticlePanel';
+import { formatPrice } from './format';
+import { ErrorText } from './ui';
+
+const PAGE_SIZE = 50;
+
+export function Articles() {
+  const [query, setQuery] = useState('');
+  const [articles, setArticles] = useState<Article[]>();
+  const [more, setMore] = useState(false);
+  const [error, setError] = useState('');
+  const [selected, setSelected] = useState<number | 'new'>();
+  const latest = useRef<AbortController>(undefined);
+
+  /** Loads the first count matches. A newer search replaces one that is still running. */
+  const load = useCallback(async (count: number) => {
+    latest.current?.abort();
+    const controller = new AbortController();
+    latest.current = controller;
+    const found: Article[] = [];
+    try {
+      while (found.length < count) {
+        const params = new URLSearchParams({ q: query, limit: String(PAGE_SIZE), offset: String(found.length) });
+        const page = await get<Article[]>(`/api/articles?${params}`, controller.signal);
+        found.push(...page);
+        if (page.length < PAGE_SIZE) break;
+      }
+      setArticles(found);
+      setMore(found.length === count);
+      setError('');
+    } catch (err) {
+      if (!controller.signal.aborted) setError(explain(err));
+    }
+  }, [query]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => void load(PAGE_SIZE), 200);
+    return () => clearTimeout(timer);
+  }, [load]);
+
+  const reload = () => load(Math.max(PAGE_SIZE, Math.ceil((articles?.length ?? 0) / PAGE_SIZE) * PAGE_SIZE));
+
+  return (
+    <div className="split">
+      <main className="list">
+        <div className="toolbar">
+          <input
+            type="search"
+            aria-label="Sök artikel"
+            placeholder="Sök på nummer, benämning, märke eller vad den passar till"
+            value={query}
+            autoFocus
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <button type="button" className="button" onClick={() => setSelected('new')}>Ny artikel</button>
+        </div>
+        <ErrorText>{error}</ErrorText>
+        {articles?.length === 0 && (
+          <p className="empty">{query.trim() ? 'Ingen artikel matchar sökningen.' : 'Registret är tomt. Lägg upp den första artikeln.'}</p>
+        )}
+        {!!articles?.length && (
+          <table>
+            <thead>
+              <tr>
+                <th>Artikelnr</th>
+                <th>Benämning</th>
+                <th>Märke</th>
+                <th className="number">I lager</th>
+                <th className="number">Pris</th>
+                <th>Webben</th>
+              </tr>
+            </thead>
+            <tbody>
+              {articles.map((a) => (
+                <tr key={a.id} className={a.id === selected ? 'selected' : undefined} onClick={() => setSelected(a.id)}>
+                  <td>
+                    <button type="button" className="link" aria-pressed={a.id === selected}>{a.article_number}</button>
+                  </td>
+                  <td>{a.name}</td>
+                  <td>{a.brand}</td>
+                  <td className="number">{a.total_quantity}</td>
+                  <td className="number">{formatPrice(a.price_ore)}</td>
+                  <td>{a.visible_on_web ? 'Synlig' : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {more && articles && (
+          <button type="button" className="button quiet" onClick={() => load(articles.length + PAGE_SIZE)}>Visa fler</button>
+        )}
+      </main>
+      {selected !== undefined && (
+        <ArticlePanel
+          key={selected}
+          id={selected === 'new' ? undefined : selected}
+          onClose={() => setSelected(undefined)}
+          onCreated={(id) => {
+            setSelected(id);
+            void reload();
+          }}
+          onChanged={() => void reload()}
+        />
+      )}
+    </div>
+  );
+}

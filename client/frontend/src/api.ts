@@ -1,0 +1,74 @@
+export type User = { id: number; username: string; name: string; passkeys: number };
+export type Invited = { user: User; invite_url: string };
+export type Location = { id: number; code: string; name: string };
+export type StockLevel = { location_id: number; location_code: string; location_name: string; quantity: number };
+export type Movement = {
+  id: number;
+  kind: 'adjust' | 'count' | 'move';
+  location_code: string;
+  delta: number;
+  quantity_after: number;
+  reason: string;
+  user_name: string;
+  created_at: string;
+};
+export type ArticleInput = {
+  article_number: string;
+  name: string;
+  description: string;
+  brand: string;
+  fits: string;
+  price_ore: number | null;
+  purchase_price_ore: number | null;
+  visible_on_web: boolean;
+};
+export type Article = ArticleInput & { id: number; total_quantity: number };
+export type ArticleWithStock = Article & { stock: StockLevel[] };
+export type ClientState = { server: string; logged_in: boolean };
+
+export class ApiError extends Error {
+  constructor(readonly code: string, message: string) {
+    super(message);
+  }
+}
+
+/** Dispatched on window when the server no longer accepts the session. */
+export const LOGGED_OUT = 'logged-out';
+
+async function request<T>(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+  const res = await fetch(path, {
+    method,
+    signal,
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (res.status === 204) return undefined as T;
+  const data = await res.json().catch(() => ({ code: 'internal', message: res.statusText }));
+  if (!res.ok) {
+    if (data.code === 'not_logged_in') window.dispatchEvent(new Event(LOGGED_OUT));
+    throw new ApiError(data.code, data.message);
+  }
+  return data;
+}
+
+export const get = <T>(path: string, signal?: AbortSignal) => request<T>('GET', path, undefined, signal);
+export const post = <T>(path: string, body?: unknown) => request<T>('POST', path, body ?? {});
+export const put = <T>(path: string, body: unknown) => request<T>('PUT', path, body);
+
+const messages: Record<string, string> = {
+  unreachable: 'Servern går inte att nå. Kontrollera internetanslutningen och försök igen.',
+  invalid_server: 'Adressen ska börja med https och bara innehålla ett servernamn.',
+  wrong_server: 'Adressen svarar, men det är inte Båtdelsbasen.',
+  login_failed: 'Inloggningen godkändes inte. Försök igen.',
+  login_cancelled: 'Inloggningen avbröts eller tog för lång tid.',
+  not_logged_in: 'Du har loggats ut. Logga in igen.',
+  price_required: 'Artikeln behöver ett pris för att synas på webben.',
+  insufficient_stock: 'Det finns inte så många på platsen.',
+  duplicate: 'Det finns redan en med samma nummer eller namn.',
+  not_found: 'Den finns inte längre.',
+  invalid: 'Något av värdena går inte att använda.',
+};
+
+export function explain(err: unknown): string {
+  return (err instanceof ApiError && messages[err.code]) || 'Något gick fel. Försök igen.';
+}

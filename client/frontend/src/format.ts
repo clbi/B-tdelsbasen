@@ -1,0 +1,22 @@
+const kronor = new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK' });
+const dateTime = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeStyle: 'short' });
+
+export const formatPrice = (ore: number | null) => (ore === null ? '' : kronor.format(ore / 100));
+export const formatTime = (iso: string) => dateTime.format(new Date(iso));
+
+/** Öre as it is typed in a price field. */
+export const priceToText = (ore: number | null) => (ore === null ? '' : (ore / 100).toFixed(2).replace('.', ','));
+
+/** Reads "1 249,50" as 124950. Empty is no price, and undefined is not a price at all. */
+export function textToPrice(text: string): number | null | undefined {
+  const compact = text.replace(/\s|kr$/gi, '');
+  if (compact === '') return null;
+  const match = /^(\d{1,9})(?:[.,](\d{1,2}))?$/.exec(compact);
+  if (!match) return undefined;
+  return Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
+}
+
+/** Reads a whole number of parts, or undefined. */
+export function textToQuantity(text: string): number | undefined {
+  return /^\d{1,9}$/.test(text.trim()) ? Number(text) : undefined;
+}

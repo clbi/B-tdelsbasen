@@ -1,0 +1,108 @@
+name: Client
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: client/go.mod
+          cache-dependency-path: "**/go.sum"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: "**/package-lock.json"
+      - run: npm ci && npm test && npm run build
+        working-directory: client/frontend
+      - run: go vet ./... && go test -race ./...
+        working-directory: client
+      - run: npm ci && npx playwright install --with-deps --only-shell chromium
+        working-directory: client/e2e
+      - run: node client/e2e/flow.mjs
+        env:
+          DATABASE_URL: postgres://postgres:test@localhost:5432/postgres
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: client/go.mod
+          cache-dependency-path: client/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: "**/package-lock.json"
+      - name: Build
+        working-directory: client
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          npm --prefix frontend ci
+          npm --prefix frontend run build
+          go run github.com/tc-hib/go-winres@v0.3.3 make --in packaging/winres/winres.json --arch amd64
+          go vet ./...
+          go test ./...
+          go build -trimpath -ldflags '-s -w -H windowsgui' -o build/Batdelsbasen.exe .
+          go build -tags e2e -trimpath -ldflags '-s -w -H windowsgui' -o build/e2e.exe .
+      - name: Installer
+        working-directory: client/packaging
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $webview = "$env:RUNNER_TEMP\MicrosoftEdgeWebview2Setup.exe"
+          Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $webview
+          $signature = Get-AuthenticodeSignature $webview
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') { throw 'WebView2 is not signed by Microsoft' }
+          $makensis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $makensis)) { choco install nsis --no-progress -y }
+          & $makensis /INPUTCHARSET UTF8 "/DVERSION=0.1.${{ github.run_number }}" "/DWEBVIEW2=$webview" installer.nsi
+      - name: Install, start and uninstall
+        working-directory: client/build
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Start-Process .\Batdelsbasen-installation.exe -ArgumentList /S -Wait
+          $dir = "$env:LOCALAPPDATA\Programs\Batdelsbasen"
+          $program = Start-Process "$dir\Batdelsbasen.exe" -PassThru
+          Start-Sleep 10
+          $program.Refresh()
+          if ($program.HasExited -or $program.MainWindowTitle -ne 'Båtdelsbasen') { throw "The window did not open: '$($program.MainWindowTitle)'" }
+          $program.Kill()
+          $program.WaitForExit()
+          Start-Process "$dir\Avinstallera.exe" -ArgumentList /S, "_?=$dir" -Wait
+          if (Test-Path "$dir\Batdelsbasen.exe") { throw 'The program is still there' }
+      - name: Log in and use it
+        working-directory: client/e2e
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          npm ci
+          node windows.mjs ..\build\e2e.exe "$env:RUNNER_TEMP\windows.png"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows
+          path: |
+            client/build/Batdelsbasen-installation.exe
+            ${{ runner.temp }}/windows.png

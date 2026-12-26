@@ -36,3 +36,18 @@ TEST_DATABASE_URL=postgres://användare:lösenord@localhost:5432/batdelar_test g
 ```
 
 Utan `TEST_DATABASE_URL` hoppas databastesterna över.
+
+## Windowsklienten
+
+Klienten ligger i `client/` och är byggd med Wails 3, Go och React. Färger, typsnitt och knappar i `ui/theme.css` delas med webbkatalogen.
+
+GitHub bygger installationsprogrammet vid varje pull request och merge. Det finns under **Actions**, **Client**, som filen `windows`.
+
+Så här utvecklar du klienten på vilken dator som helst. Den visas då i webbläsaren, och inloggningslänken skrivs ut i terminalen.
+
+```sh
+cd client/frontend && npm ci && npm run build
+cd .. && API_URL=http://localhost:8080 go run .
+```
+
+`client/e2e/flow.mjs` provar hela flödet mot ett riktigt API och en tom databas i `DATABASE_URL`. `client/e2e/windows.mjs` provar programmet på Windows.
