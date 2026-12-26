@@ -19,11 +19,16 @@ export class ApiError extends Error {
   }
 }
 
-async function get<T>(path: string, signal: AbortSignal): Promise<T> {
-  const res = await fetch(base + path, { signal });
+async function send(path: string, init: RequestInit): Promise<Response> {
+  const res = await fetch(base + path, init);
   if (!res.ok) throw new ApiError((await res.json().catch(() => ({}))).code ?? 'internal');
-  return res.json();
+  return res;
 }
+
+const get = async <T,>(path: string, signal: AbortSignal): Promise<T> => (await send(path, { signal })).json();
+
+export const sendInquiry = (articleID: number, fields: Record<string, string>) =>
+  send(`/articles/${articleID}/inquiries`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fields) });
 
 export const PAGE_SIZE = 48;
 

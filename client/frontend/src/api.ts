@@ -25,6 +25,18 @@ export type ArticleInput = {
 /** image_updated_at is missing without a picture, and from servers older than pictures. */
 export type Article = ArticleInput & { id: number; total_quantity: number; image_updated_at?: string | null };
 export type ArticleWithStock = Article & { stock: StockLevel[] };
+/** A customer's question from the web catalogue. article_id is null when the article number is gone. */
+export type Inquiry = {
+  id: number;
+  name: string;
+  contact: string;
+  message: string;
+  article_number: string;
+  article_name: string;
+  article_id: number | null;
+  status: 'new' | 'answered' | 'closed';
+  created_at: string;
+};
 /** A USB drive that is plugged in. */
 export type Drive = { path: string; name: string; free: number; last_backup?: string };
 export type SavedBackup = { file: string; saved_at: string };

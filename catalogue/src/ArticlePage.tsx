@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ApiError, formatPrice, getArticle, type Article } from './api';
+import { AskForm } from './AskForm';
 import { firm } from './firm';
 import { Availability, Picture } from './List';
 import { Link, listPath } from './route';
@@ -41,19 +42,10 @@ export function ArticlePage({ id }: { id: number }) {
               {article.fits && <><dt>Passar till</dt><dd>{article.fits}</dd></>}
             </dl>
             {article.description && <p className="description">{article.description}</p>}
-            <section className="ask">
-              <h2>Vill du ha den?</h2>
-              <p>Hör av dig, så svarar vi om den passar din båt och när du kan hämta den.</p>
-              <p className="ways">
-                <a className="button" href={firm.phoneLink}>Ring {firm.phone}</a>
-                <a className="button quiet" href={`mailto:${firm.email}?${mailSubject(article)}`}>Mejla oss</a>
-              </p>
-            </section>
+            <AskForm article={article} />
           </div>
         </article>
       )}
     </main>
   );
 }
-
-const mailSubject = (a: Article) => `subject=${encodeURIComponent(`Fråga om ${a.name} (${a.article_number})`)}`;

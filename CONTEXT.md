@@ -16,7 +16,7 @@ A spare parts register for a boat firm. Staff use a Windows client, or the same 
 **Picture** (bild): one photo per article, made small before it is sent. Part of the backup.
 **Price** (pris): selling price in öre, including VAT.
 **Purchase price** (inköpspris): what the firm paid, in öre. For staff only.
-**Inquiry** (förfrågan): a customer's question about an article. It does not reserve stock, and nothing is paid online.
+**Inquiry** (förfrågan): a customer's question about an article. It does not reserve stock, and nothing is paid online. Is new, answered or closed. Deleted 90 days after it is closed, and not part of the backup.
 **Browser version** (webbversionen): the staff's app in a browser, under `/stmarin`. Not the web catalogue, which is for customers.
 **Backup**: a copy of the register on a USB drive, made by the Windows client, by hand or daily by itself. The browser version can download the same file. The only copy there is. Holds no passkeys, sessions or links.
 **Restore** (läsa tillbaka): replace the whole register with a backup, from the client. Accounts and passkeys stay as they are.

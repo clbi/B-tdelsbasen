@@ -84,6 +84,19 @@ Katalogen har egna API-anrop under `/delar/api/`. De lämnar bara ut det som st�
 
 En artikel kan ha en bild. Gränssnittet gör den till en JPEG på högst 1000 pixlar innan den skickas, och API:t tar emot högst 500 kB. Bilderna ligger i databasen och följer med i backupen.
 
+### Förfrågningar
+
+Kunden skickar en förfrågan från artikelns sida. Den sparas i databasen och visas under **Förfrågningar** i registret. API:t tar emot högst 30 i timmen sammanlagt, så att en översvämning inte når personalen. Avslutade förfrågningar tas bort efter 90 dagar.
+
+API:t mejlar också firman om varje ny förfrågan, om det här är inställt. Misslyckas det görs ett nytt försök varje minut i tre dagar.
+
+| Variabel | Exempel |
+| --- | --- |
+| `SMTP_ADDR` | `smtp.example.se:587` (STARTTLS) eller port 465 (TLS) |
+| `SMTP_USERNAME`, `SMTP_PASSWORD` | Kontot som skickar. Lösenordet skickas aldrig okrypterat. |
+| `MAIL_FROM` | `Båtdelsbasen <register@example.se>` |
+| `MAIL_TO` | Firmans adress |
+
 ## Backup
 
 Se [Backup](backup.md) för hur kopian på USB-minnet fungerar och hur den läses tillbaka.
