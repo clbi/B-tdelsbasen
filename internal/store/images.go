@@ -6,9 +6,12 @@ import "context"
 const MaxImageBytes = 500_000
 
 func (s *Store) SetArticleImage(ctx context.Context, articleID int64, jpeg []byte) error {
-	_, err := s.pool.Exec(ctx, `
-		insert into article_images (article_id, jpeg) values ($1, $2)
+	tag, err := s.pool.Exec(ctx, `
+		insert into article_images (article_id, jpeg) select id, $2 from articles where id = $1 and deleted_at is null
 		on conflict (article_id) do update set jpeg = excluded.jpeg, updated_at = now()`, articleID, jpeg)
+	if err == nil && tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
 	return translate(err)
 }
 

@@ -23,7 +23,7 @@ export function Stock({ article, onChanged }: { article: ArticleWithStock; onCha
         <h3>I lager: {article.total_quantity}</h3>
         <Help about="I lager">Antalet på alla lagerplatser tillsammans. Listan visar hur många som ligger på varje plats.</Help>
       </div>
-      {article.stock.length === 0 && <p>Inga i lager än. Tryck på Lägg till när du lägger delar på en hylla.</p>}
+      {article.stock.length === 0 && <p>Inga i lager. Tryck på Lägg till när du lägger delar på en hylla. Ska ni inte ha delen mer kan du ta bort artikeln längre ner.</p>}
       {article.stock.length > 0 && (
         <ul className="stock">
           {article.stock.map((s) => (

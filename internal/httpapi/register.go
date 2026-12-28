@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/clbi/B-tdelsbasen/internal/store"
@@ -12,11 +13,19 @@ type articleWithStock struct {
 }
 
 func (a *api) searchArticles(w http.ResponseWriter, r *http.Request, _ store.User) error {
+	return writeFound(w, r, a.store.SearchArticles)
+}
+
+func (a *api) searchDeletedArticles(w http.ResponseWriter, r *http.Request, _ store.User) error {
+	return writeFound(w, r, a.store.SearchDeletedArticles)
+}
+
+func writeFound(w http.ResponseWriter, r *http.Request, search func(ctx context.Context, query string, limit, offset int) ([]store.Article, error)) error {
 	limit, offset, err := page(r)
 	if err != nil {
 		return err
 	}
-	articles, err := a.store.SearchArticles(r.Context(), r.URL.Query().Get("q"), limit, offset)
+	articles, err := search(r.Context(), r.URL.Query().Get("q"), limit, offset)
 	if err != nil {
 		return err
 	}
@@ -45,6 +54,25 @@ func (a *api) updateArticle(w http.ResponseWriter, r *http.Request, _ store.User
 		return err
 	}
 	if _, err := a.store.UpdateArticle(r.Context(), id, in); err != nil {
+		return err
+	}
+	return a.writeArticle(w, r, id)
+}
+
+func (a *api) deleteArticle(w http.ResponseWriter, r *http.Request, _ store.User) error {
+	return a.setDeleted(w, r, a.store.DeleteArticle)
+}
+
+func (a *api) restoreArticle(w http.ResponseWriter, r *http.Request, _ store.User) error {
+	return a.setDeleted(w, r, a.store.RestoreArticle)
+}
+
+func (a *api) setDeleted(w http.ResponseWriter, r *http.Request, change func(ctx context.Context, id int64) error) error {
+	id, err := pathID(r)
+	if err != nil {
+		return err
+	}
+	if err := change(r.Context(), id); err != nil {
 		return err
 	}
 	return a.writeArticle(w, r, id)

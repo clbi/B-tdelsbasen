@@ -16,6 +16,7 @@ export function Articles() {
   const [query, setQuery] = useState('');
   const [articles, setArticles] = useState<Article[]>();
   const [more, setMore] = useState(false);
+  const [deleted, setDeleted] = useState(false);
   const [error, setError] = useState('');
   const [, id] = useRoute();
   const selected = id === 'new' ? id : Number(id) || undefined;
@@ -30,7 +31,7 @@ export function Articles() {
     try {
       while (found.length < count) {
         const params = new URLSearchParams({ q: query, limit: String(PAGE_SIZE), offset: String(found.length) });
-        const page = await get<Article[]>(`/api/articles?${params}`, controller.signal);
+        const page = await get<Article[]>(`/api/${deleted ? 'deleted-articles' : 'articles'}?${params}`, controller.signal);
         found.push(...page);
         if (page.length < PAGE_SIZE) break;
       }
@@ -40,7 +41,7 @@ export function Articles() {
     } catch (err) {
       if (!controller.signal.aborted) setError(explain(err));
     }
-  }, [query]);
+  }, [query, deleted]);
 
   useEffect(() => {
     const timer = setTimeout(() => void load(PAGE_SIZE), 200);
@@ -48,6 +49,14 @@ export function Articles() {
   }, [load]);
 
   const reload = () => load(Math.max(PAGE_SIZE, Math.ceil((articles?.length ?? 0) / PAGE_SIZE) * PAGE_SIZE));
+
+  function show(nextDeleted: boolean) {
+    setArticles(undefined); // the other list must not be taken for this one
+    setMore(false);
+    setQuery('');
+    setDeleted(nextDeleted);
+    go('articles');
+  }
 
   return (
     <div className="split">
@@ -65,7 +74,14 @@ export function Articles() {
           <ExportButton />
         </div>
         <ErrorText>{error}</ErrorText>
-        {articles?.length === 0 && (
+        {deleted && (
+          <div className="notice">
+            <p><strong>Borttagna artiklar.</strong> De syns inte i registret eller på webben. Välj en artikel för att lägga tillbaka den.</p>
+            <div className="actions"><button type="button" className="button quiet" onClick={() => show(false)}>Tillbaka till registret</button></div>
+          </div>
+        )}
+        {deleted && articles?.length === 0 && !query.trim() && <p className="empty">Inga artiklar är borttagna.</p>}
+        {articles?.length === 0 && (!deleted || query.trim()) && (
           query.trim() ? (
             <div className="empty">
               <p>Ingen artikel matchar sökningen. Prova färre ord eller bara en del av numret.</p>
@@ -82,7 +98,7 @@ export function Articles() {
             </div>
           )
         )}
-        {!!articles?.length && <p className="list-hint">Välj en artikel för att se var den ligger och för att ändra antalet.</p>}
+        {!!articles?.length && !deleted && <p className="list-hint">Välj en artikel för att se var den ligger och för att ändra antalet.</p>}
         {!!articles?.length && (
           <table className="cards articles">
             <thead>
@@ -105,7 +121,7 @@ export function Articles() {
                   <td>{a.brand}</td>
                   <td className="number" data-label="I lager">{a.total_quantity}</td>
                   <td className="number">{formatPrice(a.price_ore)}</td>
-                  <td>{a.visible_on_web ? 'Synlig' : ''}</td>
+                  <td>{a.visible_on_web && !deleted ? 'Synlig' : ''}</td>
                 </tr>
               ))}
             </tbody>
@@ -113,6 +129,9 @@ export function Articles() {
         )}
         {more && articles && (
           <button type="button" className="button quiet" onClick={() => load(articles.length + PAGE_SIZE)}>Visa fler</button>
+        )}
+        {articles && !deleted && !query.trim() && (
+          <p><button type="button" className="link" onClick={() => show(true)}>Visa borttagna artiklar</button></p>
         )}
       </main>
       {selected !== undefined && (

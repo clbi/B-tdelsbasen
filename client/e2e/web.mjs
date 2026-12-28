@@ -242,7 +242,32 @@ try {
   await button('Förfrågningar').waitFor(); // without a number
   await button('Impeller 6-blad').click();
   await panel.getByText('I lager: 4').waitFor();
+
+  await button('Ta bort artikeln', panel).click();
+  await panel.getByText('Det finns 4 kvar i lager.').waitFor();
+  await panel.getByRole('alertdialog').scrollIntoViewIfNeeded();
+  await look('delete');
+  await button('Ja, ta bort', panel).click();
+  await panel.getByText('Artikeln är borttagen').waitFor();
+  assert.equal(await button('Minska antal', panel).count(), 0);
+  await look('deleted');
   await button('Stäng', panel).click();
+  const impeller = page.getByRole('row', { name: /IMP-501/ });
+  await impeller.waitFor({ state: 'detached' });
+  await visitor.goto(origin);
+  await visitor.getByRole('link', { name: /Tändstift/ }).waitFor();
+  assert.equal(await visitor.getByRole('link', { name: /Impeller/ }).count(), 0, 'a deleted article is in the catalogue');
+  await button('Visa borttagna artiklar').click();
+  await impeller.waitFor();
+  assert.equal(await page.getByRole('row', { name: /TST-0042/ }).count(), 0);
+  await look('deleted-list');
+  await button('IMP-501').click();
+  await button('Lägg tillbaka', panel).click();
+  await panel.getByText('I lager: 4').waitFor();
+  await button('Stäng', panel).click();
+  await page.getByText('Inga artiklar är borttagna.').waitFor();
+  await button('Tillbaka till registret').click();
+  await impeller.waitFor();
 
   await button('Inställningar').click();
   await button('Logga ut').click();

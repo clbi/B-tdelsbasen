@@ -52,6 +52,7 @@ func (s *Store) StockValue(ctx context.Context) (StockValue, error) {
 		from (
 			select a.price_ore, a.purchase_price_ore, sum(s.quantity) as quantity
 			from articles a join stock s on s.article_id = a.id
+			where a.deleted_at is null
 			group by a.id having sum(s.quantity) > 0
 		) in_stock`)
 	if err != nil {

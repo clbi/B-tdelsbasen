@@ -25,19 +25,20 @@ type Article struct {
 	TotalQuantity  int64      `json:"total_quantity"`
 	UpdatedAt      time.Time  `json:"updated_at"`
 	ImageUpdatedAt *time.Time `json:"image_updated_at"` // nil without a picture
+	DeletedAt      *time.Time `json:"deleted_at"`       // nil while it is in use
 }
 
 const selectArticle = `
 	select a.id, a.article_number, a.name, a.description, a.brand, a.fits,
 	       a.price_ore, a.purchase_price_ore, a.visible_on_web, a.updated_at,
 	       coalesce((select sum(quantity) from stock where article_id = a.id), 0)::bigint,
-	       (select updated_at from article_images where article_id = a.id)
+	       (select updated_at from article_images where article_id = a.id), a.deleted_at
 	from articles a `
 
 func scanArticle(row pgx.CollectableRow) (Article, error) {
 	var a Article
 	err := row.Scan(&a.ID, &a.ArticleNumber, &a.Name, &a.Description, &a.Brand, &a.Fits,
-		&a.PriceOre, &a.PurchasePriceOre, &a.VisibleOnWeb, &a.UpdatedAt, &a.TotalQuantity, &a.ImageUpdatedAt)
+		&a.PriceOre, &a.PurchasePriceOre, &a.VisibleOnWeb, &a.UpdatedAt, &a.TotalQuantity, &a.ImageUpdatedAt, &a.DeletedAt)
 	return a, err
 }
 
@@ -64,7 +65,7 @@ func (s *Store) UpdateArticle(ctx context.Context, id int64, in ArticleInput) (A
 	tag, err := s.pool.Exec(ctx, `
 		update articles set article_number = $2, name = $3, description = $4, brand = $5, fits = $6,
 		       price_ore = $7, purchase_price_ore = $8, visible_on_web = $9, updated_at = now()
-		where id = $1`,
+		where id = $1 and deleted_at is null`,
 		id, in.ArticleNumber, in.Name, in.Description, in.Brand, in.Fits, in.PriceOre, in.PurchasePriceOre, in.VisibleOnWeb)
 	if err != nil {
 		return Article{}, translate(err)
@@ -75,6 +76,26 @@ func (s *Store) UpdateArticle(ctx context.Context, id int64, in ArticleInput) (A
 	return s.Article(ctx, id)
 }
 
+// DeleteArticle takes the article out of the register and the catalogue. What was
+// sold stays in the statistics, and RestoreArticle brings everything back.
+func (s *Store) DeleteArticle(ctx context.Context, id int64) error {
+	return s.setDeleted(ctx, `update articles set deleted_at = coalesce(deleted_at, now()) where id = $1`, id)
+}
+
+// RestoreArticle returns ErrDuplicate if another article has got the number since.
+func (s *Store) RestoreArticle(ctx context.Context, id int64) error {
+	return s.setDeleted(ctx, `update articles set deleted_at = null where id = $1`, id)
+}
+
+func (s *Store) setDeleted(ctx context.Context, sql string, id int64) error {
+	tag, err := s.pool.Exec(ctx, sql, id)
+	if err == nil && tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return translate(err)
+}
+
+// Article also finds one that is deleted, so that its history can be read.
 func (s *Store) Article(ctx context.Context, id int64) (Article, error) {
 	rows, err := s.pool.Query(ctx, selectArticle+`where a.id = $1`, id)
 	if err != nil {
@@ -96,11 +117,20 @@ func wordPatterns(query string) []string {
 }
 
 // SearchArticles returns articles that contain every word of query in any text
-// field, in article number order.
+// field, in article number order. Deleted articles are left out.
 func (s *Store) SearchArticles(ctx context.Context, query string, limit, offset int) ([]Article, error) {
+	return s.searchArticles(ctx, `a.deleted_at is null`, `a.article_number`, query, limit, offset)
+}
+
+// SearchDeletedArticles does the same among the deleted ones, latest first.
+func (s *Store) SearchDeletedArticles(ctx context.Context, query string, limit, offset int) ([]Article, error) {
+	return s.searchArticles(ctx, `a.deleted_at is not null`, `a.deleted_at desc, a.id`, query, limit, offset)
+}
+
+func (s *Store) searchArticles(ctx context.Context, condition, order, query string, limit, offset int) ([]Article, error) {
 	rows, err := s.pool.Query(ctx, selectArticle+`
-		where `+matchesWords+`
-		order by a.article_number limit $2 offset $3`, wordPatterns(query), limit, offset)
+		where `+condition+` and `+matchesWords+`
+		order by `+order+` limit $2 offset $3`, wordPatterns(query), limit, offset)
 	if err != nil {
 		return nil, translate(err)
 	}

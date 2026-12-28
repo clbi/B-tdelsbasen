@@ -83,6 +83,8 @@ func filled(t *testing.T) *Store {
 	s.mustExec(t, `insert into passkeys (credential_id, user_id, domain, credential) values ('key', 1, 'example.se', '{}')`)
 	s.mustExec(t, `insert into articles (article_number, name, description, price_ore) values
 		('IMP-501', 'Impeller "6-blad", grå', E'Rad ett\nrad två;', 34950), ('NULL', '\N', '', null)`)
+	// Deleted, and its number used again.
+	s.mustExec(t, `insert into articles (article_number, name, deleted_at) values ('IMP-501', 'Gammal impeller', now())`)
 	s.mustExec(t, `insert into article_images (article_id, jpeg) values (1, '\xffd8000a22')`)
 	s.mustExec(t, `insert into locations (code, name) values ('A1', ''), ('=B2', 'Källaren')`)
 	s.mustExec(t, `insert into stock values (1, 1, 3), (1, 2, 5)`)

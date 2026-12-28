@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { get, post, put, type ArticleInput, type ArticleWithStock } from './api';
+import { Deleted, DeleteArticle } from './DeleteArticle';
 import { priceToText, textToPrice } from './format';
 import { History } from './History';
 import { Picture } from './Picture';
@@ -29,6 +30,9 @@ export function ArticlePanel({ id, onClose, onCreated, onChanged }: Props) {
     onChanged();
   }, [onChanged]);
 
+  /** The article, unless it is deleted and can't be changed. */
+  const current = article?.deleted_at ? undefined : article;
+
   return (
     <aside className="panel" aria-label={article ? article.name : 'Ny artikel'}>
       <div className="panel-head">
@@ -36,11 +40,13 @@ export function ArticlePanel({ id, onClose, onCreated, onChanged }: Props) {
         <button type="button" className="button quiet" onClick={onClose}>Stäng</button>
       </div>
       <ErrorText>{error}</ErrorText>
-      {article && <Stock article={article} onChanged={changed} />}
-      {(article || id === undefined) && (
-        <ArticleForm article={article} onSaved={article ? changed : (created) => onCreated(created.id)} />
+      {article?.deleted_at && <Deleted article={article} onChanged={changed} />}
+      {current && <Stock article={current} onChanged={changed} />}
+      {(current || id === undefined) && (
+        <ArticleForm article={current} onSaved={current ? changed : (created) => onCreated(created.id)} />
       )}
-      {article && <Picture article={article} onChanged={changed} />}
+      {current && <Picture article={current} onChanged={changed} />}
+      {current && <DeleteArticle article={current} onChanged={changed} />}
       {article && <History article={article} />}
     </aside>
   );

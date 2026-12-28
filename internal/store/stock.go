@@ -133,11 +133,11 @@ func (s *Store) MoveStock(ctx context.Context, userID, articleID, fromID, toID i
 }
 
 // changeStock runs fn while holding the article's row lock, so that changes to
-// one article's stock happen one at a time.
+// one article's stock happen one at a time. It does not find a deleted article.
 func (s *Store) changeStock(ctx context.Context, articleID int64, fn func(pgx.Tx) error) error {
 	return translate(s.tx(ctx, func(tx pgx.Tx) error {
 		var id int64
-		if err := tx.QueryRow(ctx, `select id from articles where id = $1 for update`, articleID).Scan(&id); err != nil {
+		if err := tx.QueryRow(ctx, `select id from articles where id = $1 and deleted_at is null for update`, articleID).Scan(&id); err != nil {
 			return err
 		}
 		return fn(tx)

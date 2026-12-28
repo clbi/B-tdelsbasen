@@ -32,7 +32,7 @@ type Inquiry struct {
 
 const selectInquiry = `
 	select i.id, i.name, i.contact, i.message, i.article_number, i.article_name, a.id, i.status, i.created_at
-	from inquiries i left join articles a using (article_number) `
+	from inquiries i left join articles a on a.article_number = i.article_number and a.deleted_at is null `
 
 func scanInquiry(row pgx.CollectableRow) (Inquiry, error) {
 	var i Inquiry
@@ -40,7 +40,7 @@ func scanInquiry(row pgx.CollectableRow) (Inquiry, error) {
 	return i, err
 }
 
-// CreateInquiry does not find an article that is hidden.
+// CreateInquiry does not find an article that is hidden or deleted.
 func (s *Store) CreateInquiry(ctx context.Context, articleID int64, in InquiryInput) error {
 	return s.tx(ctx, func(tx pgx.Tx) error {
 		// One at a time, so that the count holds.
@@ -56,7 +56,7 @@ func (s *Store) CreateInquiry(ctx context.Context, articleID int64, in InquiryIn
 		}
 		tag, err := tx.Exec(ctx, `
 			insert into inquiries (article_number, article_name, name, contact, message)
-			select article_number, name, $2, $3, $4 from articles where id = $1 and visible_on_web`,
+			select article_number, name, $2, $3, $4 from articles where id = $1 and visible_on_web and deleted_at is null`,
 			articleID, strings.TrimSpace(in.Name), strings.TrimSpace(in.Contact), strings.TrimSpace(in.Message))
 		if err != nil {
 			return translate(err)
