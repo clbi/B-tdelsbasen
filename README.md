@@ -47,6 +47,8 @@ När du minskar antalet väljer du **Såld** eller **Slängd**. Priset fylls i a
 
 Du kan inte minska med fler än det finns. Då säger programmet till.
 
+Ska ni inte ha delen mer? Tryck på **Ta bort artikeln** längre ner på artikeln. Den försvinner från listan och webben, men det ni har sålt är kvar i statistiken. Ångrar du dig finns den under **Visa borttagna artiklar** längst ner i listan.
+
 ### 4. Se vart delarna tog vägen
 
 Under **Historik** ser du vem som tog vad, när och varför. Anledningen är frivillig att skriva.
@@ -133,6 +135,7 @@ Nej, det sköter sig självt. En ny version hämtas i bakgrunden och installeras
 | Del | Läge |
 | --- | --- |
 | Söka, lägga upp och ändra delar | Byggt |
+| Ta bort delar och lägga tillbaka dem | Byggt |
 | Lagerplatser, saldo och historik | Byggt |
 | Inloggning och konton för personalen | Byggt |
 | Backup till USB-minne | Byggt |

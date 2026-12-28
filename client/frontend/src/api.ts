@@ -27,8 +27,11 @@ export type ArticleInput = {
   purchase_price_ore: number | null;
   visible_on_web: boolean;
 };
-/** image_updated_at is missing without a picture, and from servers older than pictures. */
-export type Article = ArticleInput & { id: number; total_quantity: number; image_updated_at?: string | null };
+/**
+ * image_updated_at is missing without a picture, and from servers older than pictures.
+ * deleted_at is missing while the article is in use, and from servers that can't delete.
+ */
+export type Article = ArticleInput & { id: number; total_quantity: number; image_updated_at?: string | null; deleted_at?: string | null };
 export type ArticleWithStock = Article & { stock: StockLevel[] };
 /** A customer's question from the web catalogue. article_id is null when the article number is gone. */
 export type Inquiry = {

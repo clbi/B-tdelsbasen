@@ -26,7 +26,7 @@ const selectCatalogueArticle = `
 	select a.id, a.article_number, a.name, a.description, a.brand, a.fits, a.price_ore,
 	       exists (select from stock where article_id = a.id and quantity > 0),
 	       (select updated_at from article_images where article_id = a.id)
-	from articles a where a.visible_on_web `
+	from articles a where a.visible_on_web and a.deleted_at is null `
 
 func scanCatalogueArticle(row pgx.CollectableRow) (CatalogueArticle, error) {
 	var a CatalogueArticle
@@ -45,7 +45,7 @@ func (s *Store) SearchCatalogue(ctx context.Context, query string, limit, offset
 	return articles, translate(err)
 }
 
-// CatalogueArticle does not find an article that is hidden.
+// CatalogueArticle does not find an article that is hidden or deleted.
 func (s *Store) CatalogueArticle(ctx context.Context, id int64) (CatalogueArticle, error) {
 	rows, err := s.pool.Query(ctx, selectCatalogueArticle+`and a.id = $1`, id)
 	if err != nil {

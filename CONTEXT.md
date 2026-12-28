@@ -5,6 +5,7 @@ A spare parts register for a boat firm. Staff use a Windows client, or the same 
 ## Language
 
 **Article** (artikel): a kind of spare part, identified by its article number. Not a single physical item.
+**Deleted article** (borttagen artikel): one that staff took out of the register. Kept with its stock and history, since the statistics need them, and can be put back. Not in the list, the catalogue, the export or the stock value. Its number can be used by a new article. Can't be changed until it is put back.
 **Location** (lagerplats): a place where parts are kept, identified by a code. An article can be kept at several.
 **Stock** (saldo): the quantity of one article at one location. Never negative.
 **Stock movement** (lagerhändelse): a record of one change to stock: who, when, how much and why.
