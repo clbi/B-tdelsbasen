@@ -27,6 +27,8 @@ Passkeys hör till en webbadress, så klienten loggar in genom webbläsaren:
 3. Efter inloggningen skickas webbläsaren till `http://127.0.0.1:PORT/callback?code=…&state=…`. Klienten kontrollerar `state`.
 4. Klienten skickar `code` och `code_verifier` till `POST /api/sessions` och får en token tillbaka.
 
+Inloggningen gäller i 30 dagar från senaste användningen, även i webbversionen. Den förlängs högst en gång per dygn. Tiden står i `SessionLifetime` i `internal/store/users.go`.
+
 ## Köra testerna
 
 Varje test skapar och tar bort ett eget schema i databasen.

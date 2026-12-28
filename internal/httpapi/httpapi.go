@@ -116,7 +116,7 @@ func bearerToken(r *http.Request) string {
 
 func (a *api) requireUser(h userHandler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		u, err := a.store.UserByToken(r.Context(), bearerToken(r))
+		u, err := a.useSession(w, r, bearerToken(r))
 		if errors.Is(err, store.ErrNotFound) {
 			writeJSON(w, http.StatusUnauthorized, errorBody{"not_logged_in", "log in first"})
 			return

@@ -51,12 +51,26 @@ func (a *api) sessionCookie(token string, maxAge int) *http.Cookie {
 	}
 }
 
+func (a *api) setSessionCookie(w http.ResponseWriter, token string) {
+	http.SetCookie(w, a.sessionCookie(token, int(store.SessionLifetime.Seconds())))
+}
+
 func (a *api) cookieToken(r *http.Request) string {
 	c, err := r.Cookie(a.cookieName())
 	if err != nil {
 		return ""
 	}
 	return c.Value
+}
+
+// useSession finds the user of the session. When that renews the session, a
+// browser gets its cookie renewed too.
+func (a *api) useSession(w http.ResponseWriter, r *http.Request, token string) (store.User, error) {
+	u, renewed, err := a.store.UseSession(r.Context(), token)
+	if renewed && a.cookieToken(r) == token {
+		a.setSessionCookie(w, token)
+	}
+	return u, err
 }
 
 // withCookie lets the session cookie stand in for the bearer token.
@@ -74,7 +88,7 @@ type browserState struct {
 }
 
 func (a *api) browserState(w http.ResponseWriter, r *http.Request) error {
-	_, err := a.store.UserByToken(r.Context(), a.cookieToken(r))
+	_, err := a.useSession(w, r, a.cookieToken(r))
 	if err != nil && !errors.Is(err, store.ErrNotFound) {
 		return err
 	}
@@ -94,7 +108,7 @@ func (a *api) browserLogin(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	http.SetCookie(w, a.sessionCookie(token, int(store.SessionLifetime.Seconds())))
+	a.setSessionCookie(w, token)
 	return writeJSON(w, http.StatusOK, browserState{true})
 }
 

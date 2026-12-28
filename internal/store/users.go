@@ -12,7 +12,12 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
+// SessionLifetime counts from when the session was last used.
 const SessionLifetime = 30 * 24 * time.Hour
+
+// sessionRenewal is how much of the lifetime passes before use renews it, so
+// that not every request has to write.
+const sessionRenewal = 24 * time.Hour
 
 type User struct {
 	ID       int64    `json:"id"`
@@ -239,11 +244,21 @@ func (s *Store) Logout(ctx context.Context, token string) error {
 	return err
 }
 
-// UserByToken returns ErrNotFound when the session is unknown or has expired.
-func (s *Store) UserByToken(ctx context.Context, token string) (User, error) {
-	return oneUser(ctx, s.pool, `
+// UseSession returns the session's user, or ErrNotFound when the session is
+// unknown or has expired. renewed tells that it got its whole lifetime back.
+func (s *Store) UseSession(ctx context.Context, token string) (u User, renewed bool, err error) {
+	now := time.Now()
+	tag, err := s.pool.Exec(ctx, `
+		update sessions set expires_at = $2
+		where token_hash = $1 and expires_at > now() and expires_at < $3`,
+		hashToken(token), now.Add(SessionLifetime), now.Add(SessionLifetime-sessionRenewal))
+	if err != nil {
+		return User{}, false, err
+	}
+	u, err = oneUser(ctx, s.pool, `
 		join sessions s on s.user_id = u.id
 		where s.token_hash = $1 and s.expires_at > now()`, hashToken(token))
+	return u, err == nil && tag.RowsAffected() > 0, err
 }
 
 func hashToken(token string) []byte {
