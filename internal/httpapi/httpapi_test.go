@@ -26,6 +26,7 @@ type client struct {
 	url   string
 	token string
 	store *store.Store
+	db    *pgx.Conn
 	// The device that anna's passkey is on.
 	device *device
 	mailer *mail.Mailer
@@ -52,6 +53,10 @@ func newClient(t *testing.T) *client {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { admin.Exec(ctx, "drop schema "+schema+" cascade") })
+
+	if _, err := admin.Exec(ctx, "set search_path to "+schema); err != nil {
+		t.Fatal(err)
+	}
 
 	u, err := url.Parse(base)
 	if err != nil {
@@ -81,7 +86,7 @@ func newClient(t *testing.T) *client {
 	srv := httptest.NewServer(httpapi.New(s, au, mailer))
 	t.Cleanup(srv.Close)
 
-	c := &client{t: t, url: srv.URL, store: s, mailer: mailer}
+	c := &client{t: t, url: srv.URL, store: s, db: admin, mailer: mailer}
 	c.device = c.register(link)
 	c.token = c.login(c.device)
 	return c
