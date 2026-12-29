@@ -20,13 +20,10 @@ func TestExport(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer f.Close()
-	for cell, want := range map[string]string{"A2": "IMP-501", "F2": "4", "G2": "A1: 4"} {
+	for cell, want := range map[string]string{"A2": "IMP-501", "D2": "A1", "E2": "4", "J2": "Hylla"} {
 		if got, err := f.GetCellValue("Artiklar", cell); err != nil || got != want {
 			t.Errorf("%s: got %q, %v, want %q", cell, got, err, want)
 		}
-	}
-	if got, err := f.GetCellValue("Lagersaldo", "D2"); err != nil || got != "Hylla" {
-		t.Errorf("got the location %q, %v", got, err)
 	}
 	c.token = "guess"
 	c.fails("GET", "/api/export", nil, 401, "not_logged_in")

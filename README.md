@@ -87,9 +87,17 @@ Inget reserveras och kunden betalar inget på webben.
 
 ### 7. Ta med listan till Excel
 
-Tryck på **Exportera till Excel** ovanför listan. Du får en fil med alla delar, deras platser, antal och priser. Den är bra när du ska skriva ut en inventeringslista eller skicka något till bokföringen. Inköpspriserna är med, så tänk på vem du skickar den till.
+Tryck på **Exportera till Excel** ovanför listan. Du får en fil med alla delar, deras priser, lådor och antal. Ligger en del på två ställen får den två rader. Den är bra när du ska skriva ut en inventeringslista eller skicka något till bokföringen. Inköpspriserna är med, så tänk på vem du skickar den till.
 
-Det du ändrar i filen ändras inte i registret.
+Det du ändrar i filen ändras inte i registret förrän du läser in den igen, se nedan.
+
+#### Läs in en lista från Excel
+
+Har du redan delarna i en Excelfil slipper du skriva av den. Välj **Inställningar**, **Importera från Excel** och sedan filen. Den ska ha rubrikerna Artikelnummer, Benämning, Pris, Låda och Antal.
+
+Du får först se vad som händer: vilka delar som är nya, vilka som redan finns och vilka rader som måste rättas. Inget sparas förrän du trycker på **Importera**. Delar som redan finns ändras bara om du kryssar i det.
+
+![Förhandsvisning av en import med nya artiklar och en rad som måste rättas.](docs/bilder/importera.png)
 
 ### 8. Se vad ni har sålt för
 
@@ -151,6 +159,7 @@ Nej, det sköter sig självt. En ny version hämtas i bakgrunden och installeras
 | Inloggning och konton för personalen | Byggt |
 | Backup till USB-minne | Byggt |
 | Exportera till Excel | Byggt |
+| Importera från Excel | Byggt |
 | Programmet uppdaterar sig självt | Byggt |
 | Registret i webbläsaren, anpassat för mobil | Byggt |
 | Bilder på delarna | Byggt |

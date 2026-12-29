@@ -1,9 +1,10 @@
-// Package excel writes the register as an Excel workbook, for people to read.
+// Package excel writes the register as an Excel workbook, and reads articles from one.
 package excel
 
 import (
 	"fmt"
 	"io"
+	"strconv"
 	"strings"
 
 	"github.com/xuri/excelize/v2"
@@ -16,17 +17,19 @@ type column struct {
 	width float64
 }
 
-var articleColumns = []column{
-	{"Artikelnummer", 18}, {"Benämning", 32}, {"Märke", 16}, {"Passar till", 28}, {"Beskrivning", 40},
-	{"I lager", 10}, {"Lagerplatser", 28}, {"Pris inkl. moms, kr", 20}, {"Inköpspris, kr", 16}, {"Syns på webben", 17}, {"Består av", 40},
+// The first five are those of the firm's own list, which Read also takes. See columnTitles.
+var columns = []column{
+	{"Artikelnummer", 24}, {"Benämning", 32}, {"Pris", 12}, {"Låda", 12}, {"Antal", 10},
+	{"Märke", 16}, {"Passar till", 28}, {"Beskrivning", 40}, {"Inköpspris", 12},
+	{"Platsens namn", 28}, {"Syns på webben", 17}, {"Består av", 40},
 }
 
-var stockColumns = []column{
-	{"Artikelnummer", 18}, {"Benämning", 32}, {"Lagerplats", 14}, {"Platsens namn", 28}, {"Antal", 10},
-}
+const sheet = "Artiklar"
 
-// Write writes a workbook with one sheet of articles and one of the stock at
-// each location. The parts are those of the kits. All must be in the order that they are to be shown.
+// Write writes a workbook with one row for each location that an article is at,
+// or one row if it isn't in stock. Kits have no quantity, since the parts are
+// counted on their own rows. The parts are those of the kits. All must be in
+// the order that they are to be shown.
 func Write(w io.Writer, articles []store.Article, stock []store.ArticleLocation, parts []store.KitPart) error {
 	f := excelize.NewFile()
 	defer f.Close()
@@ -35,10 +38,9 @@ func Write(w io.Writer, articles []store.Article, stock []store.ArticleLocation,
 		return err
 	}
 
-	names := map[int64][2]string{}
-	places := map[int64][]string{}
+	places := map[int64][]store.ArticleLocation{}
 	for _, s := range stock {
-		places[s.ArticleID] = append(places[s.ArticleID], fmt.Sprintf("%s: %d", s.LocationCode, s.Quantity))
+		places[s.ArticleID] = append(places[s.ArticleID], s)
 	}
 	contents := map[int64][]string{}
 	for _, p := range parts {
@@ -50,43 +52,50 @@ func Write(w io.Writer, articles []store.Article, stock []store.ArticleLocation,
 		}
 		return excelize.Cell{StyleID: price, Value: float64(*ore) / 100}
 	}
-	articleRows := make([][]any, len(articles))
-	for i, a := range articles {
-		names[a.ID] = [2]string{a.ArticleNumber, a.Name}
+	var rows [][]any
+	for _, a := range articles {
 		visible := "Nej"
 		if a.VisibleOnWeb {
 			visible = "Ja"
 		}
-		articleRows[i] = []any{
-			a.ArticleNumber, a.Name, a.Brand, a.Fits, a.Description,
-			a.TotalQuantity, strings.Join(places[a.ID], ", "), kronor(a.PriceOre), kronor(a.PurchasePriceOre), visible,
-			strings.Join(contents[a.ID], ", "),
+		add := func(location, quantity, locationName any) {
+			rows = append(rows, []any{
+				a.ArticleNumber, a.Name, kronor(a.PriceOre), location, quantity,
+				a.Brand, a.Fits, a.Description, kronor(a.PurchasePriceOre),
+				locationName, visible, strings.Join(contents[a.ID], ", "),
+			})
+		}
+		switch {
+		case a.IsKit:
+			add(nil, nil, nil)
+		case len(places[a.ID]) == 0:
+			add(nil, 0, nil)
+		}
+		for _, s := range places[a.ID] {
+			add(locationCell(s.LocationCode), s.Quantity, s.LocationName)
 		}
 	}
-	stockRows := make([][]any, len(stock))
-	for i, s := range stock {
-		article := names[s.ArticleID]
-		stockRows[i] = []any{article[0], article[1], s.LocationCode, s.LocationName, s.Quantity}
-	}
 
-	if err := f.SetSheetName("Sheet1", "Artiklar"); err != nil {
+	if err := f.SetSheetName("Sheet1", sheet); err != nil {
 		return err
 	}
-	if err := writeSheet(f, "Artiklar", "Artiklar_tabell", articleColumns, articleRows); err != nil {
-		return err
-	}
-	if _, err := f.NewSheet("Lagersaldo"); err != nil {
-		return err
-	}
-	if err := writeSheet(f, "Lagersaldo", "Lagersaldo_tabell", stockColumns, stockRows); err != nil {
+	if err := writeSheet(f, rows); err != nil {
 		return err
 	}
 	return f.Write(w)
 }
 
+// locationCell makes a code like 12 a number, so that Excel sorts 2 before 12.
+func locationCell(code string) any {
+	if n, err := strconv.Atoi(code); err == nil && strconv.Itoa(n) == code {
+		return n
+	}
+	return code
+}
+
 // writeSheet writes the rows as a table that can be sorted and filtered, below
 // titles that stay in view. Printed, it is as wide as the paper.
-func writeSheet(f *excelize.File, sheet, table string, columns []column, rows [][]any) error {
+func writeSheet(f *excelize.File, rows [][]any) error {
 	fit, landscape, width, height := true, "landscape", 1, 0 // as many pages high as it takes
 	if err := f.SetSheetProps(sheet, &excelize.SheetPropsOptions{FitToPage: &fit}); err != nil {
 		return err
@@ -121,7 +130,7 @@ func writeSheet(f *excelize.File, sheet, table string, columns []column, rows []
 	if err != nil {
 		return err
 	}
-	if err := sw.AddTable(&excelize.Table{Range: "A1:" + end, Name: table, StyleName: "TableStyleMedium2"}); err != nil {
+	if err := sw.AddTable(&excelize.Table{Range: "A1:" + end, Name: "Artiklar_tabell", StyleName: "TableStyleMedium2"}); err != nil {
 		return err
 	}
 	return sw.Flush()

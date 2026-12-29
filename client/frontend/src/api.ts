@@ -88,6 +88,26 @@ export type Removal = {
   user_name: string;
   created_at: string;
 };
+export type ImportChange = {
+  field: 'name' | 'brand' | 'fits' | 'description' | 'price_ore' | 'purchase_price_ore' | 'quantity';
+  /** Where, if it is the quantity. */
+  location_code?: string;
+  from: string | number | null;
+  to: string | number;
+};
+/** Rows in an Excel file that need a look. */
+export type ImportRemark = { code: string; rows: number[]; article_number: string; value: string };
+/** What an import of an Excel file would do. Changes to articles in use are only made if asked for. */
+export type ImportPlan = {
+  new: { article_number: string; name: string; price_ore: number | null; stock: { location_code: string; quantity: number }[] }[];
+  new_locations: string[];
+  changed: { article_id: number; article_number: string; name: string; changes: ImportChange[] }[];
+  unchanged: number;
+  skipped: ImportRemark[];
+  notes: ImportRemark[];
+  fingerprint: string;
+};
+export type Imported = { created: number; changed: number };
 /** A USB drive that is plugged in. */
 export type Drive = { path: string; name: string; free: number; last_backup?: string };
 export type SavedBackup = { file: string; saved_at: string };
@@ -163,6 +183,14 @@ export const put = <T>(path: string, body: unknown) => request<T>('PUT', path, b
 export const setImage = async (articleID: number, jpeg: Blob) =>
   answer<ArticleWithStock>(await send(`/api/articles/${articleID}/image`, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: await jpeg.arrayBuffer() }));
 
+const sendWorkbook = async <T>(path: string, body: ArrayBuffer) =>
+  answer<T>(await send(path, { method: 'POST', headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }, body }));
+
+export const previewImport = (workbook: ArrayBuffer) => sendWorkbook<ImportPlan>('/api/import/preview', workbook);
+/** Takes the same workbook as the preview, and the preview's fingerprint. */
+export const startImport = (workbook: ArrayBuffer, fingerprint: string, update: boolean) =>
+  sendWorkbook<Imported>(`/api/import?${new URLSearchParams({ fingerprint, update: String(update) })}`, workbook);
+
 /** Where the picture is, or undefined if there is none. The address changes with the picture. */
 export const imageURL = (a: Article) => (a.image_updated_at ? `${base}/api/articles/${a.id}/image?v=${Date.parse(a.image_updated_at)}` : undefined);
 
@@ -186,6 +214,11 @@ const messages: Record<string, string> = {
   no_update: 'Det finns ingen ny version att installera.',
   update_failed: 'Den nya versionen gick inte att starta. Stäng programmet och öppna det igen.',
   bad_picture: 'Bilden går inte att läsa. Prova en annan, helst i formatet JPG eller PNG.',
+  file_unreadable: 'Filen går inte att läsa. Stäng den i Excel och försök igen.',
+  bad_workbook: 'Filen går inte att läsa. Öppna den i Excel, välj Spara som och formatet Excel-arbetsbok (.xlsx), och prova igen.',
+  no_number_column: 'Filen har ingen kolumn med rubriken Artikelnummer. Skriv rubriken överst och prova igen.',
+  workbook_too_big: 'Filen är för stor. Dela upp den i flera med högst 10 000 rader i varje.',
+  register_changed: 'Registret har ändrats sedan filen lästes, så inget är sparat. Välj filen igen.',
   price_required: 'Artikeln behöver ett pris för att synas på webben.',
   mail_not_set_up: 'Lägg in nyckeln och adresserna först.',
   mail_address: 'En av mejladresserna ser inte rätt ut. Inget är sparat.',

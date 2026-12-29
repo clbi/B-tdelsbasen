@@ -155,6 +155,29 @@ try {
   await shot('export');
   if (process.env.SCREENSHOTS) await exported.saveAs(join(process.env.SCREENSHOTS, 'export.xlsx'));
 
+  // A list from Excel: first a look, then the import.
+  await button('Inställningar').click();
+  await button('Importera från Excel').click();
+  const pick = async (path) => {
+    const choosing = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: /^Välj (en annan )?fil$/ }).click();
+    await (await choosing).setFiles(path);
+  };
+  await pick({ name: 'fel.xlsx', mimeType: '', buffer: Buffer.from('inte Excel') });
+  await page.getByText('formatet Excel-arbetsbok').waitFor();
+  await pick(join(import.meta.dirname, 'lista.xlsx'));
+  await page.getByText('Raderna 6 och 7, LOCK-300.').waitFor();
+  await page.getByText('Lagerplatser som läggs upp: 1 och Utan låda.').waitFor();
+  await page.getByText('Pris: 349,50 kr → 375,00 kr'.replaceAll(' kr', '\u00a0kr')).waitFor();
+  await shot('import');
+  if (process.env.SCREENSHOTS) await page.locator('main').evaluate((e) => e.scrollTo(0, e.scrollHeight));
+  await shot('import-end');
+  await page.getByRole('checkbox').check();
+  await button('Importera 4 artiklar').click();
+  await page.getByText('3 artiklar har lagts upp och 1 artikel har ändrats.').waitFor();
+  await button('Visa artiklarna').click();
+  await page.getByRole('row', { name: /RING-100/ }).getByText('5', { exact: true }).waitFor();
+
   await button('Inställningar').click();
   await button('Personal').click();
   await field('Namn').fill('Bo Alm');

@@ -19,7 +19,7 @@ export function ExportButton() {
   return (
     <>
       <TipButton
-        tip="Sparar hela registret i en Excelfil, även det som sökningen döljer. Ett blad har artiklarna och ett har antalet på varje plats. Det du ändrar i filen ändras inte här."
+        tip="Sparar hela registret i en Excelfil, även det som sökningen döljer. Varje plats som en artikel ligger på får en egen rad. Det du ändrar i filen ändras inte här förrän du importerar den."
         className="button quiet"
         disabled={busy}
         onClick={save}
@@ -27,7 +27,7 @@ export function ExportButton() {
         {busy ? 'Hämtar…' : 'Exportera till Excel'}
       </TipButton>
       <ErrorText>{error}</ErrorText>
-      {saved && <p className="hint" role="status">Hela registret är sparat som {saved}, oftast i mappen Hämtade filer. Inköpspriserna är med, så tänk på vem du skickar filen till. Det du ändrar i filen ändras inte här.</p>}
+      {saved && <p className="hint" role="status">Hela registret är sparat som {saved}, oftast i mappen Hämtade filer. Inköpspriserna är med, så tänk på vem du skickar filen till. Det du ändrar i filen ändras inte här förrän du läser in den under Inställningar, Importera från Excel.</p>}
     </>
   );
 }

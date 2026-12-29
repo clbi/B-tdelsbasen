@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { get, LOGGED_OUT, post, WEB, type ClientState, type User } from './api';
 import { Articles } from './Articles';
 import { Backup, BackupWarning } from './Backup';
+import { Import } from './Import';
 import { Inquiries } from './Inquiries';
 import { Locations } from './Locations';
 import { Mail } from './Mail';
@@ -21,6 +22,7 @@ const pages = {
   locations: { label: 'Lagerplatser', tip: 'Hyllor, lådor och andra ställen där delar ligger.' },
   inquiries: { label: 'Förfrågningar', tip: 'Frågor från kunder på webben. Siffran visar hur många som är nya.' },
   statistics: { label: 'Statistik', tip: 'Vad lagret är värt och vad ni har sålt för.' },
+  import: { label: 'Importera från Excel', tip: 'Läs in artiklar från en Excelfil. Du får se vad som händer innan något sparas.' },
   mail: { label: 'Mejl', tip: 'Få ett mejl när en kund skickar en förfrågan.' },
   staff: { label: 'Personal', tip: 'Vilka som kan logga in. Här lägger du till en kollega.' },
   backup: { label: 'Backup', tip: WEB ? 'Hämta en kopia av hela registret som en fil.' : 'Spara en kopia av hela registret på ett USB-minne.' },
@@ -28,7 +30,7 @@ const pages = {
 type Page = keyof typeof pages;
 /** Used every day, so always in the menu. The rest is under Inställningar. */
 const daily: Page[] = ['articles', 'locations', 'inquiries', 'statistics'];
-const settings: Page[] = ['mail', 'staff', 'backup'];
+const settings: Page[] = ['import', 'mail', 'staff', 'backup'];
 
 export function App() {
   const [state, setState] = useState<ClientState>();
@@ -100,7 +102,7 @@ function Register({ version, onLoggedOut }: { version?: string; onLoggedOut: () 
           ))}
         </nav>
         <TipButton
-          tip="Mejl, personal och backup."
+          tip="Import från Excel, mejl, personal och backup."
           className="to-settings"
           aria-current={page === 'settings' ? 'page' : settings.includes(page) ? 'true' : undefined}
           onClick={() => go('settings')}
@@ -123,6 +125,7 @@ function Register({ version, onLoggedOut }: { version?: string; onLoggedOut: () 
       {page === 'locations' && <Locations />}
       {page === 'inquiries' && <Inquiries onChanged={countInquiries} />}
       {page === 'settings' && <Settings items={settings.map((key) => ({ page: key, ...pages[key] }))} name={me?.name} onLogout={logout} />}
+      {page === 'import' && <Import />}
       {page === 'mail' && <Mail />}
       {page === 'statistics' && <Statistics />}
       {page === 'staff' && <Staff />}

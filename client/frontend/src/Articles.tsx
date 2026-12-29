@@ -95,6 +95,8 @@ export function Articles() {
                 <li>Tryck på Ny artikel här och fyll i nummer och benämning.</li>
                 <li>Tryck på Lägg till på artikeln och skriv hur många som ligger på hyllan.</li>
               </ol>
+              <p>Har du redan en lista i Excel kan du läsa in den i stället.</p>
+              <button type="button" className="button quiet" onClick={() => go('import')}>Importera från Excel</button>
             </div>
           )
         )}
