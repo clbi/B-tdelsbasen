@@ -188,7 +188,7 @@ func TestRegisterRequiresLogin(t *testing.T) {
 		{"GET", "/api/users"}, {"POST", "/api/users"}, {"POST", "/api/users/1/invite"}, {"POST", "/api/users/1/reset"},
 		{"GET", "/api/articles/1/image"}, {"PUT", "/api/articles/1/image"}, {"POST", "/api/articles/1/image/delete"},
 		{"GET", "/api/inquiries"}, {"GET", "/api/inquiries/count"}, {"PUT", "/api/inquiries/1"}, {"POST", "/api/inquiries/1/delete"},
-		{"GET", "/api/locations"}, {"POST", "/api/locations"}, {"PUT", "/api/locations/1"},
+		{"GET", "/api/locations"}, {"POST", "/api/locations"}, {"PUT", "/api/locations/1"}, {"POST", "/api/locations/1/delete"},
 	} {
 		c.fails(r[0], r[1], nil, 401, "not_logged_in")
 	}

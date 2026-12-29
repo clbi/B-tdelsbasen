@@ -1,6 +1,7 @@
 export type User = { id: number; username: string; name: string; passkeys: number };
 export type Invited = { user: User; invite_url: string };
-export type Location = { id: number; code: string; name: string };
+/** quantity is how many parts are there. Missing from servers that can't delete locations. */
+export type Location = { id: number; code: string; name: string; quantity?: number };
 export type StockLevel = { location_id: number; location_code: string; location_name: string; quantity: number };
 export type Outcome = 'sold' | 'scrapped';
 export type Movement = {
@@ -230,6 +231,8 @@ const messages: Record<string, string> = {
   has_stock: 'Artikeln har ett eget antal i lager, så den kan inte bli en sats.',
   nested_kit: 'En sats kan inte ingå i en annan sats.',
   in_kit: 'Artikeln ingår i en sats. Ta bort den ur satsen först.',
+  location_not_empty: 'Det ligger delar på platsen nu, så den är kvar. Flytta dem först.',
+  location_taken: 'Artikeln låg på en lagerplats som är borttagen, och en annan plats har fått samma kod. Byt kod på den platsen först.',
   wrong_picks: 'Satsens innehåll har ändrats. Stäng artikeln, öppna den igen och försök på nytt.',
   duplicate: 'Det finns redan en med samma nummer eller namn.',
   not_found: 'Den finns inte längre.',

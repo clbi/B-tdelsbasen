@@ -170,7 +170,7 @@ func loadForImport(ctx context.Context, tx pgx.Tx) (*importRegister, error) {
 	for _, s := range stock {
 		r.stock[s.ArticleID] = append(r.stock[s.ArticleID], s)
 	}
-	rows, err = tx.Query(ctx, `select id, code, name from locations order by id`)
+	rows, err = tx.Query(ctx, `select `+locationColumns+` from locations where deleted_at is null order by id`)
 	if err != nil {
 		return nil, err
 	}
@@ -297,8 +297,8 @@ func (r *importRegister) count(ctx context.Context, tx pgx.Tx, userID, articleID
 		key := importKey(s.LocationCode)
 		l, found := r.locations[key]
 		if !found {
-			l.Code = s.LocationCode
-			if err := tx.QueryRow(ctx, `insert into locations (code) values ($1) returning id`, l.Code).Scan(&l.ID); err != nil {
+			var err error
+			if l, err = createLocation(ctx, tx, LocationInput{Code: s.LocationCode}); err != nil {
 				return err
 			}
 			r.locations[key] = l

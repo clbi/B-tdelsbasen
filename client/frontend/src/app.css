@@ -173,6 +173,7 @@ th .help { margin-left: 4px; }
 .account { display: none; align-items: center; justify-content: space-between; gap: 16px; max-width: 640px; margin-top: 24px; overflow-wrap: anywhere; }
 
 .notice { display: grid; gap: 16px; margin-bottom: 24px; padding: 16px; border-left: 4px solid var(--highlight); background: var(--surface-alt); }
+.notice.in-row { margin: 0; }
 .backup-warning { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 12px 24px; background: var(--highlight); }
 .backup-warning .link { color: var(--ink); }
 .update-notice { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 12px 24px; border-bottom: 1px solid var(--line); background: #e4edfd; }
@@ -254,8 +255,12 @@ th .help { margin-left: 4px; }
   .articles td:nth-child(6) { grid-area: 3 / 2; color: var(--muted); }
   .articles td:nth-child(n + 4) { text-align: right; }
   .articles .link { min-height: 0; }
+  .locations tr { grid-template-columns: 1fr auto; }
+  .locations td:nth-child(2) { grid-area: 2 / 1; }
+  .locations td.number { grid-column: 2; text-align: right; }
+  .locations td.wide { grid-column: 1 / -1; }
   .scroll .cards tr { padding-inline: 12px; }
-  .cards:not(.articles) td:first-child { font-size: 16px; font-weight: 600; }
+  .cards:not(.articles) td:first-child:not(.wide) { font-size: 16px; font-weight: 600; }
 
   .start { padding: 16px; }
   .start > * { padding: 24px; }

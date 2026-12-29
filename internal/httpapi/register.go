@@ -239,3 +239,15 @@ func (a *api) updateLocation(w http.ResponseWriter, r *http.Request, _ store.Use
 	}
 	return writeJSON(w, http.StatusOK, location)
 }
+
+func (a *api) deleteLocation(w http.ResponseWriter, r *http.Request, _ store.User) error {
+	id, err := pathID(r)
+	if err != nil {
+		return err
+	}
+	if err := a.store.DeleteLocation(r.Context(), id); err != nil {
+		return err
+	}
+	w.WriteHeader(http.StatusNoContent)
+	return nil
+}

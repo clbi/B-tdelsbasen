@@ -20,12 +20,14 @@ var (
 	ErrPriceRequired     = errors.New("an article needs a price to be visible on the web")
 	ErrInsufficientStock = errors.New("not enough in stock")
 	// A kit has no stock of its own: change that of its parts.
-	ErrIsKit      = errors.New("the article is a kit")
-	ErrHasStock   = errors.New("an article with stock of its own can't be made a kit")
-	ErrNestedKit  = errors.New("a kit can't be part of another kit")
-	ErrInKit      = errors.New("the article is part of a kit")
-	ErrWrongPicks = errors.New("the picks are not what the kit is made of")
-	ErrInvalid    = errors.New("invalid value")
+	ErrIsKit            = errors.New("the article is a kit")
+	ErrHasStock         = errors.New("an article with stock of its own can't be made a kit")
+	ErrNestedKit        = errors.New("a kit can't be part of another kit")
+	ErrInKit            = errors.New("the article is part of a kit")
+	ErrLocationNotEmpty = errors.New("there are parts at the location")
+	ErrLocationTaken    = errors.New("another location has the code of the one where the article was")
+	ErrWrongPicks       = errors.New("the picks are not what the kit is made of")
+	ErrInvalid          = errors.New("invalid value")
 )
 
 //go:embed migrations/*.sql
