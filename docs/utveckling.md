@@ -47,7 +47,7 @@ GitHub bygger installationsprogrammet vid varje pull request och merge. Det finn
 
 ### Nya versioner
 
-En merge till `main` som ändrar `client/` eller `ui/` blir en [release](https://github.com/clbi/B-tdelsbasen/releases) när testerna har gått igenom. Installerade klienter hämtar den inom en timme och byter till den när de stängs. API:t måste därför klara både den nya klienten och den förra.
+En merge till `main` som ändrar `client/` eller `ui/` blir en [release](https://github.com/clbi/B-tdelsbasen/releases) när testerna har gått igenom. Klienterna letar efter den när de startar och installerar den direkt. En klient som redan är igång hämtar den inom en timme och byter till den när den stängs. API:t måste därför klara både den nya klienten och den förra.
 
 - Klienterna läser releaserna utan inloggning. Görs repot privat slutar uppdateringarna att fungera.
 - Klienten kontrollerar filen mot `SHA256SUMS` i samma release. Det skyddar mot trasiga filer, men inte mot någon som kan skriva till repot.

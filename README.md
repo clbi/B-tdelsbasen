@@ -146,7 +146,7 @@ Ja. Alla delar samma register, och det ligger på en server.
 En vanlig dator med Windows 10 eller 11. På telefon, surfplatta och andra datorer använder du webbläsaren. Backup till USB-minne kräver Windowsprogrammet.
 
 **Måste jag uppdatera programmet?**
-Nej, det sköter sig självt. En ny version hämtas i bakgrunden och installeras när du stänger programmet.
+Nej, det sköter sig självt. Varje gång programmet startar letar det efter en ny version och installerar den.
 
 ## Vad är klart?
 

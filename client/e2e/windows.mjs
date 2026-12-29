@@ -1,6 +1,6 @@
 // Runs the Windows program against a stand-in for the API and logs in through the computer's own browser.
 // Then lets it update itself from a pretended GitHub.
-// The folder has the versions 1.0.0, 1.0.1 and 1.0.2, built with -tags e2e and named like 1.0.0.exe.
+// The folder has the versions 1.0.0 to 1.0.3, built with -tags e2e and named like 1.0.0.exe.
 // Usage: node windows.mjs path\to\folder screenshot.png
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -128,24 +128,25 @@ try {
   program.kill();
   await sleep(3000);
   program = start();
-  page = await connect();
+  page = await connectTo('1.0.1');
+  await page.getByText('Anna Ek').waitFor();
+  console.log('OK, updated when it started');
+
+  released = '1.0.2';
   await page.getByText('En ny version av programmet är hämtad.').waitFor();
   await page.screenshot({ path: screenshot.replace('.png', '-update.png') });
   await page.getByRole('button', { name: 'Starta om nu' }).click();
-  page = await connectTo('1.0.1');
+  page = await connectTo('1.0.2');
   await page.getByText('Anna Ek').waitFor();
   console.log('OK, updated by the button');
 
-  released = '1.0.2';
-  close();
-  await sleep(3000);
-  program = start();
-  page = await connectTo('1.0.1');
+  released = '1.0.3';
   await page.getByText('En ny version av programmet är hämtad.').waitFor();
   close();
   await sleep(3000);
+  if (!readFileSync(exe).equals(readFileSync(built('1.0.3')))) throw new Error('closing did not install the new version');
   program = start();
-  page = await connectTo('1.0.2');
+  page = await connectTo('1.0.3');
   await page.getByText('Anna Ek').waitFor();
   await sleep(2000);
   const files = readdirSync(installed);

@@ -2,6 +2,11 @@
 
 package main
 
+import "time"
+
 var browserArgs []string
 
-const releasesURL = "" // GitHub's own
+const (
+	releasesURL    = "" // GitHub's own
+	updateInterval = time.Hour
+)

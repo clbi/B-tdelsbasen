@@ -8,22 +8,28 @@ import (
 
 // Updates is what the user interface needs to know about new versions.
 type Updates interface {
-	// Ready returns the version that waits to be installed, or an empty string.
-	Ready() string
+	// Status returns the version that waits to be installed, if any, and what
+	// the program does about updates while it starts: "checking",
+	// "downloading", or nothing when that is over.
+	Status() (ready, starting string)
 	// Restart closes the program and opens the new version.
 	Restart(ctx context.Context) error
 }
 
 func (a *App) writeUpdateStatus(w http.ResponseWriter) {
-	var ready string
+	var ready, starting string
 	if a.Updates != nil {
-		ready = a.Updates.Ready()
+		ready, starting = a.Updates.Status()
 	}
-	writeJSON(w, http.StatusOK, map[string]string{"ready": ready})
+	writeJSON(w, http.StatusOK, map[string]string{"ready": ready, "starting": starting})
 }
 
 func (a *App) restartToUpdate(w http.ResponseWriter) {
-	if a.Updates == nil || a.Updates.Ready() == "" {
+	var ready string
+	if a.Updates != nil {
+		ready, _ = a.Updates.Status()
+	}
+	if ready == "" {
 		writeError(w, http.StatusConflict, "no_update", "there is no new version to install")
 		return
 	}
