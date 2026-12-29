@@ -8,6 +8,7 @@ A spare parts register for a boat firm. Staff use a Windows client, or the same 
 **Deleted article** (borttagen artikel): one that staff took out of the register. Kept with its stock and history, since the statistics need them, and can be put back. Not in the list, the catalogue, the export or the stock value. Its number can be used by a new article. Can't be changed until it is put back.
 **Kit** (sats): an article made of other articles, its parts, with a number of each. Has a price of its own but no stock: how many there are is how many the parts in stock are enough for, and its purchase price is the sum of theirs. Can't be part of another kit. An article with stock can't be made a kit, and a part can't be deleted while a kit in use needs it.
 **Location** (lagerplats): a place where parts are kept, identified by a code. An article can be kept at several.
+**Deleted location** (borttagen lagerplats): one that staff took away when it was empty. Kept, since the stock history refers to it, but nothing can be put there. Adding the same code brings it back, and so does putting back a deleted article that was left there.
 **Stock** (saldo): the quantity of one article at one location. Never negative.
 **Stock movement** (lagerhändelse): a record of one change to stock: who, when, how much and why.
 **Adjust** (lägg till / minska antal): change stock by a difference.

@@ -67,6 +67,9 @@ try {
     await page.getByRole('cell', { name: code, exact: true }).waitFor();
   }
   await look('locations');
+  await button('Ta bort B2').click();
+  await look('delete-location');
+  await button('Avbryt').click();
 
   await button('Artiklar').click();
   const panel = page.getByRole('complementary');

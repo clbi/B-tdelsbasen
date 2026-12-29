@@ -5,15 +5,32 @@ import { ErrorText, hasMouse, TextField, useAction } from './ui';
 export function Locations() {
   const [locations, setLocations] = useState<Location[]>();
   const [editing, setEditing] = useState<Location>();
-  const { error, run } = useAction();
+  const [deleting, setDeleting] = useState<number>();
+  const { busy, error, run } = useAction();
 
-  const load = () => run(async () => setLocations(await get<Location[]>('/api/locations')));
+  const fetchAll = async () => setLocations(await get<Location[]>('/api/locations'));
+  const load = () => run(fetchAll);
   useEffect(() => void load(), []);
+
+  const remove = (l: Location) =>
+    run(async () => {
+      try {
+        await post(`/api/locations/${l.id}/delete`);
+        if (editing?.id === l.id) setEditing(undefined);
+      } finally {
+        setDeleting(undefined);
+        await fetchAll(); // also when a colleague has just put something there
+      }
+    });
+  const counted = locations?.some((l) => l.quantity !== undefined);
 
   return (
     <main className="page">
       <h1>Lagerplatser</h1>
-      <p className="lead">En lagerplats är ett ställe där delar ligger: en hylla, en låda eller servicebussen. Skriv samma kod på en lapp på platsen.</p>
+      <p className="lead">
+        En lagerplats är ett ställe där delar ligger: en hylla, en låda eller servicebussen. Skriv samma kod på en lapp på platsen.
+        {counted && ' En plats som är tom kan du ta bort.'}
+      </p>
       <LocationForm
         key={editing?.id ?? 'new'}
         location={editing}
@@ -25,16 +42,34 @@ export function Locations() {
       <ErrorText>{error}</ErrorText>
       {locations?.length === 0 && <p className="empty">Inga lagerplatser än. Lägg upp hyllor och lådor med en kod var.</p>}
       {!!locations?.length && (
-        <table>
-          <thead><tr><th>Kod</th><th>Namn</th><th /></tr></thead>
+        <table className="cards locations">
+          <thead><tr><th>Kod</th><th>Namn</th>{counted && <th className="number">Antal delar</th>}<th /></tr></thead>
           <tbody>
-            {locations.map((l) => (
-              <tr key={l.id}>
-                <td>{l.code}</td>
-                <td>{l.name}</td>
-                <td className="number"><button type="button" className="link" onClick={() => setEditing(l)}>Ändra</button></td>
-              </tr>
-            ))}
+            {locations.map((l) =>
+              deleting === l.id ? (
+                <tr key={l.id}>
+                  <td className="wide" colSpan={4}>
+                    <div className="notice in-row" role="alertdialog" aria-label={`Ta bort ${l.code}`}>
+                      <p><strong>Ta bort lagerplatsen {l.code}?</strong> Den går inte att välja längre, men står kvar i delarnas historik. Lägger du upp samma kod igen kommer platsen tillbaka.</p>
+                      <div className="actions">
+                        <button type="button" className="button danger" disabled={busy} onClick={() => void remove(l)}>Ja, ta bort</button>
+                        <button type="button" className="button quiet" disabled={busy} onClick={() => setDeleting(undefined)}>Avbryt</button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                <tr key={l.id}>
+                  <td>{l.code}</td>
+                  <td>{l.name}</td>
+                  {counted && <td className="number" data-label="Antal delar">{l.quantity}</td>}
+                  <td className="number">
+                    {l.quantity === 0 && <button type="button" className="link" aria-label={`Ta bort ${l.code}`} onClick={() => setDeleting(l.id)}>Ta bort</button>}
+                    <button type="button" className="link" onClick={() => setEditing(l)}>Ändra</button>
+                  </td>
+                </tr>
+              ),
+            )}
           </tbody>
         </table>
       )}

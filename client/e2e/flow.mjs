@@ -223,8 +223,21 @@ try {
   const [backup, ...others] = readdirSync(usb);
   assert.deepEqual(others, []);
   restoreElsewhere(join(usb, backup));
-  // A mistake after the backup, which restoring takes back.
+  // Only an empty location can be deleted.
   await button('Lagerplatser').click();
+  await field('Kod').fill('TOM');
+  await button('Lägg till').click();
+  await button('Ta bort TOM').click();
+  await page.getByText('Ta bort lagerplatsen TOM?').waitFor();
+  await shot('delete-location');
+  await button('Avbryt').click();
+  await button('Ta bort TOM').click();
+  await button('Ja, ta bort').click();
+  await page.getByRole('cell', { name: 'TOM', exact: true }).waitFor({ state: 'detached' });
+  await page.getByRole('cell', { name: 'A1', exact: true }).waitFor();
+  assert.equal(await button('Ta bort A1').count(), 0);
+
+  // A mistake after the backup, which restoring takes back.
   await field('Kod').fill('FEL');
   await button('Lägg till').click();
   await page.getByRole('cell', { name: 'FEL', exact: true }).waitFor();

@@ -87,6 +87,8 @@ func filled(t *testing.T) *Store {
 	s.mustExec(t, `insert into articles (article_number, name, deleted_at) values ('IMP-501', 'Gammal impeller', now())`)
 	s.mustExec(t, `insert into article_images (article_id, jpeg) values (1, '\xffd8000a22')`)
 	s.mustExec(t, `insert into locations (code, name) values ('A1', ''), ('=B2', 'Källaren')`)
+	// Deleted, and its code used again.
+	s.mustExec(t, `insert into locations (code, deleted_at) values ('A1', now())`)
 	s.mustExec(t, `insert into stock values (1, 1, 3), (1, 2, 5)`)
 	s.mustExec(t, `insert into stock_movements (article_id, location_id, user_id, kind, delta, quantity_after) values (1, 1, 2, 'adjust', 5, 5)`)
 	s.mustExec(t, `insert into stock_movements (article_id, location_id, user_id, kind, delta, quantity_after, outcome, price_ore, purchase_price_ore)

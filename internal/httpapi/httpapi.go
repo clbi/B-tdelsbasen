@@ -84,6 +84,7 @@ func New(s *store.Store, au *auth.Auth, mailer *mail.Mailer) http.Handler {
 	staff("GET /api/locations", a.listLocations)
 	staff("POST /api/locations", a.createLocation)
 	staff("PUT /api/locations/{id}", a.updateLocation)
+	staff("POST /api/locations/{id}/delete", a.deleteLocation)
 
 	staff("GET /api/inquiries", a.listInquiries)
 	staff("GET /api/inquiries/count", a.countNewInquiries)
@@ -200,6 +201,10 @@ func writeError(w http.ResponseWriter, r *http.Request, err error) {
 		status, code = http.StatusConflict, "nested_kit"
 	case errors.Is(err, store.ErrInKit):
 		status, code = http.StatusConflict, "in_kit"
+	case errors.Is(err, store.ErrLocationNotEmpty):
+		status, code = http.StatusConflict, "location_not_empty"
+	case errors.Is(err, store.ErrLocationTaken):
+		status, code = http.StatusConflict, "location_taken"
 	case errors.Is(err, store.ErrWrongPicks):
 		status, code = http.StatusConflict, "wrong_picks"
 	case errors.Is(err, store.ErrDuplicate):

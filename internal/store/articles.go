@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"time"
 
@@ -104,13 +105,27 @@ func (s *Store) DeleteArticle(ctx context.Context, id int64) error {
 	}))
 }
 
-// RestoreArticle returns ErrDuplicate if another article has got the number since.
+// RestoreArticle also brings back the locations where the article was left. It
+// returns ErrDuplicate if another article has got the number since, and
+// ErrLocationTaken if another location has got the code.
 func (s *Store) RestoreArticle(ctx context.Context, id int64) error {
-	tag, err := s.pool.Exec(ctx, `update articles set deleted_at = null where id = $1`, id)
-	if err == nil && tag.RowsAffected() == 0 {
-		return ErrNotFound
-	}
-	return translate(err)
+	return translate(s.tx(ctx, func(tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, `update articles set deleted_at = null where id = $1`, id)
+		if err != nil {
+			return err
+		}
+		if tag.RowsAffected() == 0 {
+			return ErrNotFound
+		}
+		// Also those in use, so that their rows are locked and they can't be deleted meanwhile.
+		_, err = tx.Exec(ctx, `
+			update locations set deleted_at = null
+			where id in (select location_id from stock where article_id = $1 and quantity > 0)`, id)
+		if errors.Is(translate(err), ErrDuplicate) {
+			return ErrLocationTaken
+		}
+		return err
+	}))
 }
 
 // Article also finds one that is deleted, so that its history can be read.

@@ -20,7 +20,7 @@ Tänk dig en pärm med ett blad för varje del. Skillnaden är att pärmen räkn
 
 ### 1. Ge hyllorna namn
 
-Varje plats får en kort kod, till exempel `A1`. Skriv samma kod på en lapp på hyllan. Bussen kan också vara en plats.
+Varje plats får en kort kod, till exempel `A1`. Skriv samma kod på en lapp på hyllan. Bussen kan också vara en plats. En plats som är tom kan du ta bort.
 
 ![Lista med lagerplatser, från hyllan vid dörren till servicebussen.](docs/bilder/lagerplatser.png)
 

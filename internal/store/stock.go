@@ -16,23 +16,50 @@ type LocationInput struct {
 }
 
 type Location struct {
-	ID   int64  `json:"id" db:"id"`
-	Code string `json:"code" db:"code"`
-	Name string `json:"name" db:"name"`
+	ID       int64  `json:"id" db:"id"`
+	Code     string `json:"code" db:"code"`
+	Name     string `json:"name" db:"name"`
+	Quantity int64  `json:"quantity" db:"quantity"` // how many parts are there
 }
 
+// locationQuantity leaves out what deleted articles had left.
+const locationQuantity = `(select coalesce(sum(s.quantity), 0) from stock s join articles a on a.id = s.article_id
+	where s.location_id = locations.id and a.deleted_at is null)::bigint`
+
+const locationColumns = `id, code, name, ` + locationQuantity + ` as quantity`
+
+// CreateLocation brings back a deleted location with the same code, if there is one.
 func (s *Store) CreateLocation(ctx context.Context, in LocationInput) (Location, error) {
-	rows, err := s.pool.Query(ctx, `insert into locations (code, name) values ($1, $2) returning id, code, name`,
-		strings.TrimSpace(in.Code), strings.TrimSpace(in.Name))
-	if err != nil {
-		return Location{}, translate(err)
-	}
-	l, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[Location])
+	var l Location
+	err := s.tx(ctx, func(tx pgx.Tx) (err error) {
+		l, err = createLocation(ctx, tx, in)
+		return err
+	})
 	return l, translate(err)
 }
 
+func createLocation(ctx context.Context, tx pgx.Tx, in LocationInput) (Location, error) {
+	code, name := strings.TrimSpace(in.Code), strings.TrimSpace(in.Name)
+	rows, err := tx.Query(ctx, `
+		update locations set deleted_at = null, name = $2
+		where id = (select id from locations where code = $1 and deleted_at is not null order by deleted_at desc, id desc limit 1)
+		returning `+locationColumns, code, name)
+	if err != nil {
+		return Location{}, err
+	}
+	l, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[Location])
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return l, err
+	}
+	rows, err = tx.Query(ctx, `insert into locations (code, name) values ($1, $2) returning `+locationColumns, code, name)
+	if err != nil {
+		return Location{}, err
+	}
+	return pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[Location])
+}
+
 func (s *Store) UpdateLocation(ctx context.Context, id int64, in LocationInput) (Location, error) {
-	rows, err := s.pool.Query(ctx, `update locations set code = $2, name = $3 where id = $1 returning id, code, name`,
+	rows, err := s.pool.Query(ctx, `update locations set code = $2, name = $3 where id = $1 and deleted_at is null returning `+locationColumns,
 		id, strings.TrimSpace(in.Code), strings.TrimSpace(in.Name))
 	if err != nil {
 		return Location{}, translate(err)
@@ -41,8 +68,31 @@ func (s *Store) UpdateLocation(ctx context.Context, id int64, in LocationInput) 
 	return l, translate(err)
 }
 
+// DeleteLocation returns ErrLocationNotEmpty if an article in use is there. What
+// deleted articles had left doesn't count: RestoreArticle brings the location back.
+func (s *Store) DeleteLocation(ctx context.Context, id int64) error {
+	return translate(s.tx(ctx, func(tx pgx.Tx) error {
+		// The row stays locked, so that nothing can be put there meanwhile.
+		tag, err := tx.Exec(ctx, `update locations set deleted_at = coalesce(deleted_at, now()) where id = $1`, id)
+		if err != nil {
+			return err
+		}
+		if tag.RowsAffected() == 0 {
+			return ErrNotFound
+		}
+		var quantity int64
+		if err := tx.QueryRow(ctx, `select `+locationQuantity+` from locations where id = $1`, id).Scan(&quantity); err != nil {
+			return err
+		}
+		if quantity > 0 {
+			return ErrLocationNotEmpty
+		}
+		return nil
+	}))
+}
+
 func (s *Store) Locations(ctx context.Context) ([]Location, error) {
-	rows, err := s.pool.Query(ctx, `select id, code, name from locations order by code`)
+	rows, err := s.pool.Query(ctx, `select `+locationColumns+` from locations where deleted_at is null order by code`)
 	if err != nil {
 		return nil, err
 	}
@@ -178,6 +228,11 @@ type change struct {
 }
 
 func applyDelta(ctx context.Context, tx pgx.Tx, userID, articleID, locationID int64, delta int32, c change) error {
+	// Locked, so that the location can't be deleted meanwhile.
+	var id int64
+	if err := tx.QueryRow(ctx, `select id from locations where id = $1 and deleted_at is null for share`, locationID).Scan(&id); err != nil {
+		return err
+	}
 	current, err := quantityAt(ctx, tx, articleID, locationID)
 	if err != nil {
 		return err
