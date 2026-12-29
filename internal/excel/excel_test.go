@@ -14,7 +14,7 @@ import (
 func write(t *testing.T, articles []store.Article, stock []store.ArticleLocation) *excelize.File {
 	t.Helper()
 	var b bytes.Buffer
-	if err := excel.Write(&b, articles, stock, []store.KitPart{{KitID: 1, ArticleNumber: "BLAD", Quantity: 6}, {KitID: 1, ArticleNumber: "NAV", Quantity: 1}}); err != nil {
+	if err := excel.Write(&b, articles, stock, []store.KitPart{{KitID: 3, ArticleNumber: "BLAD", Quantity: 6}, {KitID: 3, ArticleNumber: "NAV", Quantity: 1}}); err != nil {
 		t.Fatal(err)
 	}
 	f, err := excelize.OpenReader(&b)
@@ -40,32 +40,32 @@ func TestWrite(t *testing.T) {
 		{ID: 1, TotalQuantity: 5, ArticleInput: store.ArticleInput{ArticleNumber: "00501", Name: "Impeller <6 blad> & packning",
 			Brand: "Tohatsu", Fits: "2,5 hk", Description: "Rad ett\nRad två", PriceOre: &price, VisibleOnWeb: true}},
 		{ID: 2, ArticleInput: store.ArticleInput{ArticleNumber: "=1+1", Name: "Tändstift"}},
+		{ID: 3, IsKit: true, TotalQuantity: 2, ArticleInput: store.ArticleInput{ArticleNumber: "SATS", Name: "Servicesats"}},
 	}, []store.ArticleLocation{
 		{ArticleID: 1, LocationCode: "A1", LocationName: "Hylla vid dörren", Quantity: 3},
-		{ArticleID: 1, LocationCode: "B2", Quantity: 2},
+		{ArticleID: 1, LocationCode: "2", Quantity: 2},
 	})
 
-	articles := rows(t, f, "Artiklar")[1:]
+	got := rows(t, f, "Artiklar")[1:]
 	want := [][]string{
-		{"00501", "Impeller <6 blad> & packning", "Tohatsu", "2,5 hk", "Rad ett\nRad två", "5", "A1: 3, B2: 2", "1249.5", "", "Ja", "6 st BLAD, 1 st NAV"},
-		{"=1+1", "Tändstift", "", "", "", "0", "", "", "", "Nej"},
+		{"00501", "Impeller <6 blad> & packning", "1249.5", "A1", "3", "Tohatsu", "2,5 hk", "Rad ett\nRad två", "", "Hylla vid dörren", "Ja"},
+		{"00501", "Impeller <6 blad> & packning", "1249.5", "2", "2", "Tohatsu", "2,5 hk", "Rad ett\nRad två", "", "", "Ja"},
+		{"=1+1", "Tändstift", "", "", "0", "", "", "", "", "", "Nej"},
+		{"SATS", "Servicesats", "", "", "", "", "", "", "", "", "Nej", "6 st BLAD, 1 st NAV"},
 	}
-	if !reflect.DeepEqual(articles, want) {
-		t.Errorf("articles: got %q, want %q", articles, want)
+	for i := range got { // whether an empty last cell is there makes no difference
+		for len(got[i]) > 0 && got[i][len(got[i])-1] == "" {
+			got[i] = got[i][:len(got[i])-1]
+		}
 	}
-	stock := rows(t, f, "Lagersaldo")[1:]
-	want = [][]string{
-		{"00501", "Impeller <6 blad> & packning", "A1", "Hylla vid dörren", "3"},
-		{"00501", "Impeller <6 blad> & packning", "B2", "", "2"},
-	}
-	if !reflect.DeepEqual(stock, want) {
-		t.Errorf("stock: got %q, want %q", stock, want)
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("got %q, want %q", got, want)
 	}
 
-	if formula, _ := f.GetCellFormula("Artiklar", "A3"); formula != "" {
+	if formula, _ := f.GetCellFormula("Artiklar", "A4"); formula != "" {
 		t.Errorf("an article number became the formula %q", formula)
 	}
-	if shown, _ := f.GetCellValue("Artiklar", "H2"); shown != "1,249.50" {
+	if shown, _ := f.GetCellValue("Artiklar", "C2"); shown != "1,249.50" {
 		t.Errorf("the price is shown as %q", shown)
 	}
 }

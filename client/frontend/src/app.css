@@ -129,6 +129,12 @@ th .help { margin-left: 4px; }
 .tiles .figure { font-size: 24px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
 .page > .section.statistics { max-width: none; }
 
+.page > .section.import-part { max-width: none; grid-template-columns: minmax(0, 1fr); }
+.remarks { display: grid; gap: 8px; max-width: 640px; margin: 0; padding: 0; list-style: none; }
+.remarks li { padding-left: 12px; border-left: 4px solid var(--highlight); overflow-wrap: anywhere; }
+.scroll { max-height: 480px; overflow: auto; border: 1px solid var(--line); }
+.scroll th { position: sticky; top: 0; background: var(--surface); }
+
 .inline-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
 .inline-form .field { flex: 1; min-width: 160px; }
 .inline-form h2 { flex-basis: 100%; }
@@ -236,6 +242,7 @@ th .help { margin-left: 4px; }
   .articles td:nth-child(6) { grid-area: 3 / 2; color: var(--muted); }
   .articles td:nth-child(n + 4) { text-align: right; }
   .articles .link { min-height: 0; }
+  .scroll .cards tr { padding-inline: 12px; }
   .cards:not(.articles) td:first-child { font-size: 16px; font-weight: 600; }
 
   .start { padding: 16px; }

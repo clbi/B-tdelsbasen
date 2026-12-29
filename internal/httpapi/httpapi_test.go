@@ -184,7 +184,7 @@ func TestRegisterRequiresLogin(t *testing.T) {
 		{"GET", "/api/articles/1/movements"}, {"POST", "/api/articles/1/stock/adjust"},
 		{"POST", "/api/articles/1/stock/count"}, {"POST", "/api/articles/1/stock/move"}, {"POST", "/api/articles/1/stock/remove"},
 		{"PUT", "/api/articles/1/parts"}, {"POST", "/api/articles/1/stock/sell-kit"},
-		{"GET", "/api/statistics"}, {"GET", "/api/removals"},
+		{"GET", "/api/statistics"}, {"GET", "/api/removals"}, {"POST", "/api/import/preview"}, {"POST", "/api/import"},
 		{"GET", "/api/users"}, {"POST", "/api/users"}, {"POST", "/api/users/1/invite"}, {"POST", "/api/users/1/reset"},
 		{"GET", "/api/articles/1/image"}, {"PUT", "/api/articles/1/image"}, {"POST", "/api/articles/1/image/delete"},
 		{"GET", "/api/inquiries"}, {"GET", "/api/inquiries/count"}, {"PUT", "/api/inquiries/1"}, {"POST", "/api/inquiries/1/delete"},

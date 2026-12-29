@@ -3,12 +3,10 @@ package httpapi
 import (
 	"archive/zip"
 	"bytes"
-	"errors"
 	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
-	"time"
 
 	"github.com/clbi/B-tdelsbasen/internal/store"
 )
@@ -27,10 +25,7 @@ const maxBackupUpload = 200 << 20
 
 // restore replaces the register with the backup in the body.
 func (a *api) restore(w http.ResponseWriter, r *http.Request, u store.User) error {
-	// A slow connection may need longer than the server gives other requests.
-	deadline := time.Now().Add(10 * time.Minute)
-	c := http.NewResponseController(w)
-	if err := errors.Join(c.SetReadDeadline(deadline), c.SetWriteDeadline(deadline)); err != nil {
+	if err := allowSlow(w); err != nil {
 		return err
 	}
 	b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBackupUpload))

@@ -158,6 +158,16 @@ try {
   assert.equal(await button('Skicka provmejl').count(), 0);
   await look('mail');
 
+  await button('Inställningar').click();
+  await button('Importera från Excel').click();
+  const choosingList = page.waitForEvent('filechooser');
+  await button('Välj fil').click();
+  await (await choosingList).setFiles(join(import.meta.dirname, 'lista.xlsx'));
+  await page.getByText('Raderna 6 och 7, LOCK-300.').waitFor();
+  await look('import');
+  await button('Avbryt').click();
+  await button('Välj fil').waitFor();
+
   await button('Statistik').click();
   await page.getByRole('region', { name: 'Lagervärde' }).getByText(/1.398,00\skr/).waitFor(); // 4 × 349,50
   await page.getByRole('region', { name: 'Försäljning' }).getByRole('row', { name: /300,00\skr/ }).waitFor();

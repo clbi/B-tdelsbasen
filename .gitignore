@@ -2,6 +2,8 @@
 .env
 *.xlsx
 *.xls
+# Made-up parts
+!/client/e2e/lista.xlsx
 node_modules/
 /client/frontend/dist/
 /client/build/

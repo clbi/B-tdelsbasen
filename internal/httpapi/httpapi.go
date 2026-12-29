@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/clbi/B-tdelsbasen/internal/auth"
+	"github.com/clbi/B-tdelsbasen/internal/excel"
 	"github.com/clbi/B-tdelsbasen/internal/mail"
 	"github.com/clbi/B-tdelsbasen/internal/store"
 )
@@ -99,6 +100,8 @@ func New(s *store.Store, au *auth.Auth, mailer *mail.Mailer) http.Handler {
 	staff("GET /api/backup", a.backup)
 	staff("POST /api/restore", a.restore)
 	staff("GET /api/export", a.export)
+	staff("POST /api/import/preview", a.previewImport)
+	staff("POST /api/import", a.startImport)
 	a.addBrowserVersion(mux)
 	a.addCatalogue(mux)
 	return mux
@@ -164,6 +167,14 @@ func writeError(w http.ResponseWriter, r *http.Request, err error) {
 		status, code = http.StatusUnprocessableEntity, "bad_backup"
 	case errors.Is(err, store.ErrNewerBackup):
 		status, code = http.StatusUnprocessableEntity, "newer_backup"
+	case errors.Is(err, excel.ErrUnreadable):
+		status, code = http.StatusUnprocessableEntity, "bad_workbook"
+	case errors.Is(err, excel.ErrNoNumbers):
+		status, code = http.StatusUnprocessableEntity, "no_number_column"
+	case errors.Is(err, excel.ErrTooManyRows):
+		status, code = http.StatusUnprocessableEntity, "workbook_too_big"
+	case errors.Is(err, store.ErrRegisterChanged):
+		status, code = http.StatusConflict, "register_changed"
 	case errors.Is(err, store.ErrPriceRequired):
 		status, code = http.StatusUnprocessableEntity, "price_required"
 	case errors.Is(err, store.ErrTooMany):
