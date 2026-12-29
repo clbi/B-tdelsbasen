@@ -1,6 +1,7 @@
 // Package update keeps the installed client up to date with the releases on
-// GitHub. A new version is downloaded in the background and takes the running
-// program's place when the program closes, or at once if the person asks.
+// GitHub. When the program starts, the user interface waits for the first look
+// for a new version and restarts into it. A version that is found later takes
+// the running program's place when the program closes, or if the person asks.
 package update
 
 import (
@@ -22,6 +23,16 @@ const (
 	// What .github/workflows/client.yml names the files in a release.
 	programAsset  = "Batdelsbasen.exe"
 	checksumAsset = "SHA256SUMS"
+
+	// Set for the program that Restart opens. That program does not make
+	// anyone wait for an update again, even if this one could not be installed.
+	restartedEnv = "BATDELSBASEN_RESTARTED"
+)
+
+// What the first look for a new version is doing.
+const (
+	Checking    = "checking"
+	Downloading = "downloading"
 )
 
 type Updates struct {
@@ -30,6 +41,7 @@ type Updates struct {
 
 	mu         sync.Mutex
 	ready      string // version that is downloaded and checked
+	starting   string // Checking, Downloading, or empty when the first look is over
 	restarting bool
 }
 
@@ -59,7 +71,12 @@ func New(u *updater.Updater, version, baseURL string) (*Updates, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Updates{updater: u, program: program}, nil
+	starting := Checking
+	if os.Getenv(restartedEnv) != "" {
+		starting = ""
+		os.Unsetenv(restartedEnv)
+	}
+	return &Updates{updater: u, program: program, starting: starting}, nil
 }
 
 func match(_ updater.CheckRequest, assets []github.ReleaseAsset) int {
@@ -81,6 +98,9 @@ func (u *Updates) Run(ctx context.Context, interval time.Duration) {
 		if err != nil {
 			slog.Warn("could not update", "error", err)
 		}
+		u.mu.Lock()
+		u.starting = ""
+		u.mu.Unlock()
 		if ready {
 			return
 		}
@@ -100,6 +120,11 @@ func (u *Updates) download(ctx context.Context) (ready bool, err error) {
 	if release.Verification == nil {
 		return false, fmt.Errorf("release %s has no checksum for the program", release.Version)
 	}
+	u.mu.Lock()
+	if u.starting != "" {
+		u.starting = Downloading
+	}
+	u.mu.Unlock()
 	if err := u.updater.DownloadAndInstall(ctx); err != nil {
 		return false, err
 	}
@@ -109,11 +134,13 @@ func (u *Updates) download(ctx context.Context) (ready bool, err error) {
 	return true, nil
 }
 
-// Ready returns the version that waits to be installed, or an empty string.
-func (u *Updates) Ready() string {
+// Status returns the version that waits to be installed, if any, and what the
+// first look for a new version is doing: Checking, Downloading, or nothing
+// when it is over.
+func (u *Updates) Status() (ready, starting string) {
 	u.mu.Lock()
 	defer u.mu.Unlock()
-	return u.ready
+	return u.ready, u.starting
 }
 
 // Restart closes the program and opens the new version.
@@ -125,7 +152,9 @@ func (u *Updates) Restart(ctx context.Context) error {
 	}
 	u.restarting = true
 	u.mu.Unlock()
-	// Wails starts a helper that waits for this program to close.
+	// Wails starts a helper that waits for this program to close. The helper
+	// and the program that it opens get this program's environment.
+	os.Setenv(restartedEnv, "1")
 	err := u.updater.Restart(ctx)
 	if err != nil {
 		u.mu.Lock()

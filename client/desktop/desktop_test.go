@@ -237,12 +237,12 @@ type updates struct {
 	restarted bool
 }
 
-func (u *updates) Ready() string                 { return u.ready }
+func (u *updates) Status() (string, string)      { return u.ready, "downloading" }
 func (u *updates) Restart(context.Context) error { u.restarted = true; return nil }
 
 func TestUpdate(t *testing.T) {
 	a := newApp(t, &memory{}, nil)
-	if w := do(a, "GET", "/client/update", ""); w.Code != 200 || strings.TrimSpace(w.Body.String()) != `{"ready":""}` {
+	if w := do(a, "GET", "/client/update", ""); w.Code != 200 || strings.TrimSpace(w.Body.String()) != `{"ready":"","starting":""}` {
 		t.Fatalf("got %d %s", w.Code, w.Body)
 	}
 	u := &updates{}
@@ -251,7 +251,7 @@ func TestUpdate(t *testing.T) {
 		t.Fatalf("got %d", w.Code)
 	}
 	u.ready = "1.2.10"
-	if w := do(a, "GET", "/client/update", ""); !strings.Contains(w.Body.String(), "1.2.10") {
+	if w := do(a, "GET", "/client/update", ""); strings.TrimSpace(w.Body.String()) != `{"ready":"1.2.10","starting":"downloading"}` {
 		t.Fatalf("got %s", w.Body)
 	}
 	if w := do(a, "POST", "/client/update", ""); w.Code != 204 || !u.restarted {

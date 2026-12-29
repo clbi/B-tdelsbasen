@@ -65,7 +65,7 @@ func main() {
 		}
 		ui.Updates = updates
 		app.OnShutdown(updates.Close)
-		go updates.Run(context.Background(), time.Hour)
+		go updates.Run(context.Background(), updateInterval)
 	}
 	go ui.AutoBackup(context.Background(), time.Minute)
 	if err := app.Run(); err != nil {

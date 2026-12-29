@@ -75,7 +75,7 @@ jobs:
           go test ./...
           $flags = '-s -w -H windowsgui -X main.version='
           go build -trimpath -ldflags "$flags$env:VERSION" -o build/Batdelsbasen.exe .
-          foreach ($version in '1.0.0', '1.0.1', '1.0.2') {
+          foreach ($version in '1.0.0', '1.0.1', '1.0.2', '1.0.3') {
             go build -tags e2e -trimpath -ldflags "$flags$version" -o "build/e2e/$version.exe" .
           }
       - name: Installer

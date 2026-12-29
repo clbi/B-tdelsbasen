@@ -66,7 +66,9 @@ En passkey ersätter lösenordet. Du loggar in med ansikte, fingeravtryck eller 
 
 ## Uppdateringar
 
-Du behöver inte göra något. När det finns en ny version hämtar programmet den och visar en blå rad högst upp. Den installeras när du stänger programmet, så nästa gång du öppnar det har du den nya versionen.
+Du behöver inte göra något. Varje gång programmet startar letar det efter en ny version. Finns det en hämtas den, och programmet öppnas igen av sig självt. Det tar oftast några sekunder. Har du bråttom trycker du på **Fortsätt utan att vänta**.
+
+Kommer det en ny version medan programmet är igång visas en blå rad högst upp. Den versionen installeras när du stänger programmet.
 
 <img src="bilder/ny-version.png" width="700" alt="Raden som säger att en ny version är hämtad, med länken Starta om nu.">
 

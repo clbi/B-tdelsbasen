@@ -71,8 +71,8 @@ func (u *Updates) installed(t *testing.T) string {
 func TestNewVersionIsInstalledWhenTheProgramCloses(t *testing.T) {
 	u := newUpdates(t, "v1.2.10", checksum("new program"))
 	u.Run(t.Context(), time.Hour)
-	if u.Ready() != "1.2.10" || u.installed(t) != "old program" {
-		t.Fatalf("ready %q, installed %q", u.Ready(), u.installed(t))
+	if u.ready != "1.2.10" || u.installed(t) != "old program" {
+		t.Fatalf("ready %q, installed %q", u.ready, u.installed(t))
 	}
 	u.Close()
 	if got := u.installed(t); got != "new program" {
@@ -101,8 +101,8 @@ func TestReleasesThatAreNotInstalled(t *testing.T) {
 				t.Fatalf("got %v, %v", ready, err)
 			}
 			u.Close()
-			if u.Ready() != "" || u.installed(t) != "old program" {
-				t.Fatalf("ready %q, installed %q", u.Ready(), u.installed(t))
+			if u.ready != "" || u.installed(t) != "old program" {
+				t.Fatalf("ready %q, installed %q", u.ready, u.installed(t))
 			}
 		})
 	}
@@ -115,5 +115,40 @@ func TestOldVersionIsKeptIfTheNewOneIsGone(t *testing.T) {
 	u.Close()
 	if got := u.installed(t); got != "old program" {
 		t.Fatalf("installed %q", got)
+	}
+}
+
+func TestOnlyTheFirstLookKeepsThePersonWaiting(t *testing.T) {
+	u := newUpdates(t, "v1.2.10", checksum("new program"))
+	if _, starting := u.Status(); starting != Checking {
+		t.Fatalf("before: %q", starting)
+	}
+	u.Run(t.Context(), time.Hour)
+	if ready, starting := u.Status(); ready != "1.2.10" || starting != "" {
+		t.Fatalf("after: %q, %q", ready, starting)
+	}
+
+	// Otherwise a version that can't be installed would restart the program for ever.
+	t.Setenv(restartedEnv, "1")
+	u = newUpdates(t, "v1.2.10", checksum("new program"))
+	if _, starting := u.Status(); starting != "" {
+		t.Fatalf("after a restart: %q", starting)
+	}
+	if os.Getenv(restartedEnv) != "" {
+		t.Fatal("programs that this one opens would also count as restarted")
+	}
+}
+
+func TestNobodyWaitsWhenGitHubCannotBeReached(t *testing.T) {
+	u, err := New(updater.New(host{}), "1.2.9", "http://127.0.0.1:1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	u.program = filepath.Join(t.TempDir(), programAsset)
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+	defer cancel()
+	u.Run(ctx, time.Hour)
+	if ready, starting := u.Status(); ready != "" || starting != "" {
+		t.Fatalf("got %q, %q", ready, starting)
 	}
 }

@@ -114,8 +114,8 @@ export type SavedBackup = { file: string; saved_at: string };
 /** The last backup this computer saved, and why the latest automatic one failed. */
 export type BackupStatus = { last_backup?: string; failure?: string };
 export type ClientState = { server: string; logged_in: boolean; version?: string };
-/** The version that is downloaded and waits to be installed, or an empty string. */
-export type UpdateStatus = { ready: string };
+/** The version that is downloaded and waits to be installed, if any, and what the program does about updates while it starts. */
+export type UpdateStatus = { ready: string; starting: '' | 'checking' | 'downloading' };
 
 export class ApiError extends Error {
   constructor(readonly code: string, message: string) {

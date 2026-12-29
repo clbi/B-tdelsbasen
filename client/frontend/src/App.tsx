@@ -13,7 +13,7 @@ import { ChooseServer, Login } from './Start';
 import { Statistics } from './Statistics';
 import { TipButton } from './Tip';
 import { ErrorText, useAction } from './ui';
-import { UpdateNotice } from './Update';
+import { UpdateAtStart, UpdateNotice } from './Update';
 import { WebBackup } from './WebBackup';
 import { WebLogin } from './WebLogin';
 
@@ -35,6 +35,8 @@ const settings: Page[] = ['import', 'mail', 'staff', 'backup'];
 export function App() {
   const [state, setState] = useState<ClientState>();
   const [changingServer, setChangingServer] = useState(false);
+  const [updating, setUpdating] = useState(!WEB);
+  const updated = useCallback(() => setUpdating(false), []);
 
   const refresh = useCallback(() => {
     void get<ClientState>('/client/state').then(setState);
@@ -46,6 +48,7 @@ export function App() {
     return () => window.removeEventListener(LOGGED_OUT, loggedOut);
   }, []);
 
+  if (updating) return <UpdateAtStart onDone={updated} />;
   if (!state) return null;
   if (WEB) return state.logged_in ? <Register onLoggedOut={refresh} /> : <WebLogin onDone={refresh} />;
   if (!state.server || changingServer) {
