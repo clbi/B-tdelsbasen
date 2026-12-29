@@ -106,6 +106,11 @@ jobs:
             if ($program.HasExited) { throw "The program stopped with exit code $($program.ExitCode)" }
           } until ($program.MainWindowTitle -eq 'Båtdelsbasen' -or (Get-Date) -gt $deadline)
           if ($program.MainWindowTitle -ne 'Båtdelsbasen') { throw "The window did not open: '$($program.MainWindowTitle)'" }
+          # Wails only finds the window's icon if it has number 3 in winres.json.
+          $user32 = Add-Type -PassThru -Name User32 -Namespace Native -MemberDefinition '[DllImport("user32.dll")] public static extern IntPtr SendMessageW(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);'
+          $WM_GETICON = 0x7F
+          $ICON_BIG = 1
+          if ($user32::SendMessageW($program.MainWindowHandle, $WM_GETICON, $ICON_BIG, 0) -eq 0) { throw 'The window has no icon' }
           $program.Kill()
           $program.WaitForExit()
           Start-Process "$dir\Avinstallera.exe" -ArgumentList /S, "_?=$dir" -Wait
