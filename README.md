@@ -8,7 +8,7 @@ Kunden står på bryggan och undrar om du har en impeller hemma. Med Båtdelsbas
 
 ## Det här får du
 
-- **Du hittar delen.** Sök på nummer, namn, märke eller vad den passar till.
+- **Du hittar delen.** Sök på nummer, namn, märke eller vad den passar till. Tryck på en rubrik i listan för att sortera, till exempel på pris.
 - **Du vet var den ligger.** Hyllan, källaren eller servicebussen. Samma del kan ligga på flera ställen.
 - **Du vet hur många som finns.** Saldot ändras när någon lägger till eller minskar.
 - **Du ser vad som har hänt.** Varje ändring sparas med namn och tid.

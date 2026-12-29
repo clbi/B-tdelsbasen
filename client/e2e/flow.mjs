@@ -178,6 +178,30 @@ try {
   await button('Visa artiklarna').click();
   await page.getByRole('row', { name: /RING-100/ }).getByText('5', { exact: true }).waitFor();
 
+  // A heading sorts what the search found, and a second press turns it around.
+  const numbers = () => page.locator('tbody tr td:first-child').allInnerTexts();
+  const sorted = async (heading, order, column) => {
+    await button(heading).click();
+    await page.locator(`th[aria-sort="${order}"]`).getByText(heading).waitFor();
+    const collator = new Intl.Collator('sv');
+    for (let tries = 0; ; tries++) {
+      const shown = (await page.locator(`tbody tr td:nth-child(${column})`).allInnerTexts()).filter(Boolean);
+      const want = shown.toSorted(collator.compare);
+      if (order === 'descending') want.reverse();
+      if (shown.length > 1 && shown.join() === want.join()) break;
+      assert.ok(tries < 50, `${heading} ${order}: ${shown}`);
+      await sleep(100);
+    }
+  };
+  const before = (await numbers()).length;
+  await sorted('Benämning', 'ascending', 2);
+  await sorted('Benämning', 'descending', 2);
+  await shot('sort');
+  await page.getByRole('searchbox').fill('imp');
+  await page.waitForFunction((n) => document.querySelectorAll('tbody tr').length < n, before);
+  await page.locator('th[aria-sort="descending"]').getByText('Benämning').waitFor();
+  await page.getByRole('searchbox').fill('');
+
   await button('Inställningar').click();
   await button('Personal').click();
   await field('Namn').fill('Bo Alm');

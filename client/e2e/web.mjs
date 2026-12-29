@@ -138,6 +138,12 @@ try {
   await panel.waitFor({ state: 'detached' });
   await page.getByRole('row', { name: /IMP-501/ }).getByText('4', { exact: true }).waitFor();
   await look('articles');
+  const first = (number) => page.locator('tbody tr').first().getByRole('button', { name: number, exact: true }).waitFor();
+  await field('Sortera på').selectOption('Pris');
+  await first('DOLD-1');
+  await button('▲ Stigande').click();
+  await first('IMP-501');
+  await look('sort');
   const exporting = page.waitForEvent('download');
   await button('Exportera till Excel').click();
   const workbook = await exporting;
