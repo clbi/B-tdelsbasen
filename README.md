@@ -49,6 +49,16 @@ Du kan inte minska med fler än det finns. Då säger programmet till.
 
 Ska ni inte ha delen mer? Tryck på **Ta bort artikeln** längre ner på artikeln. Den försvinner från listan och webben, men det ni har sålt är kvar i statistiken. Ångrar du dig finns den under **Visa borttagna artiklar** längst ner i listan.
 
+#### Sälj flera delar som en sats
+
+En servicesats kan till exempel bestå av en impeller och tre tändstift. Lägg upp satsen som en ny artikel med eget nummer och pris. Tryck sedan på **Gör till en sats** och sök upp delarna som ingår.
+
+Du räknar aldrig satser själv. Programmet ser hur många delarna räcker till. När du trycker på **Sälj sats** minskar antalet på varje del, och du ser vilken hylla de ska tas från.
+
+<img src="docs/bilder/sats.png" width="430" alt="En servicesats som räcker till tre, med formuläret för att sälja en och delarna som ingår.">
+
+En del kan ingå i flera satser, men en sats kan inte ingå i en annan sats.
+
 ### 4. Se vart delarna tog vägen
 
 Under **Historik** ser du vem som tog vad, när och varför. Anledningen är frivillig att skriva.
@@ -136,6 +146,7 @@ Nej, det sköter sig självt. En ny version hämtas i bakgrunden och installeras
 | --- | --- |
 | Söka, lägga upp och ändra delar | Byggt |
 | Ta bort delar och lägga tillbaka dem | Byggt |
+| Satser som består av andra delar | Byggt |
 | Lagerplatser, saldo och historik | Byggt |
 | Inloggning och konton för personalen | Byggt |
 | Backup till USB-minne | Byggt |

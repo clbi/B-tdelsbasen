@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { get, post, put, type ArticleInput, type ArticleWithStock } from './api';
 import { Deleted, DeleteArticle } from './DeleteArticle';
-import { priceToText, textToPrice } from './format';
+import { formatPrice, priceToText, textToPrice } from './format';
 import { History } from './History';
+import { Contents, KitStock } from './Kit';
 import { Picture } from './Picture';
 import { Stock } from './Stock';
 import { Help } from './Tip';
@@ -41,7 +42,10 @@ export function ArticlePanel({ id, onClose, onCreated, onChanged }: Props) {
       </div>
       <ErrorText>{error}</ErrorText>
       {article?.deleted_at && <Deleted article={article} onChanged={changed} />}
-      {current && <Stock article={current} onChanged={changed} />}
+      {current && (current.parts?.length
+        ? <KitStock article={current} parts={current.parts} onChanged={changed} />
+        : <Stock article={current} onChanged={changed} />)}
+      {current && <Contents article={current} onChanged={changed} />}
       {(current || id === undefined) && (
         <ArticleForm article={current} onSaved={current ? changed : (created) => onCreated(created.id)} />
       )}
@@ -87,7 +91,7 @@ function ArticleForm({ article, onSaved }: { article?: ArticleWithStock; onSaved
 
   return (
     <form className="section" onSubmit={submit(save)} onChange={() => setSaved(false)}>
-      {article ? <h3>Uppgifter</h3> : <p>Bara artikelnummer och benämning måste fyllas i. Resten kan du lägga till senare.</p>}
+      {article ? <h3>Uppgifter</h3> : <p>Bara artikelnummer och benämning måste fyllas i. Resten kan du lägga till senare. Ska artikeln bestå av andra artiklar väljer du dem när den är upplagd.</p>}
       <div className="columns">
         <TextField label="Artikelnummer" value={number} onChange={setNumber} help="Numret på förpackningen eller i tillverkarens katalog. Varje nummer kan bara finnas en gång i registret." required autoFocus={!article} />
         <TextField label="Märke" value={brand} onChange={setBrand} help="Den som har tillverkat delen, till exempel Volvo Penta." />
@@ -99,7 +103,17 @@ function ArticleForm({ article, onSaved }: { article?: ArticleWithStock; onSaved
       </Field>
       <div className="columns">
         <TextField label="Pris inkl. moms, kr" value={price} onChange={setPrice} help="Det kunden betalar, i kronor med moms. Till exempel 349,50." inputMode="decimal" />
-        <TextField label="Inköpspris, kr" value={purchasePrice} onChange={setPurchasePrice} help="Det firman betalade för delen. Visas bara för personalen, aldrig på webben." inputMode="decimal" />
+        {article?.is_kit ? (
+          <div className="field">
+            <div className="with-help">
+              <strong>Inköpspris</strong>
+              <Help about="Inköpspris">Räknas ut från delarna som ingår. Visas bara för personalen, aldrig på webben.</Help>
+            </div>
+            <span>{article.purchase_price_ore === null ? 'Någon del saknar inköpspris' : formatPrice(article.purchase_price_ore)}</span>
+          </div>
+        ) : (
+          <TextField label="Inköpspris, kr" value={purchasePrice} onChange={setPurchasePrice} help="Det firman betalade för delen. Visas bara för personalen, aldrig på webben." inputMode="decimal" />
+        )}
       </div>
       <div className="with-help">
         <label className="check">

@@ -8,6 +8,7 @@ const LIMIT = 50;
 const kinds = { adjust: '', count: 'Räknat', move: 'Flytt' };
 
 function describe(m: Movement): string {
+  if (m.kit_number) return `Sålt i satsen ${m.kit_number}`;
   if (m.outcome === 'sold') return m.price_ore == null ? 'Sålt utan pris' : `Sålt för ${formatPrice(m.price_ore)} styck`;
   if (m.outcome === 'scrapped') return 'Slängt';
   return kinds[m.kind] || (m.delta > 0 ? 'Tillagt' : 'Minskat');
@@ -44,7 +45,7 @@ export function History({ article }: { article: ArticleWithStock }) {
           <li key={m.id}>
             <strong>{m.delta > 0 ? `+${m.delta}` : m.delta}</strong>
             <span>
-              {m.location_code}, nu {m.quantity_after}
+              {m.location_code ? `${m.location_code}, nu ${m.quantity_after}` : `Sats, räckte sedan till ${m.quantity_after}`}
               <span className="hint">
                 {[describe(m), m.reason, m.user_name, formatTime(m.created_at)].filter(Boolean).join(' · ')}
               </span>

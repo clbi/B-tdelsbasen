@@ -104,7 +104,7 @@ function Sales({ months }: { months: MonthlySales[] }) {
     <section className="section statistics" aria-label="Försäljning">
       <div className="with-help">
         <h2>Sålt för</h2>
-        <Help about="Sålt för">Det kunderna har betalat, med moms. Här räknas bara det som markerats som sålt under Minska antal. Flyttar och räkning är inte med.</Help>
+        <Help about="Sålt för">Det kunderna har betalat, med moms. Här räknas bara det som markerats som sålt under Minska antal eller Sälj sats. En såld sats räknas som en del. Flyttar och räkning är inte med.</Help>
       </div>
       <dl className="tiles">
         {period('Den här månaden', thisMonth)}

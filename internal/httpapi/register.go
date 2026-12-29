@@ -9,7 +9,9 @@ import (
 
 type articleWithStock struct {
 	store.Article
-	Stock []store.StockLevel `json:"stock"`
+	Stock  []store.StockLevel `json:"stock"`
+	Parts  []store.Part       `json:"parts"` // what it is made of, if it is a kit
+	PartOf []store.KitRef     `json:"part_of"`
 }
 
 func (a *api) searchArticles(w http.ResponseWriter, r *http.Request, _ store.User) error {
@@ -41,7 +43,7 @@ func (a *api) createArticle(w http.ResponseWriter, r *http.Request, _ store.User
 	if err != nil {
 		return err
 	}
-	return writeJSON(w, http.StatusCreated, articleWithStock{article, []store.StockLevel{}})
+	return writeJSON(w, http.StatusCreated, articleWithStock{article, []store.StockLevel{}, []store.Part{}, []store.KitRef{}})
 }
 
 func (a *api) updateArticle(w http.ResponseWriter, r *http.Request, _ store.User) error {
@@ -95,7 +97,15 @@ func (a *api) writeArticle(w http.ResponseWriter, r *http.Request, id int64) err
 	if err != nil {
 		return err
 	}
-	return writeJSON(w, http.StatusOK, articleWithStock{article, stock})
+	parts, err := a.store.Parts(r.Context(), id)
+	if err != nil {
+		return err
+	}
+	partOf, err := a.store.PartOf(r.Context(), id)
+	if err != nil {
+		return err
+	}
+	return writeJSON(w, http.StatusOK, articleWithStock{article, stock, parts, partOf})
 }
 
 func (a *api) movements(w http.ResponseWriter, r *http.Request, _ store.User) error {
@@ -168,6 +178,30 @@ func (a *api) changeStock(w http.ResponseWriter, r *http.Request, in any, change
 		return err
 	}
 	return a.writeArticle(w, r, id)
+}
+
+func (a *api) setParts(w http.ResponseWriter, r *http.Request, _ store.User) error {
+	var in struct {
+		Parts *[]store.PartInput `json:"parts"`
+	}
+	return a.changeStock(w, r, &in, func(id int64) error {
+		if in.Parts == nil {
+			return badRequest{"parts is required"}
+		}
+		return a.store.SetParts(r.Context(), id, *in.Parts)
+	})
+}
+
+func (a *api) sellKit(w http.ResponseWriter, r *http.Request, u store.User) error {
+	var in struct {
+		Quantity int32        `json:"quantity"`
+		PriceOre *int64       `json:"price_ore"` // for one kit
+		Reason   string       `json:"reason"`
+		Picks    []store.Pick `json:"picks"`
+	}
+	return a.changeStock(w, r, &in, func(id int64) error {
+		return a.store.SellKit(r.Context(), u.ID, id, in.Quantity, in.PriceOre, in.Reason, in.Picks)
+	})
 }
 
 func (a *api) listLocations(w http.ResponseWriter, r *http.Request, _ store.User) error {

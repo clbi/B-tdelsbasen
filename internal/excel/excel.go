@@ -18,7 +18,7 @@ type column struct {
 
 var articleColumns = []column{
 	{"Artikelnummer", 18}, {"Benämning", 32}, {"Märke", 16}, {"Passar till", 28}, {"Beskrivning", 40},
-	{"I lager", 10}, {"Lagerplatser", 28}, {"Pris inkl. moms, kr", 20}, {"Inköpspris, kr", 16}, {"Syns på webben", 17},
+	{"I lager", 10}, {"Lagerplatser", 28}, {"Pris inkl. moms, kr", 20}, {"Inköpspris, kr", 16}, {"Syns på webben", 17}, {"Består av", 40},
 }
 
 var stockColumns = []column{
@@ -26,8 +26,8 @@ var stockColumns = []column{
 }
 
 // Write writes a workbook with one sheet of articles and one of the stock at
-// each location. Both must be in the order that they are to be shown.
-func Write(w io.Writer, articles []store.Article, stock []store.ArticleLocation) error {
+// each location. The parts are those of the kits. All must be in the order that they are to be shown.
+func Write(w io.Writer, articles []store.Article, stock []store.ArticleLocation, parts []store.KitPart) error {
 	f := excelize.NewFile()
 	defer f.Close()
 	price, err := f.NewStyle(&excelize.Style{NumFmt: 4}) // #,##0.00, shown the way the reader's Excel is set
@@ -39,6 +39,10 @@ func Write(w io.Writer, articles []store.Article, stock []store.ArticleLocation)
 	places := map[int64][]string{}
 	for _, s := range stock {
 		places[s.ArticleID] = append(places[s.ArticleID], fmt.Sprintf("%s: %d", s.LocationCode, s.Quantity))
+	}
+	contents := map[int64][]string{}
+	for _, p := range parts {
+		contents[p.KitID] = append(contents[p.KitID], fmt.Sprintf("%d st %s", p.Quantity, p.ArticleNumber))
 	}
 	kronor := func(ore *int64) any {
 		if ore == nil {
@@ -56,6 +60,7 @@ func Write(w io.Writer, articles []store.Article, stock []store.ArticleLocation)
 		articleRows[i] = []any{
 			a.ArticleNumber, a.Name, a.Brand, a.Fits, a.Description,
 			a.TotalQuantity, strings.Join(places[a.ID], ", "), kronor(a.PriceOre), kronor(a.PurchasePriceOre), visible,
+			strings.Join(contents[a.ID], ", "),
 		}
 	}
 	stockRows := make([][]any, len(stock))

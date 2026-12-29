@@ -10,13 +10,13 @@ import (
 )
 
 func (a *api) export(w http.ResponseWriter, r *http.Request, u store.User) error {
-	articles, stock, err := a.store.Register(r.Context())
+	articles, stock, parts, err := a.store.Register(r.Context())
 	if err != nil {
 		return err
 	}
 	// Complete before anything is sent, so that a failure is never taken for a workbook.
 	var b bytes.Buffer
-	if err := excel.Write(&b, articles, stock); err != nil {
+	if err := excel.Write(&b, articles, stock, parts); err != nil {
 		return err
 	}
 	slog.InfoContext(r.Context(), "register exported", "user", u.Username, "articles", len(articles))

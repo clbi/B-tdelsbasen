@@ -269,6 +269,64 @@ try {
   await button('Tillbaka till registret').click();
   await impeller.waitFor();
 
+  // A kit of two articles, one of which lies in two places.
+  await page.getByRole('row', { name: /TST-0042/ }).click();
+  for (const [place, quantity] of [['A1, Hylla vid dörren', '5'], ['B2, Källaren', '4']]) {
+    await button('Lägg till', panel).click();
+    await panel.getByLabel('Lagerplats').selectOption({ label: place });
+    await field('Antal', panel).fill(quantity);
+    await panel.locator('form').getByRole('button', { name: 'Lägg till' }).click();
+    await panel.getByText(`Klart. ${quantity} tillagda`).waitFor();
+  }
+  await button('Stäng', panel).click();
+  await button('Ny artikel').click();
+  await field('Artikelnummer', panel).fill('SATS-1');
+  await field('Benämning', panel).fill('Servicesats 9,8 hk');
+  await field('Pris inkl. moms, kr', panel).fill('600');
+  await button('Lägg upp artikel').click();
+  await button('Gör till en sats', panel).click();
+  for (const [query, name] of [['impeller 6', 'IMP-501 Impeller 6-blad'], ['tst', 'TST-0042-LÅNG Tändstift med ett ganska långt namn för fyrtaktare']]) {
+    await field('Lägg till en del', panel).fill(query);
+    await button(`Lägg till ${name}`, panel).click();
+  }
+  await field('TST-0042-LÅNG Tändstift med ett ganska långt namn för fyrtaktare', panel).fill('4');
+  await button('Spara innehållet', panel).scrollIntoViewIfNeeded();
+  await look('kit-edit');
+  await button('Spara innehållet', panel).click();
+  await panel.getByText('Räcker till: 2 satser').waitFor();
+  await panel.getByText(/Delarna kostar 705,50\skr var för sig\./).waitFor();
+  await button('Sälj sats', panel).click();
+  await field('Antal satser', panel).fill('2');
+  await panel.getByText('2 från A1, Hylla vid dörren').waitFor();
+  const plugs = panel.getByRole('group', { name: /8 st Tändstift/ });
+  assert.equal(await plugs.getByLabel(/från A1/).inputValue(), '5');
+  assert.equal(await plugs.getByLabel(/från B2/).inputValue(), '3');
+  await plugs.getByLabel(/från B2/).fill('2');
+  await button('Sälj', panel).click();
+  await panel.getByText(/Det ska gå åt 8 av Tändstift.*skrivit 7/).waitFor();
+  await plugs.getByLabel(/från B2/).fill('3');
+  await field('Pris per sats, kr', panel).fill('550');
+  await plugs.scrollIntoViewIfNeeded();
+  await look('kit-sell');
+  await button('Sälj', panel).click();
+  await panel.getByText(/Klart\. 2 sålda för 1.100,00\skr\./).waitFor();
+  await panel.getByText('Räcker till: 0 satser').waitFor();
+  await panel.getByText('Sats, räckte sedan till 0').waitFor();
+  await look('kit');
+  await button('Stäng', panel).click();
+  await page.getByRole('row', { name: /SATS-1.*Sats/ }).waitFor();
+  await look('kit-list');
+  await button('IMP-501').click();
+  await panel.getByText('I lager: 2').waitFor();
+  await panel.getByText('Sålt i satsen SATS-1').waitFor();
+  await button('Ta bort artikeln', panel).click();
+  await button('Ja, ta bort', panel).click();
+  await panel.getByText('Artikeln ingår i en sats.').waitFor();
+  assert.match(problems.pop() ?? '', /409/); // the browser reports the refusal too
+  await panel.getByRole('button', { name: /^SATS-1/ }).click();
+  await panel.getByRole('heading', { name: 'Servicesats 9,8 hk' }).waitFor();
+  await button('Stäng', panel).click();
+
   await button('Inställningar').click();
   await button('Logga ut').click();
   await button('Logga in').waitFor();

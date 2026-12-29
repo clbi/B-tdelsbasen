@@ -13,6 +13,8 @@ export type Movement = {
   outcome?: Outcome | null;
   /** What one part was sold for. */
   price_ore?: number | null;
+  /** The kit that the parts were sold in. */
+  kit_number?: string | null;
   reason: string;
   user_name: string;
   created_at: string;
@@ -29,10 +31,23 @@ export type ArticleInput = {
 };
 /**
  * image_updated_at is missing without a picture, and from servers older than pictures.
+ * is_kit is true if it is made of other articles. total_quantity is then how many the parts are enough for.
  * deleted_at is missing while the article is in use, and from servers that can't delete.
  */
-export type Article = ArticleInput & { id: number; total_quantity: number; image_updated_at?: string | null; deleted_at?: string | null };
-export type ArticleWithStock = Article & { stock: StockLevel[] };
+export type Article = ArticleInput & { id: number; total_quantity: number; is_kit?: boolean; image_updated_at?: string | null; deleted_at?: string | null };
+/** An article in a kit. quantity is how many there are in one kit. */
+export type Part = {
+  article_id: number;
+  article_number: string;
+  name: string;
+  quantity: number;
+  price_ore: number | null;
+  deleted_at: string | null;
+  stock: StockLevel[];
+};
+export type KitRef = { article_id: number; article_number: string; name: string; deleted_at: string | null };
+/** parts and part_of are missing from servers older than kits. */
+export type ArticleWithStock = Article & { stock: StockLevel[]; parts?: Part[]; part_of?: KitRef[] };
 /** A customer's question from the web catalogue. article_id is null when the article number is gone. */
 export type Inquiry = {
   id: number;
@@ -178,6 +193,11 @@ const messages: Record<string, string> = {
   mail_refused: 'Resend tog inte emot mejlet. Kontrollera att nyckeln gäller och att avsändarens domän är verifierad hos Resend.',
   mail_unreachable: 'Servern får inte kontakt med Resend just nu. Försök igen om en stund.',
   insufficient_stock: 'Det finns inte så många på platsen.',
+  is_kit: 'Artikeln är en sats. Ändra antalet på delarna i stället.',
+  has_stock: 'Artikeln har ett eget antal i lager, så den kan inte bli en sats.',
+  nested_kit: 'En sats kan inte ingå i en annan sats.',
+  in_kit: 'Artikeln ingår i en sats. Ta bort den ur satsen först.',
+  wrong_picks: 'Satsens innehåll har ändrats. Stäng artikeln, öppna den igen och försök på nytt.',
   duplicate: 'Det finns redan en med samma nummer eller namn.',
   not_found: 'Den finns inte längre.',
   invalid: 'Något av värdena går inte att använda.',

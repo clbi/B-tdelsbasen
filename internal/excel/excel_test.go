@@ -14,7 +14,7 @@ import (
 func write(t *testing.T, articles []store.Article, stock []store.ArticleLocation) *excelize.File {
 	t.Helper()
 	var b bytes.Buffer
-	if err := excel.Write(&b, articles, stock); err != nil {
+	if err := excel.Write(&b, articles, stock, []store.KitPart{{KitID: 1, ArticleNumber: "BLAD", Quantity: 6}, {KitID: 1, ArticleNumber: "NAV", Quantity: 1}}); err != nil {
 		t.Fatal(err)
 	}
 	f, err := excelize.OpenReader(&b)
@@ -47,7 +47,7 @@ func TestWrite(t *testing.T) {
 
 	articles := rows(t, f, "Artiklar")[1:]
 	want := [][]string{
-		{"00501", "Impeller <6 blad> & packning", "Tohatsu", "2,5 hk", "Rad ett\nRad två", "5", "A1: 3, B2: 2", "1249.5", "", "Ja"},
+		{"00501", "Impeller <6 blad> & packning", "Tohatsu", "2,5 hk", "Rad ett\nRad två", "5", "A1: 3, B2: 2", "1249.5", "", "Ja", "6 st BLAD, 1 st NAV"},
 		{"=1+1", "Tändstift", "", "", "", "0", "", "", "", "Nej"},
 	}
 	if !reflect.DeepEqual(articles, want) {

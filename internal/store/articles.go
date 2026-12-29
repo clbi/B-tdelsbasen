@@ -22,7 +22,9 @@ type ArticleInput struct {
 type Article struct {
 	ID int64 `json:"id"`
 	ArticleInput
+	// How many can be put together, if it is a kit.
 	TotalQuantity  int64      `json:"total_quantity"`
+	IsKit          bool       `json:"is_kit"`
 	UpdatedAt      time.Time  `json:"updated_at"`
 	ImageUpdatedAt *time.Time `json:"image_updated_at"` // nil without a picture
 	DeletedAt      *time.Time `json:"deleted_at"`       // nil while it is in use
@@ -30,15 +32,15 @@ type Article struct {
 
 const selectArticle = `
 	select a.id, a.article_number, a.name, a.description, a.brand, a.fits,
-	       a.price_ore, a.purchase_price_ore, a.visible_on_web, a.updated_at,
-	       coalesce((select sum(quantity) from stock where article_id = a.id), 0)::bigint,
+	       a.price_ore, ` + purchasePrice + `, a.visible_on_web, a.updated_at,
+	       ` + totalQuantity + `, ` + isKit + `,
 	       (select updated_at from article_images where article_id = a.id), a.deleted_at
 	from articles a `
 
 func scanArticle(row pgx.CollectableRow) (Article, error) {
 	var a Article
 	err := row.Scan(&a.ID, &a.ArticleNumber, &a.Name, &a.Description, &a.Brand, &a.Fits,
-		&a.PriceOre, &a.PurchasePriceOre, &a.VisibleOnWeb, &a.UpdatedAt, &a.TotalQuantity, &a.ImageUpdatedAt, &a.DeletedAt)
+		&a.PriceOre, &a.PurchasePriceOre, &a.VisibleOnWeb, &a.UpdatedAt, &a.TotalQuantity, &a.IsKit, &a.ImageUpdatedAt, &a.DeletedAt)
 	return a, err
 }
 
@@ -77,18 +79,34 @@ func (s *Store) UpdateArticle(ctx context.Context, id int64, in ArticleInput) (A
 }
 
 // DeleteArticle takes the article out of the register and the catalogue. What was
-// sold stays in the statistics, and RestoreArticle brings everything back.
+// sold stays in the statistics, and RestoreArticle brings everything back. It
+// returns ErrInKit if a kit that is in use needs the article.
 func (s *Store) DeleteArticle(ctx context.Context, id int64) error {
-	return s.setDeleted(ctx, `update articles set deleted_at = coalesce(deleted_at, now()) where id = $1`, id)
+	return translate(s.tx(ctx, func(tx pgx.Tx) error {
+		// The row stays locked, so that the article can't become part of a kit meanwhile.
+		tag, err := tx.Exec(ctx, `update articles set deleted_at = coalesce(deleted_at, now()) where id = $1`, id)
+		if err != nil {
+			return err
+		}
+		if tag.RowsAffected() == 0 {
+			return ErrNotFound
+		}
+		var needed bool
+		if err := tx.QueryRow(ctx, `
+			select exists (select from article_parts k join articles a on a.id = k.article_id where k.part_id = $1 and a.deleted_at is null)`,
+			id).Scan(&needed); err != nil {
+			return err
+		}
+		if needed {
+			return ErrInKit
+		}
+		return nil
+	}))
 }
 
 // RestoreArticle returns ErrDuplicate if another article has got the number since.
 func (s *Store) RestoreArticle(ctx context.Context, id int64) error {
-	return s.setDeleted(ctx, `update articles set deleted_at = null where id = $1`, id)
-}
-
-func (s *Store) setDeleted(ctx context.Context, sql string, id int64) error {
-	tag, err := s.pool.Exec(ctx, sql, id)
+	tag, err := s.pool.Exec(ctx, `update articles set deleted_at = null where id = $1`, id)
 	if err == nil && tag.RowsAffected() == 0 {
 		return ErrNotFound
 	}

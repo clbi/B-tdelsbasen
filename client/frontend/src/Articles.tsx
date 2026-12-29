@@ -106,7 +106,7 @@ export function Articles() {
                 <th>Artikelnr</th>
                 <th>Benämning</th>
                 <th>Märke</th>
-                <th className="number">I lager <Help about="I lager">Antalet på alla lagerplatser tillsammans. Välj artikeln för att se hur många som ligger var.</Help></th>
+                <th className="number">I lager <Help about="I lager">Antalet på alla lagerplatser tillsammans. För en sats är det hur många som delarna räcker till. Välj artikeln för att se hur många som ligger var.</Help></th>
                 <th className="number">Pris <Help about="Pris">Det kunden betalar, inklusive moms.</Help></th>
                 <th>Webben <Help about="Webben">Synlig betyder att kunder får se artikeln på hemsidan. Tomt betyder att bara personalen ser den.</Help></th>
               </tr>
@@ -117,7 +117,7 @@ export function Articles() {
                   <td>
                     <button type="button" className="link" aria-pressed={a.id === selected}>{a.article_number}</button>
                   </td>
-                  <td>{a.name}</td>
+                  <td>{a.name}{a.is_kit && <> <span className="tag">Sats</span></>}</td>
                   <td>{a.brand}</td>
                   <td className="number" data-label="I lager">{a.total_quantity}</td>
                   <td className="number">{formatPrice(a.price_ore)}</td>
