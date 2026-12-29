@@ -20,7 +20,7 @@ import (
 // which version of the schema they come from.
 
 // backupTables are listed so that a table comes after those it refers to.
-var backupTables = []string{"users", "articles", "article_images", "locations", "stock", "stock_movements", "inquiries"}
+var backupTables = []string{"users", "articles", "article_images", "article_parts", "locations", "stock", "stock_movements", "inquiries"}
 
 // notInBackup holds what lets people in, and the key to the mail service. A lost
 // backup must not contain it, and

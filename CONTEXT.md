@@ -6,11 +6,13 @@ A spare parts register for a boat firm. Staff use a Windows client, or the same 
 
 **Article** (artikel): a kind of spare part, identified by its article number. Not a single physical item.
 **Deleted article** (borttagen artikel): one that staff took out of the register. Kept with its stock and history, since the statistics need them, and can be put back. Not in the list, the catalogue, the export or the stock value. Its number can be used by a new article. Can't be changed until it is put back.
+**Kit** (sats): an article made of other articles, its parts, with a number of each. Has a price of its own but no stock: how many there are is how many the parts in stock are enough for, and its purchase price is the sum of theirs. Can't be part of another kit. An article with stock can't be made a kit, and a part can't be deleted while a kit in use needs it.
 **Location** (lagerplats): a place where parts are kept, identified by a code. An article can be kept at several.
 **Stock** (saldo): the quantity of one article at one location. Never negative.
 **Stock movement** (lagerhändelse): a record of one change to stock: who, when, how much and why.
 **Adjust** (lägg till / minska antal): change stock by a difference.
 **Removal** (såld / slängd): an adjustment that takes out parts, marked as sold or scrapped. Parts used in a job for a customer are sold. Keeps the price of that moment. Adjustments from older clients have no mark and are not in the statistics.
+**Kit sale** (sälj sats): takes the parts out from the locations that staff choose. Counts in the statistics as one sold part, at the price of the kit. The parts' own movements say which kit they were sold in and are not counted again.
 **Stock value** (lagervärde): quantity times the article's price today, once at purchase price and once at price. Leaves out articles without one.
 **Count** (räkna / inventera): set stock to the quantity actually found.
 **Move** (flytta): take from one location and put at another, as one event.

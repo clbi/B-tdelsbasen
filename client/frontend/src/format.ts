@@ -41,6 +41,21 @@ export function textToPrice(text: string): number | null | undefined {
   return Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
 }
 
+/**
+ * Suggests how many to take from each place. From one place if it has enough, the one with
+ * the fewest of those, and otherwise from the places with the most.
+ */
+export function pickParts(stock: { quantity: number }[], needed: number): number[] {
+  const picks = stock.map(() => 0);
+  const order = stock.map((s, i) => ({ i, quantity: s.quantity })).sort((a, b) => b.quantity - a.quantity);
+  const enough = order.findLast((s) => s.quantity >= needed);
+  for (const s of enough ? [enough] : order) {
+    picks[s.i] = Math.min(s.quantity, needed);
+    needed -= picks[s.i]!;
+  }
+  return picks;
+}
+
 /** Reads a whole number of parts, or undefined. */
 export function textToQuantity(text: string): number | undefined {
   return /^\d{1,9}$/.test(text.trim()) ? Number(text) : undefined;

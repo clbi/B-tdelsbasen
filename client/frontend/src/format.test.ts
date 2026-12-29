@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { backupName, daysSince, formatDay, formatMonth, formatSize, priceToText, textToPrice, textToQuantity } from './format';
+import { backupName, daysSince, formatDay, formatMonth, formatSize, pickParts, priceToText, textToPrice, textToQuantity } from './format';
 
 test.each([
   ['349', 34900],
@@ -39,4 +39,11 @@ test('counts whole days', () => {
 
 test('names a backup so that the Windows client recognises it', () => {
   expect(backupName(new Date(2026, 0, 2, 3, 4, 5))).toBe('Batdelsbasen 2026-01-02 03.04.05.zip');
+});
+
+test('picks parts from as few places as possible', () => {
+  const stock = [{ quantity: 9 }, { quantity: 3 }, { quantity: 4 }];
+  expect(pickParts(stock, 3)).toEqual([0, 3, 0]);
+  expect(pickParts(stock, 4)).toEqual([0, 0, 4]);
+  expect(pickParts(stock, 14)).toEqual([9, 1, 4]);
 });

@@ -77,6 +77,9 @@ func New(s *store.Store, au *auth.Auth, mailer *mail.Mailer) http.Handler {
 	staff("POST /api/articles/{id}/stock/count", a.countStock)
 	staff("POST /api/articles/{id}/stock/move", a.moveStock)
 
+	staff("PUT /api/articles/{id}/parts", a.setParts)
+	staff("POST /api/articles/{id}/stock/sell-kit", a.sellKit)
+
 	staff("GET /api/locations", a.listLocations)
 	staff("POST /api/locations", a.createLocation)
 	staff("PUT /api/locations/{id}", a.updateLocation)
@@ -178,6 +181,16 @@ func writeError(w http.ResponseWriter, r *http.Request, err error) {
 		status, code = http.StatusServiceUnavailable, "mail_unreachable"
 	case errors.Is(err, store.ErrInsufficientStock):
 		status, code = http.StatusConflict, "insufficient_stock"
+	case errors.Is(err, store.ErrIsKit):
+		status, code = http.StatusConflict, "is_kit"
+	case errors.Is(err, store.ErrHasStock):
+		status, code = http.StatusConflict, "has_stock"
+	case errors.Is(err, store.ErrNestedKit):
+		status, code = http.StatusConflict, "nested_kit"
+	case errors.Is(err, store.ErrInKit):
+		status, code = http.StatusConflict, "in_kit"
+	case errors.Is(err, store.ErrWrongPicks):
+		status, code = http.StatusConflict, "wrong_picks"
 	case errors.Is(err, store.ErrDuplicate):
 		status, code = http.StatusConflict, "duplicate"
 	case errors.Is(err, store.ErrNotFound):

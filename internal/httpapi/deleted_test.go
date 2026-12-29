@@ -57,7 +57,9 @@ func TestDeletedArticle(t *testing.T) {
 	if got := c.inquiries(); len(got) != 1 || got[0].ArticleID != nil {
 		t.Errorf("inquiries: got %+v", got)
 	}
-	if strings.Contains(c.exported(), "IMP-1") {
+	if text := c.exported(); !strings.Contains(text, "KVAR") {
+		t.Error("the export has no articles")
+	} else if strings.Contains(text, "IMP-1") {
 		t.Error("the export has the deleted article")
 	}
 
@@ -118,9 +120,6 @@ func (c *client) exported() string {
 			c.t.Fatal(err)
 		}
 		r.Close()
-	}
-	if !strings.Contains(all.String(), "KVAR") {
-		c.t.Fatal("the export has no articles")
 	}
 	return all.String()
 }

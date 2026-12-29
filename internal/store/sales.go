@@ -19,7 +19,7 @@ func (s *Store) RemoveStock(ctx context.Context, userID, articleID, locationID i
 	if quantity <= 0 || (outcome != Sold && outcome != Scrapped) || (outcome == Scrapped && price != nil) {
 		return ErrInvalid
 	}
-	return s.changeStock(ctx, articleID, func(tx pgx.Tx) error {
+	return s.changeOwnStock(ctx, articleID, func(tx pgx.Tx) error {
 		c := change{kind: "adjust", reason: reason, outcome: &outcome, price: price}
 		var articlePrice *int64
 		if err := tx.QueryRow(ctx, `select price_ore, purchase_price_ore from articles where id = $1`, articleID).Scan(&articlePrice, &c.purchasePrice); err != nil {
@@ -73,7 +73,7 @@ type MonthlySales struct {
 	ScrappedWithoutPurchasePrice int64  `json:"scrapped_without_purchase_price" db:"scrapped_without_purchase_price"`
 }
 
-// SalesByMonth returns the months when something was sold or scrapped, latest first.
+// SalesByMonth returns the months when something was sold or scrapped, latest first. A sold kit counts as one part.
 func (s *Store) SalesByMonth(ctx context.Context) ([]MonthlySales, error) {
 	rows, err := s.pool.Query(ctx, `
 		select to_char(created_at at time zone 'Europe/Stockholm', 'YYYY-MM') as month,
@@ -83,7 +83,7 @@ func (s *Store) SalesByMonth(ctx context.Context) ([]MonthlySales, error) {
 		       coalesce(sum(-delta) filter (where outcome = 'scrapped'), 0)::bigint as scrapped,
 		       coalesce(sum(-delta * purchase_price_ore) filter (where outcome = 'scrapped'), 0)::bigint as scrapped_ore,
 		       coalesce(sum(-delta) filter (where outcome = 'scrapped' and purchase_price_ore is null), 0)::bigint as scrapped_without_purchase_price
-		from stock_movements where outcome is not null group by 1 order by 1 desc`)
+		from stock_movements where outcome is not null and kit_movement_id is null group by 1 order by 1 desc`)
 	if err != nil {
 		return nil, err
 	}
@@ -104,13 +104,13 @@ type Removal struct {
 	CreatedAt        time.Time `json:"created_at" db:"created_at"`
 }
 
-// Removals returns everything that was sold or scrapped, latest first.
+// Removals returns everything that was sold or scrapped, latest first. A sold kit is one, not its parts.
 func (s *Store) Removals(ctx context.Context, limit, offset int) ([]Removal, error) {
 	rows, err := s.pool.Query(ctx, `
 		select m.id, m.article_id, a.article_number, a.name as article_name, m.outcome, -m.delta as quantity,
 		       m.price_ore, m.purchase_price_ore, u.name as user_name, m.created_at
 		from stock_movements m join articles a on a.id = m.article_id join users u on u.id = m.user_id
-		where m.outcome is not null order by m.id desc limit $1 offset $2`, limit, offset)
+		where m.outcome is not null and m.kit_movement_id is null order by m.id desc limit $1 offset $2`, limit, offset)
 	if err != nil {
 		return nil, err
 	}

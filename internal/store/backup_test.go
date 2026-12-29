@@ -91,6 +91,11 @@ func filled(t *testing.T) *Store {
 	s.mustExec(t, `insert into stock_movements (article_id, location_id, user_id, kind, delta, quantity_after) values (1, 1, 2, 'adjust', 5, 5)`)
 	s.mustExec(t, `insert into stock_movements (article_id, location_id, user_id, kind, delta, quantity_after, outcome, price_ore, purchase_price_ore)
 		values (1, 1, 2, 'adjust', -2, 3, 'sold', 34950, 12000)`)
+	s.mustExec(t, `insert into articles (article_number, name) values ('SATS', 'Servicesats')`)
+	s.mustExec(t, `insert into article_parts values (4, 1, 2), (4, 2, 1)`)
+	s.mustExec(t, `insert into stock_movements (article_id, user_id, kind, delta, quantity_after, outcome, price_ore) values (4, 2, 'adjust', -1, 0, 'sold', 50000)`)
+	s.mustExec(t, `insert into stock_movements (article_id, location_id, user_id, kind, delta, quantity_after, outcome, kit_movement_id)
+		values (1, 1, 2, 'adjust', -2, 1, 'sold', 3)`)
 	s.mustExec(t, `insert into inquiries (article_number, article_name, name, contact, message, status, closed_at) values
 		('IMP-501', 'Impeller', 'Örjan Berg', '070-123 45 67', E'Passar den?\nHälsningar', 'new', null),
 		('NULL', 'Annat', 'Eva', 'eva@example.se', '', 'closed', now())`)
@@ -202,7 +207,7 @@ func TestReplace(t *testing.T) {
 		if err := s.Replace(ctx, archive); err != nil {
 			t.Fatal(err)
 		}
-		for _, table := range []string{"articles", "article_images", "locations", "stock", "inquiries"} {
+		for _, table := range []string{"articles", "article_images", "article_parts", "locations", "stock", "inquiries"} {
 			if want, got := before.rows(t, table), s.rows(t, table); !reflect.DeepEqual(got, want) {
 				t.Errorf("%s: got %q, want %q", table, got, want)
 			}

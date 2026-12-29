@@ -24,7 +24,7 @@ type CatalogueArticle struct {
 
 const selectCatalogueArticle = `
 	select a.id, a.article_number, a.name, a.description, a.brand, a.fits, a.price_ore,
-	       exists (select from stock where article_id = a.id and quantity > 0),
+	       ` + totalQuantity + ` > 0,
 	       (select updated_at from article_images where article_id = a.id)
 	from articles a where a.visible_on_web and a.deleted_at is null `
 
