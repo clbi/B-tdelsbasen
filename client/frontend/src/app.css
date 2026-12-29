@@ -35,6 +35,11 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 th { padding: 8px 12px; border-bottom: 2px solid var(--ink); text-align: left; font-size: 13px; font-weight: 600; white-space: nowrap; }
 td { padding: 8px 12px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 th.number, td.number { text-align: right; white-space: nowrap; }
+.sort { padding: 0; border: 0; background: none; font-weight: 600; cursor: pointer; }
+.sort:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* Always as wide, so that the columns don't move. */
+.sort .arrow { display: inline-block; width: 16px; font-size: 10px; text-align: center; }
+.sort-by { display: none; }
 .list tbody tr { cursor: pointer; }
 .list tbody tr:hover { background: var(--surface-alt); }
 .list tbody tr.selected { background: #e4edfd; }
@@ -224,6 +229,13 @@ th .help { margin-left: 4px; }
   .panel-head { position: sticky; top: -16px; z-index: 1; margin: -16px -16px 0; padding: 16px; background: var(--surface-alt); border-bottom: 1px solid var(--line); }
   .panel .section > .actions .button { flex: 1; }
   .stock-form .button { justify-self: stretch; }
+
+  /* The headings are gone, so the order is chosen above the list. */
+  .wide-only { display: none; }
+  .sort-by { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .sort-by label { flex: none; }
+  .sort-by select { flex: 1; min-width: 0; }
+  .sort-by .button { flex: none; padding: 8px 12px; }
 
   /* Every row becomes a block with the name first. */
   .cards, .cards tbody { display: block; }

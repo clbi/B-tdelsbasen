@@ -22,12 +22,12 @@ func (a *api) searchDeletedArticles(w http.ResponseWriter, r *http.Request, _ st
 	return writeFound(w, r, a.store.SearchDeletedArticles)
 }
 
-func writeFound(w http.ResponseWriter, r *http.Request, search func(ctx context.Context, query string, limit, offset int) ([]store.Article, error)) error {
+func writeFound(w http.ResponseWriter, r *http.Request, search func(ctx context.Context, query, sort string, limit, offset int) ([]store.Article, error)) error {
 	limit, offset, err := page(r)
 	if err != nil {
 		return err
 	}
-	articles, err := search(r.Context(), r.URL.Query().Get("q"), limit, offset)
+	articles, err := search(r.Context(), r.URL.Query().Get("q"), r.URL.Query().Get("sort"), limit, offset)
 	if err != nil {
 		return err
 	}

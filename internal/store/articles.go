@@ -33,7 +33,7 @@ type Article struct {
 const selectArticle = `
 	select a.id, a.article_number, a.name, a.description, a.brand, a.fits,
 	       a.price_ore, ` + purchasePrice + `, a.visible_on_web, a.updated_at,
-	       ` + totalQuantity + `, ` + isKit + `,
+	       ` + totalQuantity + ` as total_quantity, ` + isKit + `,
 	       (select updated_at from article_images where article_id = a.id), a.deleted_at
 	from articles a `
 
@@ -134,18 +134,54 @@ func wordPatterns(query string) []string {
 	return patterns
 }
 
+// swedish puts å, ä and ö last, and doesn't separate upper and lower case.
+const swedish = ` collate "sv-SE-x-icu"`
+
+// sortColumns are the columns that staff can sort the list by. Ascending puts
+// articles that are visible on the web first.
+var sortColumns = map[string]string{
+	"number":   `a.article_number`,
+	"name":     `a.name` + swedish,
+	"brand":    `nullif(a.brand, '')` + swedish,
+	"quantity": `total_quantity`,
+	"price":    `a.price_ore`,
+	"web":      `(not a.visible_on_web)`,
+}
+
+// sortOrder reads a column name, with a minus in front for descending order.
+// Articles without a value come last either way. An empty sort gives the fallback.
+func sortOrder(sort, fallback string) (string, error) {
+	if sort == "" {
+		return fallback, nil
+	}
+	name, descending := strings.CutPrefix(sort, "-")
+	column, ok := sortColumns[name]
+	if !ok {
+		return "", ErrInvalid
+	}
+	if descending {
+		column += ` desc`
+	}
+	return column + ` nulls last, a.article_number, a.id`, nil
+}
+
 // SearchArticles returns articles that contain every word of query in any text
-// field, in article number order. Deleted articles are left out.
-func (s *Store) SearchArticles(ctx context.Context, query string, limit, offset int) ([]Article, error) {
-	return s.searchArticles(ctx, `a.deleted_at is null`, `a.article_number`, query, limit, offset)
+// field, in article number order unless sort says otherwise, see sortOrder.
+// Deleted articles are left out.
+func (s *Store) SearchArticles(ctx context.Context, query, sort string, limit, offset int) ([]Article, error) {
+	return s.searchArticles(ctx, `a.deleted_at is null`, `a.article_number`, query, sort, limit, offset)
 }
 
 // SearchDeletedArticles does the same among the deleted ones, latest first.
-func (s *Store) SearchDeletedArticles(ctx context.Context, query string, limit, offset int) ([]Article, error) {
-	return s.searchArticles(ctx, `a.deleted_at is not null`, `a.deleted_at desc, a.id`, query, limit, offset)
+func (s *Store) SearchDeletedArticles(ctx context.Context, query, sort string, limit, offset int) ([]Article, error) {
+	return s.searchArticles(ctx, `a.deleted_at is not null`, `a.deleted_at desc, a.id`, query, sort, limit, offset)
 }
 
-func (s *Store) searchArticles(ctx context.Context, condition, order, query string, limit, offset int) ([]Article, error) {
+func (s *Store) searchArticles(ctx context.Context, condition, fallback, query, sort string, limit, offset int) ([]Article, error) {
+	order, err := sortOrder(sort, fallback)
+	if err != nil {
+		return nil, err
+	}
 	rows, err := s.pool.Query(ctx, selectArticle+`
 		where `+condition+` and `+matchesWords+`
 		order by `+order+` limit $2 offset $3`, wordPatterns(query), limit, offset)
