@@ -45,12 +45,12 @@ export function Assistants() {
             </li>
             <li>
               <h2>Lägg till den i din assistent</h2>
+              <p><strong>ChatGPT:</strong> öppna chatgpt.com på en dator, inte i telefonen. Tryck på Plugins, sedan + och Add custom MCP server. Skriv Båtdelsbasen som namn och klistra in adressen. Välj OAuth om den frågar hur man loggar in. Tryck på Create as a plugin och sedan Connect. Du behöver ett konto som ni betalar för.</p>
               <p><strong>Claude:</strong> öppna claude.ai, välj Customize, Connectors och Add custom connector. Klistra in adressen. Frågar den om OAuth client väljer du Register automatically.</p>
-              <p><strong>ChatGPT:</strong> öppna chatgpt.com på en dator, välj Plugins, + och Add custom MCP server. Klistra in adressen och välj OAuth. Det kräver ett betalt konto.</p>
             </li>
             <li>
-              <h2>Godkänn med din passkey</h2>
-              <p>Du skickas till en sida här i registret. Tryck på Godkänn med passkey.</p>
+              <h2>Säg ja</h2>
+              <p>En sida från registret öppnas. Tryck på Godkänn med passkey, och gör som när du loggar in: ansikte, fingeravtryck eller PIN-kod.</p>
             </li>
             <li>
               <h2>Fråga</h2>
