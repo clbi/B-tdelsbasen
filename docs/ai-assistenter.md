@@ -21,19 +21,19 @@ Assistenten får inte veta kundens namn, telefonnummer eller mejladress. Har kun
 
 ## Innan du börjar
 
-- Du behöver ha en passkey till registret på enheten du använder. Fungerar inloggningen på registret i webbläsaren så är det klart.
-- Öppna registret, välj **Inställningar** och **Claude och ChatGPT**. Tryck på **Kopiera**. Adressen är `https://sm.tootit.se/stmarin/mcp`.
+Sätt dig vid en dator där du brukar logga in i registret. Då är allt förberett.
 
 ## Koppla Claude
 
 Det fungerar även med ett gratiskonto, som får ha en egen koppling.
 
-1. Öppna [claude.ai/customize/connectors](https://claude.ai/customize/connectors).
-2. Välj **Add custom connector**. Den kan ligga under ett **+**.
-3. Skriv `Båtdelsbasen` som namn och klistra in adressen.
-4. Frågar den om inloggning väljer du **Sign in now**. Frågar den om **OAuth client** väljer du **Register automatically**. Lämna övriga rutor tomma.
-5. Tryck på **Add**, och sedan **Connect** om den knappen visas.
-6. En sida från registret öppnas. Tryck på **Godkänn med passkey**.
+1. Öppna registret, välj **Inställningar** och **Claude och ChatGPT**. Tryck på **Kopiera**.
+2. Öppna [claude.ai/customize/connectors](https://claude.ai/customize/connectors).
+3. Välj **Add custom connector**. Den kan ligga under ett **+**.
+4. Skriv `Båtdelsbasen` som namn och klistra in adressen.
+5. Frågar den om inloggning väljer du **Sign in now**. Frågar den om **OAuth client** väljer du **Register automatically**. Lämna övriga rutor tomma.
+6. Tryck på **Add**, och sedan **Connect** om den knappen visas.
+7. En sida från registret öppnas. Tryck på **Godkänn med passkey**, och gör som när du loggar in i registret.
 
 Sedan fungerar det även i Claudes app i telefonen och på datorn.
 
@@ -41,22 +41,55 @@ Har firman ett Team- eller Enterprise-konto lägger ägaren först till adressen
 
 ## Koppla ChatGPT
 
-Det görs på [chatgpt.com](https://chatgpt.com) i webbläsaren på en dator, inte i telefonen. Det kräver ett betalt konto. OpenAI:s egna sidor är inte överens om vilka, och de ändrar ofta menyerna. Säkrast är **Business**, där en administratör lägger till kopplingen. Med **Pro** kan ChatGPT söka och läsa, men kanske inte spara förslagen i registret. Då kopierar du svaret från chatten.
+Du gör det här en gång. Det tar ungefär fem minuter. Du behöver ett ChatGPT-konto som ni betalar för, helst **Business**. Gratiskontot räcker inte.
 
-1. Välj **Plugins** i menyn, tryck på **+** och välj **Add custom MCP server**.
-2. Skriv `Båtdelsbasen` som namn och klistra in adressen under **Connection**.
-3. Välj **OAuth** som inloggning. Lämna övriga rutor tomma. Frågar den hur den ska registrera sig väljer du **DCR**.
-4. Kryssa i att du förstår varningen och välj **Create as a plugin**.
-5. Installera den och tryck på **Connect**. En sida från registret öppnas. Tryck på **Godkänn med passkey**.
-6. Börja en ny chatt, skriv **@** och välj **Båtdelsbasen**.
+**1. Kopiera adressen till registret**
 
-Saknas **Add custom MCP server** har kontot inte funktionen, eller så har administratören stängt av den. OpenAI beskriver det i [sin hjälp](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
+Öppna registret, välj **Inställningar** och sedan **Claude och ChatGPT**. Tryck på **Kopiera**.
 
-## Godkänn i registret
+**2. Öppna ChatGPT**
 
-<img src="bilder/ai-godkann.png" width="300" alt="Sidan där du godkänner Claude, med knappen Godkänn med passkey.">
+Gå till [chatgpt.com](https://chatgpt.com) i webbläsaren på samma dator och logga in. Det går inte i telefonen.
 
-Godkänn bara om du själv nyss började koppla. Får du en länk hit av någon annan stänger du sidan.
+**3. Lägg till registret**
+
+1. Tryck på **Plugins** i menyn.
+2. Tryck på **+** och välj **Add custom MCP server**.
+3. Skriv `Båtdelsbasen` i rutan för namn.
+4. Klistra in adressen i rutan under **Connection**. Högerklicka i rutan och välj **Klistra in**.
+5. Ska du välja hur man loggar in väljer du **OAuth**. Det betyder bara att du loggar in som du brukar.
+6. Kryssa i rutan **I understand and want to continue**.
+7. Tryck på **Create as a plugin**.
+
+Finns det fler rutor låter du dem vara som de är.
+
+**4. Säg ja**
+
+1. Tryck på **Install** och sedan **Connect**, om knapparna visas.
+2. Nu öppnas en sida från registret. Tryck på **Godkänn med passkey**.
+3. Gör precis som när du loggar in i registret: ansikte, fingeravtryck eller PIN-kod.
+
+<img src="bilder/ai-godkann.png" width="300" alt="Sidan där du godkänner, med knappen Godkänn med passkey. På bilden står det Claude, men hos dig står det ChatGPT.">
+
+På bilden står det Claude. Hos dig står det ChatGPT.
+
+**5. Prova**
+
+Börja en ny chatt. Skriv **@** och välj **Båtdelsbasen**. Skriv sedan:
+
+> Vilka impellrar har vi hemma?
+
+Får du svar från registret är det klart.
+
+### Om det inte går
+
+- **Du hittar inte Plugins eller Add custom MCP server.** Då har ditt konto inte funktionen, eller så måste den som sköter ert ChatGPT-konto göra steg 3. Visa personen den här sidan.
+- **Det ser annorlunda ut.** ChatGPT flyttar ofta om i sina menyer. OpenAI har en [egen hjälpsida](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) på engelska.
+- **ChatGPT kan söka men inte spara svar i registret.** Så kan det vara med ett Pro-konto. Kopiera svaret från chatten i stället.
+
+## Godkänn bara det du själv har startat
+
+Öppnas sidan **Godkänn med passkey** utan att du håller på att koppla, eller får du en länk dit av någon, stänger du den.
 
 ## Svara på förfrågningar
 
@@ -79,7 +112,7 @@ Det du ändrar i rutan sparas inte i registret.
 | Det här händer | Gör så här |
 | --- | --- |
 | Assistenten når inte adressen | Kontrollera att hela adressen är med, även `/stmarin/mcp`. |
-| Din passkey godkänns inte | Du är kanske på en enhet utan passkey. Be en kollega om en länk under **Inställningar**, **Personal**. |
+| Det går inte att godkänna | Prova på datorn där du brukar logga in i registret. Be en kollega om en länk under **Inställningar**, **Personal**. |
 | **Servern behöver uppdateras innan det här fungerar** | Programmet på datorn är nyare än servern. Prata med den som sköter servern. |
 | Assistenten svarar utan att titta i registret | Skriv *i Båtdelsbasen* i frågan. I Claude kontrollerar du att den är påslagen under **+**, **Connectors**. |
 | Den slutade fungera efter ett tag | Koppla från den på båda ställena och koppla igen. |
