@@ -73,6 +73,8 @@ Kunden kan skicka en förfrågan om en del. Den hamnar under **Förfrågningar**
 
 Vill ni få ett mejl när det kommer en förfrågan? Ställ in det under **Inställningar**, **Mejl**. Där trycker du också på **Skicka provmejl** för att se att det fungerar.
 
+Vill du ha hjälp med svaren? [Koppla Claude eller ChatGPT](ai-assistenter.md), så skriver den förslag som du läser igenom och skickar själv.
+
 Inget reserveras och kunden betalar inget på webben.
 
 ### 7. Ta med listan till Excel
