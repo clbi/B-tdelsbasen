@@ -95,6 +95,9 @@ func New(s *store.Store, au *auth.Auth, mailer *mail.Mailer) http.Handler {
 	staff("PUT /api/mail", a.saveMail)
 	staff("POST /api/mail/test", a.testMail)
 
+	staff("GET /api/assistants", a.listAssistants)
+	staff("POST /api/assistants/{id}/disconnect", a.disconnectAssistant)
+
 	staff("GET /api/statistics", a.statistics)
 	staff("GET /api/removals", a.listRemovals)
 
@@ -105,6 +108,7 @@ func New(s *store.Store, au *auth.Auth, mailer *mail.Mailer) http.Handler {
 	staff("POST /api/import", a.startImport)
 	a.addBrowserVersion(mux)
 	a.addCatalogue(mux)
+	a.addAssistants(mux)
 	return mux
 }
 

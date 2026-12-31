@@ -85,14 +85,14 @@ func (s *Store) UserByHandle(ctx context.Context, handle [16]byte) (User, error)
 	return oneUser(ctx, s.pool, `where u.passkey_handle = $1`, handle)
 }
 
-// ResetUser shuts out every device the user has: passkeys, sessions and unused links.
+// ResetUser shuts out everything the user has: passkeys, sessions, AI assistants and unused links.
 func (s *Store) ResetUser(ctx context.Context, id int64) error {
 	return translate(s.tx(ctx, func(tx pgx.Tx) error {
 		// Waits for a registration or login in progress, which locks the user too.
 		if err := lockUser(ctx, tx, id); err != nil {
 			return err
 		}
-		for _, table := range []string{"passkeys", "sessions", "one_time_tokens"} {
+		for _, table := range []string{"passkeys", "sessions", "app_connections", "one_time_tokens"} {
 			if _, err := tx.Exec(ctx, `delete from `+table+` where user_id = $1`, id); err != nil {
 				return err
 			}
@@ -136,10 +136,10 @@ func (s *Store) AddPasskey(ctx context.Context, invite string, userID int64, dom
 	}))
 }
 
-// UsePasskey saves the passkey's new state after a login and returns a code for
-// the client to start its session with. It fails if the passkey has been
+// UsePasskey saves the passkey's new state after a login and returns a code of
+// the given kind: "code" for StartSession or "app_code" for StartApp. It fails if the passkey has been
 // removed in the meantime.
-func (s *Store) UsePasskey(ctx context.Context, userID int64, credentialID []byte, credential, codeData any, codeLifetime time.Duration) (code string, err error) {
+func (s *Store) UsePasskey(ctx context.Context, userID int64, credentialID []byte, credential any, codeKind string, codeData any, codeLifetime time.Duration) (code string, err error) {
 	err = translate(s.tx(ctx, func(tx pgx.Tx) error {
 		if err := lockUser(ctx, tx, userID); err != nil {
 			return err
@@ -152,7 +152,7 @@ func (s *Store) UsePasskey(ctx context.Context, userID int64, credentialID []byt
 		if tag.RowsAffected() == 0 {
 			return ErrNotFound
 		}
-		code, err = createToken(ctx, tx, "code", &userID, codeData, codeLifetime)
+		code, err = createToken(ctx, tx, codeKind, &userID, codeData, codeLifetime)
 		return err
 	}))
 	return code, err
@@ -196,12 +196,32 @@ func (s *Store) UserByInvite(ctx context.Context, token string) (User, error) {
 // StartSession uses up a code from UsePasskey. codeData receives what was saved
 // with the code, and check decides whether the caller may use it.
 func (s *Store) StartSession(ctx context.Context, code string, codeData any, check func() bool) (token string, u User, err error) {
-	err = translate(s.tx(ctx, func(tx pgx.Tx) error {
+	err = s.useCode(ctx, "code", code, codeData, check, func(tx pgx.Tx, userID int64) error {
+		if _, err := tx.Exec(ctx, `delete from sessions where expires_at < now()`); err != nil {
+			return err
+		}
+		token = rand.Text()
+		if _, err := tx.Exec(ctx, `insert into sessions (token_hash, user_id, expires_at) values ($1, $2, $3)`,
+			hashToken(token), userID, time.Now().Add(SessionLifetime)); err != nil {
+			return err
+		}
+		u, err = oneUser(ctx, tx, `where u.id = $1`, userID)
+		return err
+	})
+	if err != nil {
+		return "", User{}, err
+	}
+	return token, u, nil
+}
+
+// useCode uses up a code and runs fn for its user, or does neither.
+func (s *Store) useCode(ctx context.Context, kind, code string, codeData any, check func() bool, fn func(tx pgx.Tx, userID int64) error) error {
+	return translate(s.tx(ctx, func(tx pgx.Tx) error {
 		var userID int64
 		var raw json.RawMessage
 		err := tx.QueryRow(ctx, `
-			select user_id, data from one_time_tokens where token_hash = $1 and kind = 'code' and expires_at > now()`,
-			hashToken(code)).Scan(&userID, &raw)
+			select user_id, data from one_time_tokens where token_hash = $1 and kind = $2 and expires_at > now()`,
+			hashToken(code), kind).Scan(&userID, &raw)
 		if err != nil {
 			return err
 		}
@@ -222,21 +242,8 @@ func (s *Store) StartSession(ctx context.Context, code string, codeData any, che
 		if !check() {
 			return ErrNotFound
 		}
-		if _, err := tx.Exec(ctx, `delete from sessions where expires_at < now()`); err != nil {
-			return err
-		}
-		token = rand.Text()
-		if _, err := tx.Exec(ctx, `insert into sessions (token_hash, user_id, expires_at) values ($1, $2, $3)`,
-			hashToken(token), userID, time.Now().Add(SessionLifetime)); err != nil {
-			return err
-		}
-		u, err = oneUser(ctx, tx, `where u.id = $1`, userID)
-		return err
+		return fn(tx, userID)
 	}))
-	if err != nil {
-		return "", User{}, err
-	}
-	return token, u, nil
 }
 
 func (s *Store) Logout(ctx context.Context, token string) error {

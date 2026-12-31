@@ -60,7 +60,13 @@ export type Inquiry = {
   article_id: number | null;
   status: 'new' | 'answered' | 'closed';
   created_at: string;
+  /** Suggested by an AI assistant. Missing from servers older than assistants. */
+  reply_draft?: string;
 };
+/** An AI assistant that the user has let in. renewed_at is at most an hour before it was last used. */
+export type AssistantConnection = { id: number; app: string; created_at: string; renewed_at: string };
+/** address is what the user gives to the assistant. */
+export type Assistants = { address: string; connections: AssistantConnection[] };
 /** How mail about inquiries is set up. key_saved is about the register, not the server's own settings. */
 export type MailStatus = { ready: boolean; key_saved: boolean; from: string; to: string };
 /** Sums in öre. Articles in stock without a price are counted instead. */

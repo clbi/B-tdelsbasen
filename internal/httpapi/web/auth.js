@@ -53,6 +53,24 @@ async function login({ port, state, challenge }) {
   location.assign(`http://127.0.0.1:${port}/callback?${new URLSearchParams({ code, state })}`);
 }
 
+// authorize lets an AI assistant in. The server decides where to go next.
+async function authorize(request) {
+  const { id, options } = await post('api/passkeys/login/begin', {});
+  const credential = await navigator.credentials.get({
+    publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(options),
+  });
+  const { redirect } = await post('api/approve', { ...request, ceremony_id: id, credential: credential.toJSON() });
+  button.hidden = true;
+  status.textContent = 'Klart. Du skickas tillbaka.';
+  location.assign(redirect);
+}
+
+// authorizeRequest is what the assistant put in the address, which the server has checked.
+function authorizeRequest() {
+  const params = new URLSearchParams(location.search);
+  return Object.fromEntries(['client_id', 'redirect_uri', 'code_challenge', 'state', 'resource'].map((key) => [key, params.get(key) ?? '']));
+}
+
 // loginRequest returns what the program put in the address, or null if the page was opened by hand.
 function loginRequest() {
   const params = new URLSearchParams(location.search);
@@ -88,6 +106,11 @@ if (!window.PublicKeyCredential?.parseCreationOptionsFromJSON) {
 } else if (document.body.dataset.page === 'register') {
   if (location.hash.length > 1) start(register);
   else refuse('Länken är inte komplett. Öppna hela länken du fick.');
+} else if (document.body.dataset.page === 'authorize') {
+  const request = authorizeRequest();
+  document.getElementById('app').textContent = { claude: 'Claude', chatgpt: 'ChatGPT' }[request.client_id];
+  document.getElementById('host').textContent = new URL(request.redirect_uri).hostname;
+  start(() => authorize(request));
 } else {
   const request = loginRequest();
   if (request) start(() => login(request));

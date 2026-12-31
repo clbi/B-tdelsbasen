@@ -150,9 +150,14 @@ type codeData struct {
 // FinishLogin returns a code for the program that started the login.
 // codeChallenge is the PKCE S256 challenge that program made.
 func (a *Auth) FinishLogin(ctx context.Context, ceremonyID string, response []byte, codeChallenge string) (code string, err error) {
-	if sum, err := base64.RawURLEncoding.DecodeString(codeChallenge); err != nil || len(sum) != sha256.Size {
+	if !isChallenge(codeChallenge) {
 		return "", fmt.Errorf("%w: code challenge", store.ErrInvalid)
 	}
+	return a.usePasskey(ctx, ceremonyID, response, "code", codeData{codeChallenge})
+}
+
+// usePasskey checks the passkey's answer and returns a code of the given kind.
+func (a *Auth) usePasskey(ctx context.Context, ceremonyID string, response []byte, codeKind string, data any) (code string, err error) {
 	session, err := a.takeCeremony(ctx, "login", ceremonyID)
 	if err != nil {
 		return "", err
@@ -179,7 +184,7 @@ func (a *Auth) FinishLogin(ctx context.Context, ceremonyID string, response []by
 	if credential.Authenticator.CloneWarning {
 		return "", rejected(ctx, errors.New("the passkey's counter went backwards, so it may have been copied"))
 	}
-	code, err = a.store.UsePasskey(ctx, found.ID, credential.ID, credential, codeData{codeChallenge}, codeLifetime)
+	code, err = a.store.UsePasskey(ctx, found.ID, credential.ID, credential, codeKind, data, codeLifetime)
 	if errors.Is(err, store.ErrNotFound) {
 		return "", ErrLoginFailed
 	}
@@ -189,15 +194,23 @@ func (a *Auth) FinishLogin(ctx context.Context, ceremonyID string, response []by
 // StartSession trades a code from FinishLogin for a session token.
 func (a *Auth) StartSession(ctx context.Context, code, verifier string) (token string, u store.User, err error) {
 	var data codeData
-	token, u, err = a.store.StartSession(ctx, code, &data, func() bool {
-		sum := sha256.Sum256([]byte(verifier))
-		got := base64.RawURLEncoding.EncodeToString(sum[:])
-		return subtle.ConstantTimeCompare([]byte(got), []byte(data.Challenge)) == 1
-	})
+	token, u, err = a.store.StartSession(ctx, code, &data, func() bool { return answers(verifier, data.Challenge) })
 	if errors.Is(err, store.ErrNotFound) {
 		err = ErrLoginFailed
 	}
 	return token, u, err
+}
+
+func isChallenge(s string) bool {
+	sum, err := base64.RawURLEncoding.DecodeString(s)
+	return err == nil && len(sum) == sha256.Size
+}
+
+// answers is true if the PKCE challenge was made from the verifier.
+func answers(verifier, challenge string) bool {
+	sum := sha256.Sum256([]byte(verifier))
+	got := base64.RawURLEncoding.EncodeToString(sum[:])
+	return subtle.ConstantTimeCompare([]byte(got), []byte(challenge)) == 1
 }
 
 // Login is for the browser version, which uses the passkey itself and needs no
