@@ -38,6 +38,16 @@ Vad du gav för delen, hur många du har och var de ligger ser bara ni.
 
 ![Webbkatalogen på dator och telefon, med bilder, priser och om delarna finns i lager.](docs/bilder/webben.png)
 
+## Låt AI skriva första utkastet
+
+Koppla Claude eller ChatGPT till registret och be om svar på kundernas frågor. Förslaget läggs under frågan i **Förfrågningar**. Du läser det, ändrar det du vill och skickar det själv. Du kan också fråga rakt av: *Har vi någon impeller till en Tohatsu 9.8, och var ligger den?*
+
+AI:n kan inte ändra något på hyllorna eller skicka något till kunden, och den ser inte vad du gav för delarna.
+
+![Du ber Claude eller ChatGPT om svar på förfrågningarna. Förslaget visas under kundens fråga i registret.](docs/bilder/ai-svar.png)
+
+[Så kopplar du Claude eller ChatGPT](docs/ai-assistenter.md)
+
 ## Vet vad lagret är värt
 
 Se vad som ligger på hyllorna i kronor och vad ni har sålt för, månad för månad. Det räknas ut av sig självt när ni säljer.
