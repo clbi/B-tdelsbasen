@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koppla till registret | Båtdelsbasen</title>
+<link rel="stylesheet" href="auth.css">
+<script src="auth.js" defer></script>
+</head>
+<body data-page="authorize">
+<main>
+<h1>Koppla <span id="app"></span></h1>
+<p><span id="host"></span> får söka i registret, läsa kundernas nya förfrågningar och spara förslag på svar. Den ser inte inköpspriser. Kundernas namn, telefonnummer och mejladresser ser den bara om de står i själva frågan.</p>
+<p>Godkänn bara om du själv nyss började koppla. Stäng annars sidan.</p>
+<button type="button" id="go" autofocus>Godkänn med passkey</button>
+<p id="status" role="status"></p>
+</main>
+</body>
+</html>

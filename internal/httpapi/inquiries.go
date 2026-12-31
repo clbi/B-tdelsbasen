@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/clbi/B-tdelsbasen/internal/store"
 )
@@ -37,6 +38,9 @@ func (a *api) listInquiries(w http.ResponseWriter, r *http.Request, _ store.User
 	inquiries, err := a.store.Inquiries(r.Context(), limit, offset)
 	if err != nil {
 		return err
+	}
+	for i := range inquiries {
+		inquiries[i].ReplyDraft = strings.ReplaceAll(inquiries[i].ReplyDraft, store.NamePlaceholder, inquiries[i].Name)
 	}
 	return writeJSON(w, http.StatusOK, inquiries)
 }

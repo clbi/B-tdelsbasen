@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { get, post, put, type Inquiry } from './api';
 import { formatTime } from './format';
 import { go } from './route';
@@ -64,6 +64,7 @@ export function Inquiries({ onChanged }: { onChanged: () => void }) {
             <span className="hint">{i.article_number} · {formatTime(i.created_at)}</span>
             {i.message && <p className="message">{i.message}</p>}
             <p>{i.name}, <Contact value={i.contact} /></p>
+            {i.status === 'new' && i.reply_draft && <Draft key={i.reply_draft} inquiry={i} draft={i.reply_draft} />}
             <div className="actions">
               {i.status === 'new' && <button type="button" className="button" disabled={busy} onClick={() => setStatus(i, 'answered')}>Markera besvarad</button>}
               {i.status !== 'closed' && <button type="button" className="button quiet" disabled={busy} onClick={() => setStatus(i, 'closed')}>Avsluta</button>}
@@ -85,10 +86,37 @@ export function Inquiries({ onChanged }: { onChanged: () => void }) {
   );
 }
 
+const isAddress = (contact: string) => /^[^\s@]+@[^\s@]+$/.test(contact);
+
+/** An answer that an AI assistant suggests. Changes are only for sending: they are not saved. */
+function Draft({ inquiry, draft }: { inquiry: Inquiry; draft: string }) {
+  const id = useId();
+  const [text, setText] = useState(draft);
+  const [copied, setCopied] = useState(false);
+  const subject = `Din förfrågan om ${inquiry.article_name}`;
+  return (
+    <div className="draft">
+      <div className="with-help">
+        <label htmlFor={id}>Förslag på svar</label>
+        <Help about="Förslag på svar">
+          Skrivet av en AI-assistent. Läs igenom det och kontrollera att det stämmer innan du skickar det. Det du ändrar här sparas inte i registret.
+        </Help>
+      </div>
+      <textarea id={id} rows={8} value={text} onChange={(e) => { setText(e.target.value); setCopied(false); }} />
+      <div className="actions">
+        {isAddress(inquiry.contact) && (
+          <a className="button" href={`mailto:${encodeURIComponent(inquiry.contact)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text.replaceAll('\n', '\r\n'))}`}>Öppna i mejlen</a>
+        )}
+        <button type="button" className="button quiet" onClick={() => void navigator.clipboard.writeText(text).then(() => setCopied(true))}>{copied ? 'Kopierat' : 'Kopiera svaret'}</button>
+      </div>
+    </div>
+  );
+}
+
 /** The customer writes either an address or a number. */
 function Contact({ value }: { value: string }) {
   const number = value.replace(/[^\d+]/g, '');
-  if (/^[^\s@]+@[^\s@]+$/.test(value)) return <a href={`mailto:${encodeURIComponent(value)}`}>{value}</a>;
+  if (isAddress(value)) return <a href={`mailto:${encodeURIComponent(value)}`}>{value}</a>;
   if (/^[\d\s()+-]+$/.test(value) && number.length >= 6) return <a href={`tel:${number}`}>{value}</a>;
   return <>{value}</>;
 }

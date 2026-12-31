@@ -105,6 +105,23 @@ En annan mejltjänst ställs in på servern. Det som är sparat i registret går
 
 Med Resend är `SMTP_ADDR` `smtp.resend.com:465` och `SMTP_USERNAME` `resend`. Lösenordet är API-nyckeln, som bara behöver få skicka. Avsändarens domän måste vara verifierad hos Resend, var den än ställs in.
 
+## Claude och ChatGPT
+
+[Koppla Claude eller ChatGPT](ai-assistenter.md) är anvisningen för personalen.
+
+Assistenterna når registret med [MCP](https://modelcontextprotocol.io) på `PUBLIC_URL/stmarin/mcp`. Verktygen ligger i `internal/assistant/`: `search_articles`, `get_article`, `list_new_inquiries` och `save_reply_draft`. Det de svarar lämnar servern och går till Anthropic eller OpenAI, så inköpspriser och kundernas namn och kontaktuppgifter är inte med. Assistenten skriver `{namn}` i sitt förslag, och API:t byter ut det när personalen läser det.
+
+Inloggningen är OAuth 2.1 med PKCE (`internal/auth/apps.go`, `internal/httpapi/assistants.go`):
+
+1. Assistenten hittar adresserna i `/.well-known/oauth-protected-resource/stmarin/mcp` och `/.well-known/oauth-authorization-server`.
+2. Den registrerar sig på `/stmarin/oauth/register`. Bara Claudes och ChatGPT:s egna adresser godtas, så en påhittad länk kan inte skicka en kod någon annanstans. Inget sparas.
+3. Personen godkänner med sin passkey på `/stmarin/oauth/authorize`.
+4. Assistenten byter koden mot en token på `/stmarin/oauth/token`. Den gäller i en timme och fungerar bara för MCP, inte för resten av API:t. Kopplingen upphör efter 30 dagar utan användning.
+
+En proxy framför måste släppa igenom `/.well-known/oauth-protected-resource/`, `/.well-known/oauth-authorization-server` och det under `/stmarin/`. Anropen kommer från Anthropics och OpenAI:s servrar, inte från personalens datorer. Anthropic använder [160.79.104.0/21](https://platform.claude.com/docs/en/api/ip-addresses).
+
+Assistenter kan inte nå `http://localhost`, så testerna i `internal/httpapi/assistants_test.go` och `client/e2e/web.mjs` spelar assistentens roll.
+
 ## Backup
 
 Se [Backup](backup.md) för hur kopian på USB-minnet fungerar och hur den läses tillbaka.

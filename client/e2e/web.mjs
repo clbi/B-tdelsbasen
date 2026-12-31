@@ -4,6 +4,7 @@
 // SCREENSHOTS is a folder to save pictures in.
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -256,6 +257,52 @@ try {
   const rows = await page.getByRole('navigation').getByRole('button').evaluateAll((all) => all.map((e) => e.offsetTop));
   assert.equal(new Set(rows).size, 1, 'the menu does not fit on one row');
   await look('inquiries');
+
+  // Claude is let in the way it asks to be, and suggests an answer.
+  await button('Inställningar').click();
+  await button('Claude och ChatGPT').click();
+  const address = await field('Adress till registret').inputValue();
+  assert.equal(address, `${origin}/stmarin/mcp`);
+  await page.getByText('Du har inte kopplat någon assistent än.').waitFor();
+  const callback = 'https://claude.ai/api/mcp/auth_callback';
+  const verifier = 'en-hemlighet-som-bara-claude-har-och-som-ar-lang';
+  await context.route(`${callback}*`, (route) => route.fulfill({ contentType: 'text/html', body: '<title>Claude</title>' }));
+  await page.goto(`${origin}/stmarin/oauth/authorize?${new URLSearchParams({
+    response_type: 'code', client_id: 'claude', redirect_uri: callback, state: 's', resource: address,
+    code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256',
+  })}`);
+  await page.getByRole('heading', { name: 'Koppla Claude' }).waitFor();
+  await look('authorize');
+  await button('Godkänn med passkey').click();
+  await page.waitForURL(`${callback}*`);
+  const back = new URL(page.url()).searchParams;
+  assert.equal(back.get('state'), 's');
+  const { access_token } = await (await fetch(`${origin}/stmarin/oauth/token`, {
+    method: 'POST',
+    body: new URLSearchParams({ grant_type: 'authorization_code', code: back.get('code'), code_verifier: verifier, client_id: 'claude', redirect_uri: callback }),
+  })).json();
+  const tool = async (name, args) => {
+    const res = await fetch(address, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', Authorization: `Bearer ${access_token}` },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }),
+    });
+    return (await res.json()).result.structuredContent;
+  };
+  const { inquiries: [waiting] } = await tool('list_new_inquiries', {});
+  assert.match(waiting.message, /Tohatsu/);
+  const draft = 'Hej {namn}!\n\nJa, vi har impellern hemma. Den kostar 349,50 kr inklusive moms. Vi kontrollerar gärna att den passar din motor. Vilket modellnummer står det på den?\n\nHälsningar, Stallarholmens Marin';
+  assert.deepEqual(await tool('save_reply_draft', { inquiry_id: waiting.id, text: draft }), { saved: true });
+  await page.goto(`${origin}/stmarin/#assistants`);
+  await button('Koppla från').waitFor();
+  await look('assistants');
+  await button('Koppla från').click();
+  await page.getByText('Du har inte kopplat någon assistent än.').waitFor();
+  assert.equal((await fetch(address, { method: 'POST', headers: { Authorization: `Bearer ${access_token}` } })).status, 401);
+  await button('Förfrågningar (1)').click();
+  assert.match(await field('Förslag på svar').inputValue(), /^Hej Örjan Berg!\n\nJa/);
+  assert.equal(await page.getByRole('link', { name: 'Öppna i mejlen' }).count(), 0); // the customer left a phone number
+  await look('draft');
   await button('Markera besvarad').click();
   await page.getByText('Besvarad', { exact: true }).waitFor();
   await button('Förfrågningar').waitFor(); // without a number

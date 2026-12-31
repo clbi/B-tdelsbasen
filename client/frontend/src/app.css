@@ -126,6 +126,10 @@ th .help { margin-left: 4px; }
 .inquiries a { color: var(--accent-dark); }
 .inquiry-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; overflow-wrap: anywhere; }
 .message { white-space: pre-line; }
+.draft { display: grid; gap: 8px; padding: 12px; background: var(--surface-alt); }
+.draft label { font-size: 13px; font-weight: 600; }
+.draft textarea { width: 100%; }
+.inquiries a.button { color: #fff; }
 
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 0; }
 .tiles div { padding: 16px; border: 1px solid var(--line); }
