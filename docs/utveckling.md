@@ -107,7 +107,7 @@ Med Resend är `SMTP_ADDR` `smtp.resend.com:465` och `SMTP_USERNAME` `resend`. L
 
 ## Claude och ChatGPT
 
-[Koppla Claude eller ChatGPT](ai-assistenter.md) är anvisningen för personalen.
+[Koppla ChatGPT eller Claude](ai-assistenter.md) är anvisningen för personalen.
 
 Assistenterna når registret med [MCP](https://modelcontextprotocol.io) på `PUBLIC_URL/stmarin/mcp`. Verktygen ligger i `internal/assistant/`: `search_articles`, `get_article`, `list_new_inquiries` och `save_reply_draft`. Det de svarar lämnar servern och går till Anthropic eller OpenAI, så inköpspriser och kundernas namn och kontaktuppgifter är inte med. Assistenten skriver `{namn}` i sitt förslag, och API:t byter ut det när personalen läser det.
 

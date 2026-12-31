@@ -1,4 +1,4 @@
-# Koppla Claude eller ChatGPT till registret
+# Koppla ChatGPT eller Claude till registret
 
 Koppla din AI-assistent, så kan du fråga den i vanlig text:
 
@@ -17,27 +17,11 @@ Det tar några minuter. Var och en i personalen kopplar sin egen assistent.
 
 Assistenten får inte veta kundens namn, telefonnummer eller mejladress. Har kunden skrivit det i själva frågan ser den det.
 
-> **Bra att veta:** det assistenten läser skickas till företaget bakom den, Anthropic för Claude och OpenAI för ChatGPT. Det gäller även kundernas frågor.
+> **Bra att veta:** det assistenten läser skickas till företaget bakom den, OpenAI för ChatGPT och Anthropic för Claude. Det gäller även kundernas frågor.
 
 ## Innan du börjar
 
 Sätt dig vid en dator där du brukar logga in i registret. Då är allt förberett.
-
-## Koppla Claude
-
-Det fungerar även med ett gratiskonto, som får ha en egen koppling.
-
-1. Öppna registret, välj **Inställningar** och **Claude och ChatGPT**. Tryck på **Kopiera**.
-2. Öppna [claude.ai/customize/connectors](https://claude.ai/customize/connectors).
-3. Välj **Add custom connector**. Den kan ligga under ett **+**.
-4. Skriv `Båtdelsbasen` som namn och klistra in adressen.
-5. Frågar den om inloggning väljer du **Sign in now**. Frågar den om **OAuth client** väljer du **Register automatically**. Lämna övriga rutor tomma.
-6. Tryck på **Add**, och sedan **Connect** om den knappen visas.
-7. En sida från registret öppnas. Tryck på **Godkänn med passkey**, och gör som när du loggar in i registret.
-
-Sedan fungerar det även i Claudes app i telefonen och på datorn.
-
-Har firman ett Team- eller Enterprise-konto lägger ägaren först till adressen under **Organization settings**, **Connectors**. Sedan trycker var och en på **Connect**.
 
 ## Koppla ChatGPT
 
@@ -86,6 +70,22 @@ Får du svar från registret är det klart.
 - **Du hittar inte Plugins eller Add custom MCP server.** Då har ditt konto inte funktionen, eller så måste den som sköter ert ChatGPT-konto göra steg 3. Visa personen den här sidan.
 - **Det ser annorlunda ut.** ChatGPT flyttar ofta om i sina menyer. OpenAI har en [egen hjälpsida](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) på engelska.
 - **ChatGPT kan söka men inte spara svar i registret.** Så kan det vara med ett Pro-konto. Kopiera svaret från chatten i stället.
+
+## Koppla Claude
+
+Det fungerar även med ett gratiskonto, som får ha en egen koppling.
+
+1. Öppna registret, välj **Inställningar** och **Claude och ChatGPT**. Tryck på **Kopiera**.
+2. Öppna [claude.ai/customize/connectors](https://claude.ai/customize/connectors).
+3. Välj **Add custom connector**. Den kan ligga under ett **+**.
+4. Skriv `Båtdelsbasen` som namn och klistra in adressen.
+5. Frågar den om inloggning väljer du **Sign in now**. Frågar den om **OAuth client** väljer du **Register automatically**. Lämna övriga rutor tomma.
+6. Tryck på **Add**, och sedan **Connect** om den knappen visas.
+7. En sida från registret öppnas. Tryck på **Godkänn med passkey**, och gör som när du loggar in i registret.
+
+Sedan fungerar det även i Claudes app i telefonen och på datorn.
+
+Har firman ett Team- eller Enterprise-konto lägger ägaren först till adressen under **Organization settings**, **Connectors**. Sedan trycker var och en på **Connect**.
 
 ## Godkänn bara det du själv har startat
 
